@@ -1,6 +1,13 @@
 import { Fragment, useCallback, useMemo, useRef } from 'react';
 
-import { ErrorBoundary, Header, MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
+import {
+  CoreParts,
+  ErrorBoundary,
+  Header,
+  MenuCard,
+  MenuProgress,
+  MoreGamesLink,
+} from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
 import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
@@ -96,6 +103,14 @@ const PHASES: {
     tone: 3,
     icon: '🎯',
   },
+];
+
+/** The core parts in EFNA3JL05, which Siggi approved on 2027-01-01. */
+const CORE = [
+  'Sýrur, basar og pH',
+  '1. Sýrufastajafnan',
+  '2. pH veikrar sýru',
+  '3. Ka, Kb og klofnunarhlutfall',
 ];
 
 function App() {
@@ -223,45 +238,47 @@ function App() {
                 nota stenst næstum alltaf en ekki alveg alltaf.
               </p>
 
-              <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
-                {/* Sýrur, basar og pH: the first half of the chapter, which the rest takes as
+              <CoreParts titles={CORE}>
+                <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
+                  {/* Sýrur, basar og pH: the first half of the chapter, which the rest takes as
                     known, so it opens the menu (Siggi, 2026-12-28). A practice with a count of its
                     own, and none of the three parts. */}
-                <MenuCard
-                  tone="aefing"
-                  icon="🍋"
-                  title={GRUNNUR_TITLE}
-                  subtitle={GRUNNUR_SUBTITLE}
-                  result={resultOf('grunnur')}
-                  data-phase-card="grunnur"
-                  onClick={() => openSection('grunnur')}
-                />
-                {PHASES.map((phase) => (
-                  <Fragment key={phase.id}>
-                    <MenuCard
-                      tone={phase.tone}
-                      icon={phase.icon}
-                      title={phase.name}
-                      subtitle={phase.description}
-                      result={resultOf(phase.id)}
-                      data-phase-card={phase.id}
-                      onClick={() => openSection(phase.id)}
-                    />
-                    {/* Nærmynd gives the answer Kanna asks for, so it stands after Kanna (Siggi,
-                        2026-12-28). Never marked done; nothing in it is graded. */}
-                    {phase.id === 'kanna' && (
+                  <MenuCard
+                    tone="aefing"
+                    icon="🍋"
+                    title={GRUNNUR_TITLE}
+                    subtitle={GRUNNUR_SUBTITLE}
+                    result={resultOf('grunnur')}
+                    data-phase-card="grunnur"
+                    onClick={() => openSection('grunnur')}
+                  />
+                  {PHASES.map((phase) => (
+                    <Fragment key={phase.id}>
                       <MenuCard
-                        tone="naermynd"
-                        title="Nærmynd"
-                        subtitle="Sjáðu sameindirnar: veik sýra þynnt og veik sýra borin saman við sterka."
-                        onClick={() => openSection('naermynd')}
+                        tone={phase.tone}
+                        icon={phase.icon}
+                        title={phase.name}
+                        subtitle={phase.description}
+                        result={resultOf(phase.id)}
+                        data-phase-card={phase.id}
+                        onClick={() => openSection(phase.id)}
                       />
-                    )}
-                    {practiceCard(phase.id)}
-                  </Fragment>
-                ))}
-                <PaperCard onClick={() => openSection('blad')} />
-              </div>
+                      {/* Nærmynd gives the answer Kanna asks for, so it stands after Kanna (Siggi,
+                        2026-12-28). Never marked done; nothing in it is graded. */}
+                      {phase.id === 'kanna' && (
+                        <MenuCard
+                          tone="naermynd"
+                          title="Nærmynd"
+                          subtitle="Sjáðu sameindirnar: veik sýra þynnt og veik sýra borin saman við sterka."
+                          onClick={() => openSection('naermynd')}
+                        />
+                      )}
+                      {practiceCard(phase.id)}
+                    </Fragment>
+                  ))}
+                  <PaperCard onClick={() => openSection('blad')} />
+                </div>
+              </CoreParts>
 
               {completed.length > 0 && (
                 <MenuProgress onReset={resetProgress} className="mt-6">

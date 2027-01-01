@@ -8,13 +8,23 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * Which cards carry `Aðalatriði`, course by course, from the list Siggi approved on 2026-12-31.
+ * Which cards carry `Aðalatriði`, course by course, from the lists Siggi approved on 2026-12-31
+ * and, for the autumn courses EFNA2AT02 and EFNA3JL05, on 2027-01-01.
  * A second-year game opened from the Year 3 list (`?ar=3`) marks what the elective takes there.
  *
- * Unmarked on purpose: the autumn courses EFNA2AT02 and EFNA3JL05, whose list waits for their
- * weekly plans, and the two reviews, where every card would carry the mark.
+ * Unmarked on purpose: the mixed reviews, where every card would carry the mark.
  */
 const CORE: Record<string, Record<string, string[]>> = {
+  EFNA2AT02: {
+    '1-ar/dimensional-analysis': ['1. Umreiknistuðlar', '2. Stuðlar í keðju', 'Markverðir stafir'],
+    '1-ar/lotukerfid': [
+      '1. Atómbygging',
+      '2. Þekkja frumefni',
+      '3. Flokkar og lotubundnir eiginleikar',
+    ],
+    '1-ar/nafnakerfid': ['1. Grunnreglur', '2. Frá formúlu til nafns', 'Frá nafni til formúlu'],
+    '2-ar/rafeindabygging': ['2. Rafeindaskipan', 'Gildisrafeindir og jónir'],
+  },
   EFNA2MH03: {
     '1-ar/stilla-efnajofnur': [
       '2. Fleiri frumefni í jöfnu',
@@ -67,6 +77,29 @@ const CORE: Record<string, Record<string, string[]>> = {
     ],
     '2-ar/vsepr-geometry': ['1. VSEPR-kenning', '2. Spá fyrir um lögun', 'Skautuð eða óskautuð?'],
     '2-ar/intermolecular-forces': ['1. Greina kraftana', '2. Raða eftir eiginleikum'],
+  },
+  EFNA3JL05: {
+    '3-ar/gas-law-challenge': [
+      '1. Kjörgaslögmálið',
+      '2. Boyle, Charles og Gay-Lussac',
+      '4. Gasblöndur og efnahvörf',
+    ],
+    '3-ar/jafnvaegisfasti': [
+      '1. Stæðan fyrir K',
+      '2. Kc, Kp og hvarfstuðullinn Q',
+      '3. Reikna með ICE-töflu',
+    ],
+    '3-ar/equilibrium-shifter': ['Æfingahamur'],
+    '3-ar/syrufastinn': [
+      'Sýrur, basar og pH',
+      '1. Sýrufastajafnan',
+      '2. pH veikrar sýru',
+      '3. Ka, Kb og klofnunarhlutfall',
+    ],
+    '3-ar/buffer-recipe-creator': ['Er þetta stuðpúði?', '2. Henderson-Hasselbalch-jafnan'],
+    '3-ar/ph-titration': ['1. Títrunarferlar og litvísar', '3. Styrkur og pH í títrun'],
+    '3-ar/leysnijafnvaegi': ['1. Frá Ksp til mólarleysni', '2. Reikna mólarleysni og Ksp'],
+    '3-ar/thermodynamics-predictor': ['Formerki ΔS', '1. Reikna ΔG°', '4. ΔG° og K'],
   },
   EFNA3RL05: {
     '2-ar/rafeindabygging': ['Blokkir lotukerfisins'],
@@ -157,8 +190,8 @@ describe('the core parts on the menus', () => {
   it.each(VISITS)(
     'marks the core parts of $game in $course, and says once what the mark means',
     async ({ course, game, titles }) => {
-      const fromElective = course.startsWith('EFNA3') && game.startsWith('2-ar/');
-      const menu = await open(game, fromElective ? '?ar=3' : '');
+      const borrowed = game.startsWith('2-ar/') && course !== 'EFNA2EH05';
+      const menu = await open(game, borrowed ? `?ar=${course === 'EFNA2AT02' ? 1 : 3}` : '');
       expect(menu.marked).toEqual(titles);
       expect(menu.notes).toBe(1);
       // A mark on every card would say nothing, and no core part goes beyond the course.
@@ -175,10 +208,10 @@ describe('the core parts on the menus', () => {
       .map((name) => `${year}/${name}`)
       .filter((game) => !listed.has(game))
   );
-  it.each([...others.map((game) => [game, '']), ['2-ar/rafeindabygging', '?ar=1']])(
-    'marks nothing in %s%s, which has no approved list',
-    async (game, search) => {
-      const menu = await open(game, search);
+  it.each(others)(
+    'marks nothing in %s, which has no approved list',
+    async (game) => {
+      const menu = await open(game);
       expect(menu.marked).toEqual([]);
       expect(menu.notes).toBe(0);
     },

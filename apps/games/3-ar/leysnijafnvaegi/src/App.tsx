@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useMemo, useRef } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   ExtraMark,
   Header,
@@ -94,6 +95,9 @@ const PHASES: {
     extra: true,
   },
 ];
+
+/** The core parts in EFNA3JL05, which Siggi approved on 2027-01-01. */
+const CORE = ['1. Frá Ksp til mólarleysni', '2. Reikna mólarleysni og Ksp'];
 
 function App() {
   const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
@@ -209,55 +213,57 @@ function App() {
                 eftir styrk lausnanna sem er blandað saman.
               </p>
 
-              <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
-                {/* The opening search: which number decides, and how large it is. First, because
+              <CoreParts titles={CORE}>
+                <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
+                  {/* The opening search: which number decides, and how large it is. First, because
                     every other card prints Ksp. Nothing in it is counted, so it ends `Lokið`. */}
-                <MenuCard
-                  tone="kanna"
-                  title={BOTNFALL_TITLE}
-                  subtitle="Blandaðu í sextán glös og finndu töluna sem ræður því hvort botnfall myndast."
-                  result={progress.botnfall ? 'Lokið' : null}
-                  data-phase-card="botnfall"
-                  onClick={openSearch}
-                />
-                {PHASES.map((phase) => (
-                  <Fragment key={phase.id}>
-                    <MenuCard
-                      tone={phase.tone}
-                      icon={phase.icon}
-                      extra={phase.extra}
-                      title={phase.name}
-                      subtitle={phase.description}
-                      result={resultOf(phase.id)}
-                      data-phase-card={phase.id}
-                      onClick={() => setScreen(phase.id)}
-                    />
-                    {/* Nærmynd: the ions behind Ksp, after the two cards the student tries things on
+                  <MenuCard
+                    tone="kanna"
+                    title={BOTNFALL_TITLE}
+                    subtitle="Blandaðu í sextán glös og finndu töluna sem ræður því hvort botnfall myndast."
+                    result={progress.botnfall ? 'Lokið' : null}
+                    data-phase-card="botnfall"
+                    onClick={openSearch}
+                  />
+                  {PHASES.map((phase) => (
+                    <Fragment key={phase.id}>
+                      <MenuCard
+                        tone={phase.tone}
+                        icon={phase.icon}
+                        extra={phase.extra}
+                        title={phase.name}
+                        subtitle={phase.description}
+                        result={resultOf(phase.id)}
+                        data-phase-card={phase.id}
+                        onClick={() => setScreen(phase.id)}
+                      />
+                      {/* Nærmynd: the ions behind Ksp, after the two cards the student tries things on
                         (Siggi, 2026-12-28). Never marked done; nothing in it is graded. */}
-                    {phase.id === 'kanna' && (
-                      <MenuCard
-                        tone="naermynd"
-                        title="Nærmynd"
-                        subtitle="Sjáðu jónirnar sjálfar: í mettaðri lausn, þegar tveimur lausnum er blandað og í Mohr-títrun, þar sem klóríð er mælt."
-                        onClick={() => setScreen('naermynd')}
-                      />
-                    )}
-                    {/* Part 2's practice (2027-01-01): the forms the course's tests use. */}
-                    {phase.id === 'aefa' && (
-                      <MenuCard
-                        tone="aefing"
-                        icon="⚖️"
-                        title={GRAMM_TITLE}
-                        subtitle={GRAMM_CARD}
-                        result={resultOf('gramm')}
-                        data-phase-card="gramm"
-                        onClick={() => setScreen('gramm')}
-                      />
-                    )}
-                    {phase.id === 'aefa' && <PaperCard onClick={() => setScreen('blad')} />}
-                  </Fragment>
-                ))}
-              </div>
+                      {phase.id === 'kanna' && (
+                        <MenuCard
+                          tone="naermynd"
+                          title="Nærmynd"
+                          subtitle="Sjáðu jónirnar sjálfar: í mettaðri lausn, þegar tveimur lausnum er blandað og í Mohr-títrun, þar sem klóríð er mælt."
+                          onClick={() => setScreen('naermynd')}
+                        />
+                      )}
+                      {/* Part 2's practice (2027-01-01): the forms the course's tests use. */}
+                      {phase.id === 'aefa' && (
+                        <MenuCard
+                          tone="aefing"
+                          icon="⚖️"
+                          title={GRAMM_TITLE}
+                          subtitle={GRAMM_CARD}
+                          result={resultOf('gramm')}
+                          data-phase-card="gramm"
+                          onClick={() => setScreen('gramm')}
+                        />
+                      )}
+                      {phase.id === 'aefa' && <PaperCard onClick={() => setScreen('blad')} />}
+                    </Fragment>
+                  ))}
+                </div>
+              </CoreParts>
 
               {(completed.length > 0 || progress.botnfall) && (
                 <MenuProgress onReset={resetProgress} className="mt-6">

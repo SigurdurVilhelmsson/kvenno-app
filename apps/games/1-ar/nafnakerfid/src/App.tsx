@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -120,6 +121,9 @@ const LEVELS: { level: Level; screen: Screen; icon: string; title: string; descr
       description: 'Byggðu efnanöfn úr pörtum.',
     },
   ];
+
+/** The core parts in EFNA2AT02, which Siggi approved on 2027-01-01. */
+const CORE = ['1. Grunnreglur', '2. Frá formúlu til nafns', 'Frá nafni til formúlu'];
 
 function App() {
   const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
@@ -245,49 +249,51 @@ function App() {
             readers, so the cards start at the top of the first screen. */}
         <p className="text-warm-600 text-center mb-8 phone:sr-only">Lærðu að nefna efnasambönd</p>
 
-        <div className="space-y-4 phone:space-y-3">
-          <MenuCard
-            tone="kanna"
-            data-level-card="pusl"
-            onClick={() => setScreen('pusl')}
-            title={JONAPUSL_TITLE}
-            description={JONAPUSL_CARD}
-            result={progress.puslCompleted ? resultLabel() : null}
-          />
-          {LEVELS.map(({ level, screen: levelScreen, icon, title, description }) => (
-            <Fragment key={level}>
-              <MenuCard
-                tone={level}
-                icon={icon}
-                data-level-card={`level${level}`}
-                onClick={() => setScreen(levelScreen)}
-                title={title}
-                description={description}
-                result={levelResult(level)}
-              />
-              {level === 1 && practiceCard('flokkun')}
-            </Fragment>
-          ))}
+        <CoreParts titles={CORE}>
+          <div className="space-y-4 phone:space-y-3">
+            <MenuCard
+              tone="kanna"
+              data-level-card="pusl"
+              onClick={() => setScreen('pusl')}
+              title={JONAPUSL_TITLE}
+              description={JONAPUSL_CARD}
+              result={progress.puslCompleted ? resultLabel() : null}
+            />
+            {LEVELS.map(({ level, screen: levelScreen, icon, title, description }) => (
+              <Fragment key={level}>
+                <MenuCard
+                  tone={level}
+                  icon={icon}
+                  data-level-card={`level${level}`}
+                  onClick={() => setScreen(levelScreen)}
+                  title={title}
+                  description={description}
+                  result={levelResult(level)}
+                />
+                {level === 1 && practiceCard('flokkun')}
+              </Fragment>
+            ))}
 
-          {/* Not a fourth level (2026-08-29): part 3 the other way round, kept
+            {/* Not a fourth level (2026-08-29): part 3 the other way round, kept
               apart so the levels stay three. */}
-          <MenuCard
-            tone="aefing"
-            icon="⚖️"
-            data-level-card="formula"
-            onClick={() => setScreen('formula')}
-            title="Frá nafni til formúlu"
-            description="Lestu jónirnar úr nafninu og finndu hve margar af hvorri gera efnið óhlaðið."
-            result={
-              progress.formulaTotal === undefined
-                ? null
-                : resultLabel(progress.formulaCorrect, progress.formulaTotal)
-            }
-          />
-          {practiceCard('enska')}
-          {practiceCard('reynsla')}
-          <PaperCard onClick={() => setScreen('blad')} />
-        </div>
+            <MenuCard
+              tone="aefing"
+              icon="⚖️"
+              data-level-card="formula"
+              onClick={() => setScreen('formula')}
+              title="Frá nafni til formúlu"
+              description="Lestu jónirnar úr nafninu og finndu hve margar af hvorri gera efnið óhlaðið."
+              result={
+                progress.formulaTotal === undefined
+                  ? null
+                  : resultLabel(progress.formulaCorrect, progress.formulaTotal)
+              }
+            />
+            {practiceCard('enska')}
+            {practiceCard('reynsla')}
+            <PaperCard onClick={() => setScreen('blad')} />
+          </div>
+        </CoreParts>
 
         {/* Why this matters + curriculum */}
         <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">

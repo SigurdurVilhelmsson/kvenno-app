@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 
 import {
+  CoreParts,
   Header,
   ErrorBoundary,
   FadePresence,
@@ -101,6 +102,9 @@ const DEFAULT_PROGRESS: Progress = {
   level2Completed: false,
   level3Completed: false,
 };
+
+/** The core parts in EFNA3JL05, which Siggi approved on 2027-01-01. */
+const CORE = ['1. Títrunarferlar og litvísar', '3. Styrkur og pH í títrun'];
 
 function App() {
   const [activeLevel, setActiveLevel] = useScreen<ActiveLevel>('menu', SCREENS);
@@ -257,80 +261,82 @@ function App() {
               </div>
 
               {/* Level selection */}
-              <div className="space-y-4 phone:space-y-3">
-                {/* The sketch comes first: Nærmynd and the levels all show the curve. */}
-                <MenuCard
-                  tone="aefing"
-                  icon="✏️"
-                  title={FERILL_TITLE}
-                  subtitle="Skissa fyrst, svo átta spurningar"
-                  description={FERILL_CARD}
-                  result={sectionResult('ferill')}
-                  data-level-card="ferill"
-                  onClick={() => setActiveLevel('ferill')}
-                />
-                {/* Nærmynd: the Explore phase, before any level. Nothing is graded or stored. */}
-                <MenuCard
-                  tone="naermynd"
-                  title="Nærmynd"
-                  subtitle="Ediksýra títruð með NaOH, skref fyrir skref"
-                  description="Sjáðu eindirnar í lausninni, jöfnurnar og títrunarferilinn breytast saman: jafnvægi veikrar sýru, hálfjafngildispunkt og jafngildispunkt."
-                  onClick={() => setActiveLevel('naermynd')}
-                />
-                <MenuCard
-                  tone={1}
-                  icon="📈"
-                  title="1. Títrunarferlar og litvísar"
-                  subtitle="Stutt skýring og sjö spurningar"
-                  description="Skoðaðu hvernig ferillinn fer eftir því hvort sýran og basinn eru sterk eða veik og hvaða litvísir hentar hverri títrun."
-                  result={progress.level1Completed ? resultLabel(1) : null}
-                  data-level-card="level1"
-                  onClick={() => setActiveLevel('level1')}
-                />
-                <MenuCard
-                  tone={2}
-                  icon="💧"
-                  title="2. Títrun með litvísi"
-                  subtitle="Gagnvirk títrun á rannsóknarstofu"
-                  description="Veldu litvísi, títraðu þar til hann skiptir um lit og reiknaðu styrk sýnisins út frá því."
-                  result={progress.level2Completed ? resultLabel(2) : null}
-                  data-level-card="level2"
-                  onClick={() => setActiveLevel('level2')}
-                />
-                <MenuCard
-                  tone={3}
-                  icon="📐"
-                  title="3. Styrkur og pH í títrun"
-                  subtitle="Níu reikningsdæmi"
-                  description="Reiknaðu styrk, pH og rúmmál og notaðu Henderson-Hasselbalch-jöfnuna. Tvö verkefni um fjölvirkar sýrur fylgja sem ítarefni."
-                  result={progress.level3Completed ? resultLabel(3) : null}
-                  data-level-card="level3"
-                  onClick={() => setActiveLevel('level3')}
-                />
-                {/* Part 3's arithmetic as chains of ratios: the titration set of the first-year
+              <CoreParts titles={CORE}>
+                <div className="space-y-4 phone:space-y-3">
+                  {/* The sketch comes first: Nærmynd and the levels all show the curve. */}
+                  <MenuCard
+                    tone="aefing"
+                    icon="✏️"
+                    title={FERILL_TITLE}
+                    subtitle="Skissa fyrst, svo átta spurningar"
+                    description={FERILL_CARD}
+                    result={sectionResult('ferill')}
+                    data-level-card="ferill"
+                    onClick={() => setActiveLevel('ferill')}
+                  />
+                  {/* Nærmynd: the Explore phase, before any level. Nothing is graded or stored. */}
+                  <MenuCard
+                    tone="naermynd"
+                    title="Nærmynd"
+                    subtitle="Ediksýra títruð með NaOH, skref fyrir skref"
+                    description="Sjáðu eindirnar í lausninni, jöfnurnar og títrunarferilinn breytast saman: jafnvægi veikrar sýru, hálfjafngildispunkt og jafngildispunkt."
+                    onClick={() => setActiveLevel('naermynd')}
+                  />
+                  <MenuCard
+                    tone={1}
+                    icon="📈"
+                    title="1. Títrunarferlar og litvísar"
+                    subtitle="Stutt skýring og sjö spurningar"
+                    description="Skoðaðu hvernig ferillinn fer eftir því hvort sýran og basinn eru sterk eða veik og hvaða litvísir hentar hverri títrun."
+                    result={progress.level1Completed ? resultLabel(1) : null}
+                    data-level-card="level1"
+                    onClick={() => setActiveLevel('level1')}
+                  />
+                  <MenuCard
+                    tone={2}
+                    icon="💧"
+                    title="2. Títrun með litvísi"
+                    subtitle="Gagnvirk títrun á rannsóknarstofu"
+                    description="Veldu litvísi, títraðu þar til hann skiptir um lit og reiknaðu styrk sýnisins út frá því."
+                    result={progress.level2Completed ? resultLabel(2) : null}
+                    data-level-card="level2"
+                    onClick={() => setActiveLevel('level2')}
+                  />
+                  <MenuCard
+                    tone={3}
+                    icon="📐"
+                    title="3. Styrkur og pH í títrun"
+                    subtitle="Níu reikningsdæmi"
+                    description="Reiknaðu styrk, pH og rúmmál og notaðu Henderson-Hasselbalch-jöfnuna. Tvö verkefni um fjölvirkar sýrur fylgja sem ítarefni."
+                    result={progress.level3Completed ? resultLabel(3) : null}
+                    data-level-card="level3"
+                    onClick={() => setActiveLevel('level3')}
+                  />
+                  {/* Part 3's arithmetic as chains of ratios: the titration set of the first-year
                     game Einingakeðjan, which no menu there offers and this line opens by its
                     address. The link's text is that set's own title. */}
-                <p className="-mt-2 px-1 text-sm text-warm-600 phone:-mt-1" data-chain-practice>
-                  Æfðu útreikninginn skref fyrir skref í viðfangsefninu Einingakeðjan:{' '}
-                  <a
-                    href={TITRATION_CHAINS_HREF}
-                    className="inline-block font-medium text-kvenno-orange-700 underline underline-offset-4 hover:text-kvenno-orange-800 pointer-coarse:-my-3 pointer-coarse:py-3"
-                  >
-                    Keðjur í títrun
-                  </a>
-                </p>
-                <PaperCard onClick={() => setActiveLevel('blad')} />
-                {/* The class's lab, Tilraun 4: last, since it uses what the levels teach. */}
-                <MenuCard
-                  tone="tilraun"
-                  title={EDIKSYRUBEKKUR_TITLE}
-                  subtitle="Verkleg æfing: Títrun ediksýru með NaOH"
-                  description="Æfðu þig fyrir tilraunina: búðu til NaOH-lausnina, títraðu ediksýru með litvísi og með pH-mæli og lestu jafngildispunktinn og pKₐ af ferlinum."
-                  result={sectionResult('tilraun')}
-                  data-level-card="tilraun"
-                  onClick={() => setActiveLevel('tilraun')}
-                />
-              </div>
+                  <p className="-mt-2 px-1 text-sm text-warm-600 phone:-mt-1" data-chain-practice>
+                    Æfðu útreikninginn skref fyrir skref í viðfangsefninu Einingakeðjan:{' '}
+                    <a
+                      href={TITRATION_CHAINS_HREF}
+                      className="inline-block font-medium text-kvenno-orange-700 underline underline-offset-4 hover:text-kvenno-orange-800 pointer-coarse:-my-3 pointer-coarse:py-3"
+                    >
+                      Keðjur í títrun
+                    </a>
+                  </p>
+                  <PaperCard onClick={() => setActiveLevel('blad')} />
+                  {/* The class's lab, Tilraun 4: last, since it uses what the levels teach. */}
+                  <MenuCard
+                    tone="tilraun"
+                    title={EDIKSYRUBEKKUR_TITLE}
+                    subtitle="Verkleg æfing: Títrun ediksýru með NaOH"
+                    description="Æfðu þig fyrir tilraunina: búðu til NaOH-lausnina, títraðu ediksýru með litvísi og með pH-mæli og lestu jafngildispunktinn og pKₐ af ferlinum."
+                    result={sectionResult('tilraun')}
+                    data-level-card="tilraun"
+                    onClick={() => setActiveLevel('tilraun')}
+                  />
+                </div>
+              </CoreParts>
 
               {/* Progress: which levels are done, and the way to start over. */}
               {(levelsCompleted > 0 ||

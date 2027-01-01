@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -113,6 +114,9 @@ const LEVELS: {
     description: 'Flokkaðu frumefni og sjáðu hvaða eiginleikar fylgja lotum og flokkum.',
   },
 ];
+
+/** The core parts in EFNA2AT02, which Siggi approved on 2027-01-01. */
+const CORE = ['1. Atómbygging', '2. Þekkja frumefni', '3. Flokkar og lotubundnir eiginleikar'];
 
 function App() {
   const [mode, setMode] = useScreen<AppMode>('menu', SCREENS);
@@ -241,69 +245,71 @@ function App() {
           Kynntu þér lotukerfið, frumefni og atómbyggingu
         </p>
 
-        <div className="space-y-4 phone:space-y-3">
-          {/* What an atom's three counts do, before the table that is ordered by one of them. */}
-          <MenuCard
-            tone="kanna"
-            data-level-card="atom"
-            onClick={() => setMode('atom')}
-            title={ATOMSMIDJA_TITLE}
-            description={CARDS.atomsmidja.description}
-            result={progress.atomCompleted ? resultLabel() : null}
-          />
-          <MenuCard
-            tone="aefing"
-            icon="🧩"
-            data-level-card="pontun"
-            onClick={() => setMode('pontun')}
-            title={PONTUN_TITLE}
-            description={CARDS.pontun.description}
-            result={
-              progress.pontunTotal !== undefined
-                ? resultLabel(progress.pontunCorrect, progress.pontunTotal)
-                : null
-            }
-          />
-          {LEVELS.map(({ part, level, mode: levelMode, icon, title, description }) => (
-            <Fragment key={level}>
-              <MenuCard
-                tone={part}
-                icon={icon}
-                data-level-card={level}
-                onClick={() => setMode(levelMode)}
-                title={title}
-                description={description}
-                result={levelResult(level)}
-              />
-              {/* How the table came to have its shape, before the parts that read it. */}
-              {part === 1 && (
+        <CoreParts titles={CORE}>
+          <div className="space-y-4 phone:space-y-3">
+            {/* What an atom's three counts do, before the table that is ordered by one of them. */}
+            <MenuCard
+              tone="kanna"
+              data-level-card="atom"
+              onClick={() => setMode('atom')}
+              title={ATOMSMIDJA_TITLE}
+              description={CARDS.atomsmidja.description}
+              result={progress.atomCompleted ? resultLabel() : null}
+            />
+            <MenuCard
+              tone="aefing"
+              icon="🧩"
+              data-level-card="pontun"
+              onClick={() => setMode('pontun')}
+              title={PONTUN_TITLE}
+              description={CARDS.pontun.description}
+              result={
+                progress.pontunTotal !== undefined
+                  ? resultLabel(progress.pontunCorrect, progress.pontunTotal)
+                  : null
+              }
+            />
+            {LEVELS.map(({ part, level, mode: levelMode, icon, title, description }) => (
+              <Fragment key={level}>
                 <MenuCard
-                  tone="kanna"
-                  data-level-card="mynstur"
-                  onClick={() => setMode('mynstur')}
-                  title={MYNSTRID_TITLE}
-                  description={MYNSTRID_CARD.description}
-                  result={progress.mynsturCompleted ? resultLabel() : null}
+                  tone={part}
+                  icon={icon}
+                  data-level-card={level}
+                  onClick={() => setMode(levelMode)}
+                  title={title}
+                  description={description}
+                  result={levelResult(level)}
                 />
-              )}
-            </Fragment>
-          ))}
-          <PaperCard onClick={() => setMode('blad')} />
-          {/* The class lab of the autumn course: after the levels, which teach what it uses. */}
-          <MenuCard
-            tone="tilraun"
-            data-level-card="frumefni"
-            onClick={() => setMode('frumefni')}
-            title={FRUMEFNABEKKUR_TITLE}
-            subtitle={CARD.subtitle}
-            description={CARD.description}
-            result={
-              progress.frumefniTotal !== undefined
-                ? resultLabel(progress.frumefniCorrect, progress.frumefniTotal)
-                : null
-            }
-          />
-        </div>
+                {/* How the table came to have its shape, before the parts that read it. */}
+                {part === 1 && (
+                  <MenuCard
+                    tone="kanna"
+                    data-level-card="mynstur"
+                    onClick={() => setMode('mynstur')}
+                    title={MYNSTRID_TITLE}
+                    description={MYNSTRID_CARD.description}
+                    result={progress.mynsturCompleted ? resultLabel() : null}
+                  />
+                )}
+              </Fragment>
+            ))}
+            <PaperCard onClick={() => setMode('blad')} />
+            {/* The class lab of the autumn course: after the levels, which teach what it uses. */}
+            <MenuCard
+              tone="tilraun"
+              data-level-card="frumefni"
+              onClick={() => setMode('frumefni')}
+              title={FRUMEFNABEKKUR_TITLE}
+              subtitle={CARD.subtitle}
+              description={CARD.description}
+              result={
+                progress.frumefniTotal !== undefined
+                  ? resultLabel(progress.frumefniCorrect, progress.frumefniTotal)
+                  : null
+              }
+            />
+          </div>
+        </CoreParts>
 
         {/* Why this matters + curriculum */}
         <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">

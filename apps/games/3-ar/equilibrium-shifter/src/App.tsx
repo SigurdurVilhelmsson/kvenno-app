@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react'
 
 import {
   Header,
+  CoreParts,
   ErrorBoundary,
   FadePresence,
   InfoBox,
@@ -52,6 +53,9 @@ type Opener = 'learning' | 'challenge' | 'tilraun' | 'blad';
 
 /** Keppnishamur opens after this many counted right answers in Æfingahamur. */
 const CHALLENGE_UNLOCK_THRESHOLD = 5;
+
+/** The core parts in EFNA3JL05, which Siggi approved on 2027-01-01. */
+const CORE = ['Æfingahamur'];
 
 /**
  * Hliðrun jafnvægis: the menu, the two modes it opens and the class's lab. A run in either
@@ -266,30 +270,32 @@ function App() {
           </p>
         </InfoBox>
 
-        <div className="space-y-4 phone:space-y-3">
-          {/* The class sees the shifts in its own lab before it is asked to predict them. */}
-          <MenuCard
-            ref={labCardRef}
-            tone="tilraun"
-            title={JAFNVAEGISBEKKUR_TITLE}
-            subtitle="Verkleg æfing: Jafnvægi í efnahvörfum"
-            description="Æfðu þig fyrir tilraunina: járn(III)jónir, Fe³⁺, og þíósýanatjónir, SCN⁻, í fimm tilraunaglösum. Spáðu fyrir um litinn í hverju glasi og skýrðu hann með Q og K."
-            result={labResult}
-            data-menu-card="jafnvaegisbekkur"
-            onClick={startLab}
-          />
-          <MenuCard
-            ref={learningCardRef}
-            tone={1}
-            icon="📚"
-            title="Æfingahamur"
-            subtitle="Engin tímamörk og vísbendingar í boði"
-            description="Tíu spurningar. Þú velur álagið og segir hvert jafnvægið hliðrast. Á eftir sérðu hvað verður um Q, K og efnin í kerfinu."
-            result={learningResult}
-            onClick={() => startGame('learning')}
-          />
-          <PaperCard onClick={startBlad} />
-        </div>
+        <CoreParts titles={CORE}>
+          <div className="space-y-4 phone:space-y-3">
+            {/* The class sees the shifts in its own lab before it is asked to predict them. */}
+            <MenuCard
+              ref={labCardRef}
+              tone="tilraun"
+              title={JAFNVAEGISBEKKUR_TITLE}
+              subtitle="Verkleg æfing: Jafnvægi í efnahvörfum"
+              description="Æfðu þig fyrir tilraunina: járn(III)jónir, Fe³⁺, og þíósýanatjónir, SCN⁻, í fimm tilraunaglösum. Spáðu fyrir um litinn í hverju glasi og skýrðu hann með Q og K."
+              result={labResult}
+              data-menu-card="jafnvaegisbekkur"
+              onClick={startLab}
+            />
+            <MenuCard
+              ref={learningCardRef}
+              tone={1}
+              icon="📚"
+              title="Æfingahamur"
+              subtitle="Engin tímamörk og vísbendingar í boði"
+              description="Tíu spurningar. Þú velur álagið og segir hvert jafnvægið hliðrast. Á eftir sérðu hvað verður um Q, K og efnin í kerfinu."
+              result={learningResult}
+              onClick={() => startGame('learning')}
+            />
+            <PaperCard onClick={startBlad} />
+          </div>
+        </CoreParts>
 
         {/* Keppnishamur: timed and scored, the one place points live (decision 1 (b)). It
             opens after five counted right answers in Æfingahamur (decision 101 (a)). */}

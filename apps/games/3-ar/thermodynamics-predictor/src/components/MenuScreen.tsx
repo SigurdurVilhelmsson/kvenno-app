@@ -1,4 +1,4 @@
-import { MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
+import { CoreParts, MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
 import { PaperCard } from '@shared/components/PaperTasks';
 
@@ -44,6 +44,9 @@ interface Props {
 const count = (result?: { correct: number; total: number }): string | null =>
   result ? `${result.correct} af ${result.total} rétt` : null;
 
+/** The core parts in EFNA3JL05, which Siggi approved on 2027-01-01. */
+const CORE = ['Formerki ΔS', '1. Reikna ΔG°', '4. ΔG° og K'];
+
 export function MenuScreen({ progress, onOpen, onReset }: Props) {
   const partsDone =
     DIFFICULTIES.filter((level) => progress.practice?.[level]).length + (progress.gibbsK ? 1 : 0);
@@ -63,63 +66,65 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
           Finndu hvort efnahvarf er sjálfgengt og hvaða áhrif hitastigið hefur.
         </p>
 
-        <div className="space-y-4 phone:space-y-3">
-          {/* Where ΔG comes from, before the formula is used. Nothing in it is graded. */}
-          <MenuCard
-            tone="kanna"
-            title={TITLE}
-            subtitle="Finndu regluna á bak við ΔG"
-            description="Byrjaðu hér: sex ferli, fjórar eindir í tveimur kössum og ís í þremur herbergjum. Ekkert er metið."
-            result={progress.sjalfgengi ? 'Lokið' : null}
-            data-mode-start="sjalfgengi"
-            onClick={() => onOpen({ name: 'sjalfgengi' })}
-          />
-          {/* The sign of ΔS from the equation, before any card gives ΔS° as a number. */}
-          <MenuCard
-            tone="aefing"
-            icon="💨"
-            title={SIGN_TITLE}
-            subtitle="Lestu óreiðubreytinguna úr jöfnunni"
-            description={`Teldu mólin af gasi og spáðu. Stutt skýring og ${SIGN_ITEMS.length} jöfnur.`}
-            result={count(progress.entropySign)}
-            data-mode-start="formerki"
-            onClick={() => onOpen({ name: 'formerki' })}
-          />
-          {/* The temperature on a slider, right before the parts that calculate ΔG° (Siggi,
-              2026-12-28). Nothing in it is graded. */}
-          <MenuCard
-            tone="kanna"
-            title={TEMPERATURE_TITLE}
-            subtitle="Stilltu hitann með sleða og fylgstu með grafinu"
-            description="Finndu hvar hvarfið hættir að vera sjálfgengt. Ekkert er metið."
-            data-mode-start="discover"
-            onClick={() => onOpen({ name: 'discover' })}
-          />
-          {DIFFICULTIES.map((level) => (
+        <CoreParts titles={CORE}>
+          <div className="space-y-4 phone:space-y-3">
+            {/* Where ΔG comes from, before the formula is used. Nothing in it is graded. */}
             <MenuCard
-              key={level}
-              tone={LEVEL[level].number as MenuCardTone}
-              icon={LEVEL[level].icon}
-              title={levelTitle(level)}
-              subtitle={LEVEL[level].subtitle}
-              description="Hvert dæmi hlutans einu sinni. Ótakmarkaður tími og lausn skref fyrir skref."
-              result={count(progress.practice?.[level])}
-              data-mode-start={`learning-${level}`}
-              onClick={() => onOpen({ name: 'learning', level })}
+              tone="kanna"
+              title={TITLE}
+              subtitle="Finndu regluna á bak við ΔG"
+              description="Byrjaðu hér: sex ferli, fjórar eindir í tveimur kössum og ís í þremur herbergjum. Ekkert er metið."
+              result={progress.sjalfgengi ? 'Lokið' : null}
+              data-mode-start="sjalfgengi"
+              onClick={() => onOpen({ name: 'sjalfgengi' })}
             />
-          ))}
-          <MenuCard
-            tone={4}
-            icon="⚖️"
-            title={GIBBS_K_TITLE}
-            subtitle="Hversu langt gengur hvarfið?"
-            description="ΔG° = −RT ln K: skýring, sleði og sjö dæmi."
-            result={count(progress.gibbsK)}
-            data-mode-start="gibbsK"
-            onClick={() => onOpen({ name: 'gibbsK' })}
-          />
-          <PaperCard onClick={() => onOpen({ name: 'blad' })} />
-        </div>
+            {/* The sign of ΔS from the equation, before any card gives ΔS° as a number. */}
+            <MenuCard
+              tone="aefing"
+              icon="💨"
+              title={SIGN_TITLE}
+              subtitle="Lestu óreiðubreytinguna úr jöfnunni"
+              description={`Teldu mólin af gasi og spáðu. Stutt skýring og ${SIGN_ITEMS.length} jöfnur.`}
+              result={count(progress.entropySign)}
+              data-mode-start="formerki"
+              onClick={() => onOpen({ name: 'formerki' })}
+            />
+            {/* The temperature on a slider, right before the parts that calculate ΔG° (Siggi,
+              2026-12-28). Nothing in it is graded. */}
+            <MenuCard
+              tone="kanna"
+              title={TEMPERATURE_TITLE}
+              subtitle="Stilltu hitann með sleða og fylgstu með grafinu"
+              description="Finndu hvar hvarfið hættir að vera sjálfgengt. Ekkert er metið."
+              data-mode-start="discover"
+              onClick={() => onOpen({ name: 'discover' })}
+            />
+            {DIFFICULTIES.map((level) => (
+              <MenuCard
+                key={level}
+                tone={LEVEL[level].number as MenuCardTone}
+                icon={LEVEL[level].icon}
+                title={levelTitle(level)}
+                subtitle={LEVEL[level].subtitle}
+                description="Hvert dæmi hlutans einu sinni. Ótakmarkaður tími og lausn skref fyrir skref."
+                result={count(progress.practice?.[level])}
+                data-mode-start={`learning-${level}`}
+                onClick={() => onOpen({ name: 'learning', level })}
+              />
+            ))}
+            <MenuCard
+              tone={4}
+              icon="⚖️"
+              title={GIBBS_K_TITLE}
+              subtitle="Hversu langt gengur hvarfið?"
+              description="ΔG° = −RT ln K: skýring, sleði og sjö dæmi."
+              result={count(progress.gibbsK)}
+              data-mode-start="gibbsK"
+              onClick={() => onOpen({ name: 'gibbsK' })}
+            />
+            <PaperCard onClick={() => onOpen({ name: 'blad' })} />
+          </div>
+        </CoreParts>
 
         {/* Keppnishamur: timed and scored, the one place points live (decision 1 (b)). */}
         <section

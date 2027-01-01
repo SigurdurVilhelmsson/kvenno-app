@@ -1,6 +1,7 @@
 import type { Ref } from 'react';
 
 import {
+  CoreParts,
   Header,
   InfoBox,
   MenuCard,
@@ -40,6 +41,13 @@ function roundLabel(progress: GasLawProgress, level: Level): string | null {
   const result = progress.practice?.[level];
   return result ? `${result.correct} af ${result.total} rétt` : null;
 }
+
+/** The core parts in EFNA3JL05, which Siggi approved on 2027-01-01. */
+const CORE = [
+  '1. Kjörgaslögmálið',
+  '2. Boyle, Charles og Gay-Lussac',
+  '4. Gasblöndur og efnahvörf',
+];
 
 /**
  * Gaslögmál's menu, in the standard's order: Kanna, where the laws are found, Nærmynd, the
@@ -81,80 +89,82 @@ export function MenuScreen({
               kjörgaslögmálinu, PV = nRT.
             </p>
 
-            <div className="space-y-4 phone:space-y-3">
-              {/* Kanna and Nærmynd: the Explore phase, before any part. Nothing is graded. */}
-              <MenuCard
-                tone="kanna"
-                title="Kanna"
-                subtitle="Finndu gaslögmálin í eigin mælingum"
-                description="Breyttu rúmmáli, mólfjölda og hitastigi, lestu af þrýstimælinum og finndu reglurnar. Ekkert er metið."
-                result={progress.kanna ? 'Lokið' : null}
-                data-menu-card="kanna"
-                onClick={onKanna}
-              />
-              <MenuCard
-                tone="naermynd"
-                title="Nærmynd"
-                subtitle="Strokkur með stimpli"
-                description="Ýttu á stimpilinn, hitaðu gasið og bættu gasi við og sjáðu hvernig P, V, T og n hanga saman. Ekkert er metið."
-                data-menu-card="naermynd"
-                onClick={onNaermynd}
-              />
-              {LEVELS.map(({ level, icon, subtitle, description }) => (
+            <CoreParts titles={CORE}>
+              <div className="space-y-4 phone:space-y-3">
+                {/* Kanna and Nærmynd: the Explore phase, before any part. Nothing is graded. */}
                 <MenuCard
-                  key={level}
-                  tone={level}
-                  icon={icon}
-                  title={levelTitle(level)}
-                  subtitle={subtitle}
-                  description={description}
-                  result={roundLabel(progress, level)}
-                  data-level-card={level}
-                  onClick={() => onStart('practice', level)}
+                  tone="kanna"
+                  title="Kanna"
+                  subtitle="Finndu gaslögmálin í eigin mælingum"
+                  description="Breyttu rúmmáli, mólfjölda og hitastigi, lestu af þrýstimælinum og finndu reglurnar. Ekkert er metið."
+                  result={progress.kanna ? 'Lokið' : null}
+                  data-menu-card="kanna"
+                  onClick={onKanna}
                 />
-              ))}
-              <MenuCard
-                tone={4}
-                icon="🫧"
-                title="4. Gasblöndur og efnahvörf"
-                subtitle="Lögmál Daltons og rúmmál lofttegunda í efnahvörfum"
-                description="Mólhlutfall, gas sem er safnað yfir vatni og rúmmál lofttegunda í efnahvörfum. Skýring, blanda til að kanna og átta dæmi úr kennslubókinni."
-                result={
-                  progress.blondur
-                    ? `${progress.blondur.correct} af ${progress.blondur.total} rétt`
-                    : null
-                }
-                data-menu-card="blondur"
-                onClick={onBlondur}
-              />
-              <PaperCard onClick={onBlad} />
-              <MenuCard
-                tone="tilraun"
-                title={MAGNESIUMBEKKUR_TITLE}
-                subtitle="Verkleg æfing: Upprifjun með athugunum"
-                description="Æfðu þig fyrir tilraunina: magnesíum brennt í gasloga og leyst í saltsýru. Efnajöfnur, oxun og afoxun, mólstyrkur og þynning."
-                result={
-                  progress.magnesiumbekkur
-                    ? `${progress.magnesiumbekkur.correct} af ${progress.magnesiumbekkur.total} rétt`
-                    : null
-                }
-                data-menu-card="magnesiumbekkur"
-                onClick={onMagnesiumbekkur}
-              />
-              <MenuCard
-                tone="tilraun"
-                title={BLODRUBEKKUR_TITLE}
-                subtitle="Verkleg æfing: Hlutleysing sýru með gasmyndun"
-                description="Æfðu þig fyrir tilraunina: matarsódi í edik, blaðra á stútinn og CO₂ talið með kjörgaslögmálinu."
-                result={
-                  progress.blodrubekkur
-                    ? `${progress.blodrubekkur.correct} af ${progress.blodrubekkur.total} rétt`
-                    : null
-                }
-                data-menu-card="blodrubekkur"
-                onClick={onBlodrubekkur}
-              />
-            </div>
+                <MenuCard
+                  tone="naermynd"
+                  title="Nærmynd"
+                  subtitle="Strokkur með stimpli"
+                  description="Ýttu á stimpilinn, hitaðu gasið og bættu gasi við og sjáðu hvernig P, V, T og n hanga saman. Ekkert er metið."
+                  data-menu-card="naermynd"
+                  onClick={onNaermynd}
+                />
+                {LEVELS.map(({ level, icon, subtitle, description }) => (
+                  <MenuCard
+                    key={level}
+                    tone={level}
+                    icon={icon}
+                    title={levelTitle(level)}
+                    subtitle={subtitle}
+                    description={description}
+                    result={roundLabel(progress, level)}
+                    data-level-card={level}
+                    onClick={() => onStart('practice', level)}
+                  />
+                ))}
+                <MenuCard
+                  tone={4}
+                  icon="🫧"
+                  title="4. Gasblöndur og efnahvörf"
+                  subtitle="Lögmál Daltons og rúmmál lofttegunda í efnahvörfum"
+                  description="Mólhlutfall, gas sem er safnað yfir vatni og rúmmál lofttegunda í efnahvörfum. Skýring, blanda til að kanna og átta dæmi úr kennslubókinni."
+                  result={
+                    progress.blondur
+                      ? `${progress.blondur.correct} af ${progress.blondur.total} rétt`
+                      : null
+                  }
+                  data-menu-card="blondur"
+                  onClick={onBlondur}
+                />
+                <PaperCard onClick={onBlad} />
+                <MenuCard
+                  tone="tilraun"
+                  title={MAGNESIUMBEKKUR_TITLE}
+                  subtitle="Verkleg æfing: Upprifjun með athugunum"
+                  description="Æfðu þig fyrir tilraunina: magnesíum brennt í gasloga og leyst í saltsýru. Efnajöfnur, oxun og afoxun, mólstyrkur og þynning."
+                  result={
+                    progress.magnesiumbekkur
+                      ? `${progress.magnesiumbekkur.correct} af ${progress.magnesiumbekkur.total} rétt`
+                      : null
+                  }
+                  data-menu-card="magnesiumbekkur"
+                  onClick={onMagnesiumbekkur}
+                />
+                <MenuCard
+                  tone="tilraun"
+                  title={BLODRUBEKKUR_TITLE}
+                  subtitle="Verkleg æfing: Hlutleysing sýru með gasmyndun"
+                  description="Æfðu þig fyrir tilraunina: matarsódi í edik, blaðra á stútinn og CO₂ talið með kjörgaslögmálinu."
+                  result={
+                    progress.blodrubekkur
+                      ? `${progress.blodrubekkur.correct} af ${progress.blodrubekkur.total} rétt`
+                      : null
+                  }
+                  data-menu-card="blodrubekkur"
+                  onClick={onBlodrubekkur}
+                />
+              </div>
+            </CoreParts>
 
             {/* Keppnishamur: timed and scored, the one place points live (decision 1 (b)). */}
             <section
