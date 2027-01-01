@@ -1,5 +1,6 @@
 import { InfoBox, OptionList } from '@shared/components';
 import { LineView } from '@shared/components/LineDrawing';
+import { versionAt } from '@shared/components/Practice/useVersions';
 import {
   anyTask,
   CountedSection,
@@ -18,9 +19,10 @@ import {
   countWhy,
   GROUP_COUNTS,
   GROUP_HINT,
-  GROUP_ITEMS,
+  GROUP_ROUNDS,
   groupsInWords,
   HOPAR_TITLE,
+  OTHER_MOLECULES_NOTE,
   rightCount,
   type GroupItem,
 } from '../data/hopar';
@@ -72,7 +74,7 @@ function groupTask(item: GroupItem): Task<Count> {
   };
 }
 
-const TASKS = GROUP_ITEMS.map((item) => anyTask(groupTask(item)));
+const ROUNDS = GROUP_ROUNDS.map((items) => items.map((item) => anyTask(groupTask(item))));
 
 /** Fjórir ólíkir hópar: how far out two groups have to be compared, in a chain and in a ring. */
 export function HoparScreen(props: SectionProps) {
@@ -80,10 +82,12 @@ export function HoparScreen(props: SectionProps) {
     <CountedSection
       {...props}
       title={HOPAR_TITLE}
-      total={TASKS.length}
+      total={ROUNDS[0].length}
+      versions="hendni-hopar"
+      after={() => <p className="mt-4 text-sm text-warm-700">{OTHER_MOLECULES_NOTE}</p>}
       opening={(onDone) => <Teaching onStart={onDone} />}
     >
-      {(run) => <OneTask run={run} task={TASKS[run.index]} />}
+      {(run, round) => <OneTask run={run} task={versionAt(ROUNDS, round)[run.index]} />}
     </CountedSection>
   );
 }

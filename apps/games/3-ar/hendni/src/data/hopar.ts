@@ -64,6 +64,63 @@ export const GROUP_ITEMS: readonly GroupItem[] = [
   },
 ];
 
+/** The molecules of every other run: the same kinds of comparison, in another order. */
+export const SECOND_GROUP_ITEMS: readonly GroupItem[] = [
+  {
+    id: 'pentanol',
+    smiles: 'CCC(O)CC',
+    carbon: 2,
+    note: 'Etýlhópurinn er báðum megin.',
+  },
+  {
+    id: 'klorpentan',
+    smiles: 'CC(Cl)CCC',
+    carbon: 1,
+    note: 'Vetnið er ekki teiknað en það er samt einn af hópunum.',
+  },
+  {
+    id: 'metyloktan',
+    smiles: 'CCCC(C)CCCC',
+    carbon: 3,
+    note: 'Própýl og bútýl byrja eins en bútýl er einu kolefni lengra.',
+  },
+  {
+    id: 'klormetylpentan',
+    smiles: 'CC(C)(Cl)CCC',
+    carbon: 1,
+    note: 'Tveir CH₃-hópar eru á kolefninu.',
+  },
+  {
+    id: 'diklorbutan',
+    smiles: 'ClCC(Cl)CC',
+    carbon: 2,
+    note: 'Cl er tengt beint við kolefnið og líka á endanum á öðrum hópi.',
+  },
+  {
+    id: 'diklorpropan',
+    smiles: 'CC(Cl)(Cl)C',
+    carbon: 1,
+    note: 'Hér er ekkert vetni. Hóparnir eru eins tveir og tveir.',
+  },
+  {
+    id: 'metylhringpentanon',
+    smiles: 'CC1CCCC1=O',
+    carbon: 1,
+    note: 'Öðrum megin í hringnum kemur C=O strax en hinum megin ekki fyrr en síðast.',
+  },
+  {
+    id: 'hringpentanol',
+    smiles: 'OC1CCCC1',
+    carbon: 1,
+    note: 'Leiðin um hringinn er eins í báðar áttir.',
+  },
+];
+
+/** Under the result of a section with a second set of molecules. */
+export const OTHER_MOLECULES_NOTE = 'Ef þú æfir aftur færðu aðrar sameindir.';
+
+export const GROUP_ROUNDS = [GROUP_ITEMS, SECOND_GROUP_ITEMS] as const;
+
 export const GROUP_COUNTS = [2, 3, 4] as const;
 
 export const GROUP_HINT =

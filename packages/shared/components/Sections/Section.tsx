@@ -11,6 +11,7 @@ import {
 } from '../Practice';
 import type { RunStart } from '../Practice/usePracticeRun';
 import type { RunRecordOptions } from '../Practice/useRunRecord';
+import { useVersions } from '../Practice/useVersions';
 
 export interface SectionProps {
   /** Called once per run, as the result opens. */
@@ -23,14 +24,16 @@ interface CountedProps extends SectionProps {
   total: number;
   /** What comes before the practice, once: a page that teaches, or predictions. */
   opening?: (onDone: () => void) => ReactNode;
-  /** The item the run is at. */
-  children: (run: PracticeRun) => ReactNode;
+  /** The item the run is at. `round` picks its version (`versionAt`) and is 0 without `versions`. */
+  children: (run: PracticeRun, round: number) => ReactNode;
   /** How the run is recorded, where several items make one problem (`useRunRecord`). */
   record?: RunRecordOptions;
   /** What stands under the result, above the missed questions. */
   after?: (run: PracticeRun) => ReactNode;
   /** Told what starts as the section is run again: a section that draws its items draws then. */
   onAgain?: (start: RunStart) => void;
+  /** The section's own name where its tasks have versions: the next run is then the next round. */
+  versions?: string;
 }
 
 /** A counted section: its opening, its items one after another, and `N af M rétt`. */
@@ -44,9 +47,11 @@ export function CountedSection({
   record,
   after,
   onAgain,
+  versions,
 }: CountedProps) {
   const [opened, setOpened] = useKept('CountedSection.opened', opening !== undefined);
   const run = usePracticeRun(total, record);
+  const { round, renew } = useVersions(versions ?? title, versions !== undefined && run.answered);
 
   // The result is recorded as its screen opens, once.
   const report = useRef(onComplete);
@@ -67,6 +72,7 @@ export function CountedSection({
         onMenu={onBack}
         onAgain={() => {
           const start = run.restart();
+          if (versions !== undefined && start.fresh) renew();
           onAgain?.(start);
         }}
       >
@@ -84,7 +90,9 @@ export function CountedSection({
       {opened && opening ? (
         opening(() => setOpened(false))
       ) : (
-        <div className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">{children(run)}</div>
+        <div className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">
+          {children(run, versions === undefined ? 0 : round)}
+        </div>
       )}
     </div>
   );

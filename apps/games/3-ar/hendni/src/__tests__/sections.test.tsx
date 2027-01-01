@@ -11,8 +11,8 @@ import { HandhverfurScreen } from '../components/HandhverfurScreen';
 import { HoparScreen } from '../components/HoparScreen';
 import { MidjurScreen } from '../components/MidjurScreen';
 import { DRUG_PREDICTION, PAIR_ITEMS, USE_ITEMS } from '../data/handhverfur';
-import { GROUP_ITEMS } from '../data/hopar';
-import { CENTRE_ITEMS, moleculeOf } from '../data/midjur';
+import { GROUP_ITEMS, SECOND_GROUP_ITEMS } from '../data/hopar';
+import { CENTRE_ITEMS, moleculeOf, SECOND_CENTRE_ITEMS } from '../data/midjur';
 import { clockPastNextGuard } from './next-guard-clock';
 import { ENTER, mark, player } from './play';
 
@@ -20,6 +20,7 @@ import { ENTER, mark, player } from './play';
 
 clockPastNextGuard();
 beforeEach(() => {
+  localStorage.clear();
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
 });
@@ -34,11 +35,13 @@ const SECTIONS: {
   id: keyof typeof ENTER;
   Section: (props: SectionProps) => ReactNode;
   items: readonly { id: string }[];
+  /** The molecules of the next run, where there are others. */
+  second?: readonly { id: string }[];
   /** What stands before the page with `Byrja` on it. */
   opening?: (game: Game) => void;
 }[] = [
-  { id: 'hopar', Section: HoparScreen, items: GROUP_ITEMS },
-  { id: 'midjur', Section: MidjurScreen, items: CENTRE_ITEMS },
+  { id: 'hopar', Section: HoparScreen, items: GROUP_ITEMS, second: SECOND_GROUP_ITEMS },
+  { id: 'midjur', Section: MidjurScreen, items: CENTRE_ITEMS, second: SECOND_CENTRE_ITEMS },
   {
     id: 'handhverfur',
     Section: HandhverfurScreen,
@@ -132,7 +135,24 @@ describe.each(SECTIONS)('$id', (section) => {
       game.next();
     }
     game.press('Æfa aftur');
-    expect(game.item()).toBe(items[0].id);
+    expect(game.item()).toBe((section.second ?? items)[0].id);
+  });
+});
+
+describe.each(SECTIONS.filter(({ second }) => second))('the second set of $id', (section) => {
+  it('can be answered to the end, and the third run has the first set again', () => {
+    const game = open(section);
+    for (const items of [section.items, section.second!]) {
+      for (const item of items) {
+        expect(game.item()).toBe(item.id);
+        ENTER[section.id](game, item.id, true);
+        game.press('Athuga');
+        expect(game.verdict(), item.id).toContain('Rétt!');
+        game.next();
+      }
+      game.press('Æfa aftur');
+    }
+    expect(game.item()).toBe(section.items[0].id);
   });
 });
 
