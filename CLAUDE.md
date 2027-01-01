@@ -307,7 +307,8 @@ the key for anything, and the browser decided who was a teacher. The code is `se
   holds the author's and the partners', as the student typed them. `names.ts` finds them in every
   case form, and `pages.ts` paints a labelled box (`[Höfundur]`, `[Félagi 1]`) over each on a picture
   of the page. **Claude gets those pictures and the labelled text, never the file**, whose
-  properties hold the author's name. A kennitala, an email address, a phone number or a name that is
+  properties hold the author's name. A kennitala, an email address, a phone number (`identifiers.ts`,
+  known by shape in every spelling its tests list; it asks too often rather than too seldom) or a name that is
   left, or a typed name that is not in the report, stops it: `422` with a `check`, nothing sent,
   no try counted. `assess.ts` puts the names back in the answer. A cover with no place on the page
   throws: it fails closed, so keep it so. A name inside a photo is not found. Test with invented

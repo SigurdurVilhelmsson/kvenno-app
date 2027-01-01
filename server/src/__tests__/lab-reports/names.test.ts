@@ -112,8 +112,8 @@ describe('what is left', () => {
 
   it('finds a kennitala, an address and a phone number', () => {
     expect(kinds('Kt. 010203-2089, syna@daemi.is, sími 555 1234, +354 555 1234')).toEqual([
-      ['email', 'syna@daemi.is'],
       ['kennitala', '010203-2089'],
+      ['email', 'syna@daemi.is'],
       ['phone', '555 1234'],
       ['phone', '+354 555 1234'],
     ]);
@@ -131,6 +131,90 @@ describe('what is left', () => {
     expect(
       kinds('Massinn var 100,0302 g. Hitinn: 21,4 °C, 555 1234 J og 6,022 · 10²³. Alls 1002032 J.')
     ).toEqual([]);
+  });
+
+  // Each is hidden where it stands once the student says so, and let be once they say it may stand.
+  it.each([
+    ['kennitala', '010203-2089'],
+    ['kennitala', '0102032089'],
+    ['kennitala', '010203 2089'],
+    ['kennitala', '010203 - 2089'],
+    ['kennitala', '010203 – 2089'],
+    ['kennitala', '010203--2089'],
+    ['kennitala', '010203/2089'],
+    ['kennitala', '010203-\n2089'],
+    ['kennitala', '010203\u20112089'],
+    ['kennitala', '010203\u22122089'],
+    ['kennitala', '01.02.03-2089'],
+    ['kennitala', '1.2.2003-2089'],
+    // A kerfiskennitala, which holds no date of birth
+    ['kennitala', '810203-2045'],
+    ['kennitala', '9102032046'],
+    ['phone', '555-1234'],
+    ['phone', '555 - 1234'],
+    ['phone', '555\u20111234'],
+    ['phone', '(+354) 555 1234'],
+    ['phone', '+354 555 12 34'],
+    ['phone', '00354-5551234'],
+    ['phone', '+48 123 456 789'],
+    ['email', 'syna.d03@nem.daemi.is'],
+    ['email', 'syna @ daemi.is'],
+    ['email', 'syna@\ndaemi.is'],
+    ['email', 'syna(at)daemi.is'],
+    ['email', '@synadaemis'],
+  ])('finds a %s written as %j, hides it and lets it stand', (kind, written) => {
+    const text = `Skýrslan er hér ${written} og svo meira.`;
+    const shown = written.replace(/\s+/g, ' ');
+    expect(kinds(text)).toEqual([[kind, shown]]);
+    expect(sent(text, [], [shown])).toBe('Skýrslan er hér [Falið] og svo meira.');
+    expect(leftovers(text, marksIn(text, hidingFor([], [shown])))).toEqual([]);
+    expect(leftovers(text, [], [shown])).toEqual([]);
+  });
+
+  it.each([
+    ['kennitala', 'Kt: ', '01 02 03 20 89'],
+    ['kennitala', 'Kennitala\n', '0 1 0 2 0 3 2 0 8 9'],
+    ['kennitala', 'kt. ', '320203-2089'],
+    ['kennitala', 'kt', '010203-2089'],
+    ['kennitala', 'kt. ', '010203'],
+    ['phone', 'tel. ', '555 1234'],
+    ['phone', 'Síminn minn er ', '666 1234'],
+    ['phone', 'gsm-númer: ', '6661234'],
+    ['phone', 'hs. ', '555 1234'],
+    ['phone', 'sími ', '555 12 34'],
+    ['phone', 'Sími', '+354 555 1234'],
+  ])('finds a %s after %j', (kind, word, written) => {
+    const text = `${word}${written} og svo meira.`;
+    expect(kinds(text)).toEqual([[kind, written]]);
+    expect(sent(text, [], [written])).toBe(`${word}[Falið] og svo meira.`);
+  });
+
+  it('takes a bare number for a phone only beside a name', () => {
+    expect(kinds('Prófa Reynisdóttir 666 1234')).toEqual([['phone', '666 1234']]);
+    expect(kinds('Mælt var í hólfi 666 1234 sinnum.')).toEqual([]);
+  });
+
+  it('asks about an address that is only hidden in part', () => {
+    const text = 'Netfang: profa.r03@daemi.is';
+    expect(kinds(text)).toEqual([['email', 'profa.r03@daemi.is']]);
+    expect(sent(text, PEOPLE, ['profa.r03@daemi.is'])).toBe('Netfang: [Falið]');
+  });
+
+  it.each([
+    'Þrýstingurinn var 101325 Pa og síðar 98700 1020 Pa.',
+    'Massi (mg) 120,5 1013 118,2 2089 010,203',
+    'ISBN 978-0-13-441423-2, doi 10.1021/ed100203',
+    'ln[A] = -kt + ln[A]₀ þar sem k = 0,0102032089 s⁻¹',
+    'Bls. 245-2467, árin 1998-2026, kl. 10:20-12:30, 21.12.2026-22.12.2026',
+    'ΔH = +285,8 kJ/mól, Ca²⁺, 555-1234 J, 6,022 · 10²³, 250 1000 1500',
+  ])('leaves the numbers of a report alone: %s', (text) => {
+    expect(kinds(text)).toEqual([]);
+  });
+
+  it('is quick with a long text that holds none', () => {
+    const before = performance.now();
+    leftovers('a.'.repeat(50_000) + '1 '.repeat(50_000) + 'sími kt. '.repeat(10_000), []);
+    expect(performance.now() - before).toBeLessThan(3000);
   });
 
   it('finds the name of somebody nobody mentioned', () => {
@@ -151,6 +235,27 @@ describe('what is left', () => {
   it('finds the surname beside a first name that was hidden', () => {
     const left = asked('Kai Chen mældi hitann.', [{ label: 'Félagi 1', names: ['Kai'] }]);
     expect(left.map((one) => one.text)).toEqual(['Chen']);
+  });
+
+  it('covers a middle name nobody typed, between two parts of a name that was', () => {
+    expect(sent('Sýna Björk Dæmisdóttir mældi með Máta Þór Mælissyni.')).toBe(
+      '[Höfundur] mældi með [Félagi 2].'
+    );
+    expect(sent('Sýna Björk Dæmisdóttir og Prófa Anna Zoé Reynisdóttir')).toBe(
+      '[Höfundur] og [Félagi 1]'
+    );
+    expect(sent('Sýna, Prófa og Máti')).toBe('[Höfundur], [Félagi 1] og [Félagi 2]');
+  });
+
+  it('asks about a name that stands beside a part that was hidden', () => {
+    const left = (text: string, people = PEOPLE) => asked(text, people).map((one) => one.text);
+    expect(left('Zoé Dæmisdóttir mældi hitann.')).toEqual(['Zoé']);
+    expect(left('Höfundur: Zoé Ana Dæmisdóttir')).toEqual(['Zoé Ana']);
+    expect(left('Kai Chen Olsen mældi.', person('Kai Chen'))).toEqual(['Olsen']);
+    expect(left('Samstarfsfólk: Zoé Kai Chen', person('Kai'))).toEqual(['Zoé', 'Chen']);
+    // Not about the word a school puts in an account's name, nor the one that opens a sentence.
+    expect(left('Höfundur: Nemandi Dæmisdóttir')).toEqual([]);
+    expect(left('Þegar Sýna mældi hitann hækkaði hann. Með Prófu og Máta gekk vel.')).toEqual([]);
   });
 
   it('leaves alone laws, instruments and books', () => {
