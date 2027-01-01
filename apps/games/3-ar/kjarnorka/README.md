@@ -52,6 +52,12 @@ a student with a calculator gets the game's own answer.
 - **The class's own tests and Brown's exercises are not in the game,** neither the questions nor the
   numbers. They showed what kinds of task to train.
 
+## Other numbers on each run (2027-01-01)
+
+The items with numbers have a second version that comes on the next run, so a second run does not test
+memory. Each is written out in the data and held by the same tests as the first. The rule is in
+`docs/game-ux-standard.md`, under Leystu á blaði.
+
 ## Layout
 
 The game holds the pages and the data. `components/Balance.tsx` is the balance in Kanna,

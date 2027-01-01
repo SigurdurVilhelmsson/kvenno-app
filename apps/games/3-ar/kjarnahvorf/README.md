@@ -11,24 +11,24 @@ Rafeindabygging → Lotubundnir eiginleikar → Oxun og afoxun → Galvaníker �
 
 ## What is on the menu
 
-| Card                    | What the student does                                                                                                                                                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Card                    | What the student does                                                                                                                                                                                                   |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Kanna                   | Gives kolefni, kalsíum, tin and blý neutrons until each has a stable nucleus, sees the belt of stability, and predicts what a nucleus above the belt does and what is left when an alpha particle is gone. Not counted. |
-| 1. Kjarnajöfnur         | How a nucleus and a particle are written, and that both sums hold in an equation. 9 items.                                                                                                                                  |
-| 2. Stöðugir kjarnar     | The ratio n/p, even numbers and the magic numbers, on nuclei to judge. 8 items.                                                                                                                                             |
-| 3. Tegundir sundrunar   | How a nucleus decays from where it stands on the chart, and what stops each kind of radiation. 9 items.                                                                                                                     |
-| Úranröðin               | Takes úran-238 to blý-206 one decay at a time, in any order, and finds that the counts always come out the same. Then predicts whether the series can end at blý-208. Not counted.                                           |
-| 4. Geislasundrunarraðir | Counts the decays between two nuclei from the mass numbers and then the atomic numbers. 6 items.                                                                                                                            |
-| 5. Frumefnabreytingar   | A particle is fired at a nucleus: the full equation, the short form and why a slow neutron gets in. 7 items.                                                                                                                |
+| 1. Kjarnajöfnur         | How a nucleus and a particle are written, and that both sums hold in an equation. 9 items.                                                                                                                              |
+| 2. Stöðugir kjarnar     | The ratio n/p, even numbers and the magic numbers, on nuclei to judge. 8 items.                                                                                                                                         |
+| 3. Tegundir sundrunar   | How a nucleus decays from where it stands on the chart, and what stops each kind of radiation. 9 items.                                                                                                                 |
+| Úranröðin               | Takes úran-238 to blý-206 one decay at a time, in any order, and finds that the counts always come out the same. Then predicts whether the series can end at blý-208. Not counted.                                      |
+| 4. Geislasundrunarraðir | Counts the decays between two nuclei from the mass numbers and then the atomic numbers. 6 items.                                                                                                                        |
+| 5. Frumefnabreytingar   | A particle is fired at a nucleus: the full equation, the short form and why a slow neutron gets in. 7 items.                                                                                                            |
 
 ## Where the numbers come from
 
-| Data                                                                 | Source                                                                                                       |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Which nuclei are stable (`@shared/data/nuclides`)                    | IAEA Live Chart of Nuclides, read 2026-12-28                                                                 |
-| How each of the game's radioactive nuclei decays                     | The same                                                                                                     |
-| The rules on n/p, even numbers, magic numbers and the kinds of decay | The Icelandic book, `m68851`, `m68852` and `m68854`                                                          |
-| What stops alpha, beta and gamma radiation                           | The Icelandic book, `m68858`                                                                                 |
+| Data                                                                 | Source                                                                                                              |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Which nuclei are stable (`@shared/data/nuclides`)                    | IAEA Live Chart of Nuclides, read 2026-12-28                                                                        |
+| How each of the game's radioactive nuclei decays                     | The same                                                                                                            |
+| The rules on n/p, even numbers, magic numbers and the kinds of decay | The Icelandic book, `m68851`, `m68852` and `m68854`                                                                 |
+| What stops alpha, beta and gamma radiation                           | The Icelandic book, `m68858`                                                                                        |
 | Flúor-18 made in Iceland for the jáeindaskanni                       | [Decode](https://www.decode.is/jaeindaskanni/), [Læknablaðið](https://www.laeknabladid.is/tolublod/2015/09/nr/5602) |
 
 **Every nucleus and equation is written by `@shared/engine/nuclei` from its name,** `U-238`, so no
@@ -53,6 +53,12 @@ adds up both sums, and holds every claim on stability to the table.
   the reason, not for a calculation.
 - **The class's own tests and Brown's exercises are not in the game,** neither the questions nor the
   numbers. They showed what kinds of task to train.
+
+## Other numbers on each run (2027-01-01)
+
+The items with numbers or a named nucleus have a second version that comes on the next run, so a second run does not test
+memory. Each is written out in the data and held by the same tests as the first. The rule is in
+`docs/game-ux-standard.md`, under Leystu á blaði.
 
 ## Layout
 

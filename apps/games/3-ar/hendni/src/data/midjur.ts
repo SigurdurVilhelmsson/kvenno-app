@@ -158,10 +158,10 @@ export const SECOND_CENTRE_ITEMS: readonly CentreItem[] = [
     why: 'Kolefnin með Cl og OH eru hlið við hlið. Frá hvoru um sig er leiðin um hringinn ólík eftir átt.',
   },
   {
-    id: 'ibuprofen',
-    name: 'íbúprófen',
-    smiles: 'CC(C)CC1=CC=C(C=C1)C(C)C(=O)O',
-    why: 'Kolefnið næst COOH ber H, CH₃, COOH og hópinn með bensenhringnum. Kolefnið á hinum endanum með tvo CH₃-hópa er ekki hendnimiðja.',
+    id: 'fenylpropansyra',
+    name: '2-fenýlprópansýra',
+    smiles: 'CC(C(=O)O)C1=CC=CC=C1',
+    why: 'Kolefnið næst COOH ber H, CH₃, COOH og bensenhringinn. Kolefnin í hringnum eru öll í tvítengi.',
   },
   {
     id: 'serin',

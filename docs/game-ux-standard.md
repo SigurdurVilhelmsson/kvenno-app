@@ -520,6 +520,18 @@ can be read; the next one stands there once the answer to the last has been seen
 explanation has one. A polarity arrow is drawn beside its bond, never on it.
 `paper-tasks.test.tsx` plays every one and works out every sum of the answers again.
 
+**Other numbers on each run** (Siggi, 2027-01-01: "Start on 9 and 10"). A counted section whose
+questions are fixed would otherwise test memory the second time. An item that is worked out from
+numbers, or from a named substance, has two or three versions, written out as in Leystu á blaði and
+held by the same tests as the first. `useVersions(section, answered)` keeps in the browser which
+version comes next; it moves on once one answer has been given, so leaving at once costs nothing.
+`Æfa aftur` brings the next versions and `Æfa bara þetta` the same ones, since those are the
+questions that went wrong. The first visit always shows the first versions, which is what the phone
+checks play. The versions train the same point and fail in the same way, so a hint and a first
+wrong verdict are worked out from the numbers too. A `CountedSection` takes `versions="<name>"`, an
+`ItemPractice` item takes `versions`, and the page that opens such a section says that other numbers
+come next time. An item whose point is one particular case keeps one version.
+
 ### 3. Result
 
 `ResultScreen`: the section's name, `N af M rétt`, then `Til baka í valmynd` (orange) and

@@ -100,7 +100,7 @@ describe('Hendnimiðjur', () => {
     ['klorbuten', 1],
     ['klorhringpentanon', 1],
     ['klorhringhexanol', 2],
-    ['ibuprofen', 1],
+    ['fenylpropansyra', 1],
     ['serin', 1],
     ['arabinosi', 3],
     ['mannosi', 4],
@@ -110,7 +110,7 @@ describe('Hendnimiðjur', () => {
 
   it('names each line drawing as the naming engine does', () => {
     for (const item of ALL_CENTRES)
-      if ('smiles' in item && !['mentol', 'ibuprofen'].includes(item.id))
+      if ('smiles' in item && !['mentol', 'fenylpropansyra'].includes(item.id))
         expect(nameMolecule(parseSmiles(item.smiles)).name).toBe(item.name);
   });
 
