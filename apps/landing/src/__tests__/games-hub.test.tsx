@@ -87,7 +87,7 @@ describe('the other lists', () => {
       'afangi-EFNA3RL05',
       'afangi-EFNA3LÍ05',
     ]);
-    expect(cards(sections[0])).toHaveLength(8);
+    expect(cards(sections[0])).toHaveLength(9);
     // Two of the elective's are second-year games, told that the student came from this list.
     expect(cards(sections[1])).toEqual([
       { title: '1. Rafeindabygging', href: '/efnafraedi/2-ar/games/rafeindabygging.html?ar=3' },

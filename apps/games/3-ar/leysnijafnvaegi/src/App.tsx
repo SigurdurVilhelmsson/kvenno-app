@@ -9,12 +9,14 @@ import {
   MoreGamesLink,
 } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { AefaScreen } from './components/AefaScreen';
 import { BeitaScreen } from './components/BeitaScreen';
+import { BladScreen } from './components/BladScreen';
 import { BotnfallScreen } from './components/BotnfallScreen';
 import { GrammScreen } from './components/GrammScreen';
 import { KannaScreen } from './components/KannaScreen';
@@ -34,6 +36,7 @@ const SCREENS = [
   'aefa',
   'gramm',
   'beita',
+  'blad',
 ] as const;
 type Screen = (typeof SCREENS)[number];
 
@@ -251,6 +254,7 @@ function App() {
                         onClick={() => setScreen('gramm')}
                       />
                     )}
+                    {phase.id === 'aefa' && <PaperCard onClick={() => setScreen('blad')} />}
                   </Fragment>
                 ))}
               </div>
@@ -383,6 +387,8 @@ function App() {
             onBack={backToMenu}
           />
         )}
+
+        {screen === 'blad' && <BladScreen onBack={backToMenu} />}
 
         {screen === 'beita' && (
           <BeitaScreen

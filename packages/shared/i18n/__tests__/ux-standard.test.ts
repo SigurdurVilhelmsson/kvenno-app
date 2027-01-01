@@ -83,6 +83,7 @@ const ALIGNED = [
   '3-ar/fituefni',
   '3-ar/protein',
   '1-ar/upprifjun-efni',
+  '3-ar/upprifjun-jafnvaegi',
   '3-ar/upprifjun-rafefni',
   '3-ar/upprifjun-lifraen',
 ];
@@ -194,6 +195,7 @@ const read = (file: string) => withoutComments(readFileSync(file, 'utf8'));
 
 /** The mixed reviews, one a course: a menu and the shared `ReviewSection`, with no screen of their own. */
 const REVIEWS = [
+  '3-ar/upprifjun-jafnvaegi',
   '1-ar/upprifjun-efni',
   '1-ar/upprifjun-mol',
   '2-ar/upprifjun-orka',

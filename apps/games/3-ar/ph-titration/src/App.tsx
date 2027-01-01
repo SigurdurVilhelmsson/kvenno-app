@@ -8,10 +8,12 @@ import {
   MenuProgress,
   MoreGamesLink,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { focusTarget, revealSpan, revealTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { Ediksyrubekkur } from './components/Ediksyrubekkur';
 import { FerillScreen } from './components/FerillScreen';
 import { Level1 } from './components/Level1';
@@ -25,7 +27,16 @@ import { FERILL_CARD, FERILL_TITLE } from './data/ferill';
 const SCREEN_FADE_MS = 200;
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS = ['menu', 'ferill', 'naermynd', 'level1', 'level2', 'level3', 'tilraun'] as const;
+const SCREENS = [
+  'menu',
+  'ferill',
+  'naermynd',
+  'level1',
+  'level2',
+  'level3',
+  'blad',
+  'tilraun',
+] as const;
 type ActiveLevel = (typeof SCREENS)[number];
 
 /**
@@ -137,7 +148,8 @@ function App() {
     if (!el || !returningToMenu.current) return;
     returningToMenu.current = false;
     const left = leftRef.current;
-    const target = left === 'tilraun' || left === 'ferill' ? left : nextLevelRef.current;
+    const target =
+      left === 'tilraun' || left === 'ferill' || left === 'blad' ? left : nextLevelRef.current;
     const card = el.querySelector<HTMLElement>(`[data-level-card="${target}"]`);
     revealSpan(card, [], { afterExit: SCREEN_FADE_MS + 20 });
     focusTarget(card);
@@ -209,6 +221,12 @@ function App() {
 
       <FadePresence show={activeLevel === 'level3'} exitDuration={SCREEN_FADE_MS}>
         <Level3 onComplete={(correct, total) => recordResult(3, correct, total)} onBack={toMenu} />
+      </FadePresence>
+
+      <FadePresence show={activeLevel === 'blad'} exitDuration={SCREEN_FADE_MS}>
+        <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:p-3">
+          <BladScreen onBack={toMenu} />
+        </div>
       </FadePresence>
 
       <FadePresence show={activeLevel === 'tilraun'} exitDuration={SCREEN_FADE_MS}>
@@ -301,6 +319,7 @@ function App() {
                     Keðjur í títrun
                   </a>
                 </p>
+                <PaperCard onClick={() => setActiveLevel('blad')} />
                 {/* The class's lab, Tilraun 4: last, since it uses what the levels teach. */}
                 <MenuCard
                   tone="tilraun"

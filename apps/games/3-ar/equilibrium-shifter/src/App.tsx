@@ -9,10 +9,12 @@ import {
   MenuProgress,
   MoreGamesLink,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useProgress, useGameProgress } from '@shared/hooks';
 import { focusTarget, isPhone, revealTop, revealSpan } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { GameScreen } from './components/GameScreen';
 import { Jafnvaegisbekkur } from './components/Jafnvaegisbekkur';
 import { JAFNVAEGISBEKKUR_TITLE, items as labItems } from './data/jafnvaegisbekkur';
@@ -41,12 +43,12 @@ const LEARNING_KEY = 'equilibrium-shifter-laerdomshamur';
 const LAB_KEY = 'equilibrium-shifter-tilraun';
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS = ['menu', 'aefing', 'keppni', 'tilraun'] as const;
+const SCREENS = ['menu', 'aefing', 'keppni', 'tilraun', 'blad'] as const;
 /** What stands on the page: a run in either mode is one kind of screen. */
-type Screen = 'menu' | 'game' | 'tilraun';
+type Screen = 'menu' | 'game' | 'tilraun' | 'blad';
 
 /** What opened the screen that is being left, so focus can return to it on the menu. */
-type Opener = 'learning' | 'challenge' | 'tilraun';
+type Opener = 'learning' | 'challenge' | 'tilraun' | 'blad';
 
 /** Keppnishamur opens after this many counted right answers in Æfingahamur. */
 const CHALLENGE_UNLOCK_THRESHOLD = 5;
@@ -153,6 +155,7 @@ function App() {
         learning: learningCardRef.current,
         challenge: challengeStartRef.current,
         tilraun: labCardRef.current,
+        blad: menuTopRef.current?.querySelector<HTMLElement>('[data-level-card="blad"]') ?? null,
       }[openerRef.current];
       revealSpan(opener);
       focusTarget(opener);
@@ -173,6 +176,9 @@ function App() {
   const labRoot = useCallback((el: HTMLDivElement | null) => {
     labTopRef.current = el;
     if (el) screenShownRef.current('tilraun');
+  }, []);
+  const bladRoot = useCallback((el: HTMLDivElement | null) => {
+    if (el) screenShownRef.current('blad');
   }, []);
 
   // Off a phone the page moves on a screen swap exactly as it always did: after the old
@@ -206,6 +212,11 @@ function App() {
     openerRef.current = 'tilraun';
     setRunId((n) => n + 1);
     setPlace('tilraun');
+  };
+
+  const startBlad = () => {
+    openerRef.current = 'blad';
+    setPlace('blad');
   };
 
   const goToMenu = () => setPlace('menu');
@@ -277,6 +288,7 @@ function App() {
             result={learningResult}
             onClick={() => startGame('learning')}
           />
+          <PaperCard onClick={startBlad} />
         </div>
 
         {/* Keppnishamur: timed and scored, the one place points live (decision 1 (b)). It
@@ -394,6 +406,11 @@ function App() {
               onChallengeComplete={recordChallenge}
               rootRef={gameRoot}
             />
+          </FadePresence>
+          <FadePresence show={screen === 'blad'} exitDuration={SCREEN_FADE_MS}>
+            <div ref={bladRoot}>
+              <BladScreen onBack={goToMenu} />
+            </div>
           </FadePresence>
           <FadePresence show={screen === 'tilraun'} exitDuration={SCREEN_FADE_MS}>
             <div ref={labRoot}>

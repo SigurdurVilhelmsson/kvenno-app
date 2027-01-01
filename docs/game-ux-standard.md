@@ -770,6 +770,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `1-ar/nafnakerfid`          | Aligned: menu, Jónapúsl (ions fitted together), three parts, Frá nafni til formúlu. |
 | `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), three parts, Hvar eru flest atóm?. |
 | `1-ar/upprifjun-efni` | The mixed review for EFNA2AT02: three sets on the shared `ReviewSection`. |
+| `3-ar/upprifjun-jafnvaegi` | The mixed review for EFNA3JL05: two sets on the shared `ReviewSection`. |
 | `1-ar/upprifjun-mol`        | Aligned from the start (2026-12-30): two mixed practices for EFNA2MH03's exams, one item of each topic in a new order, with links to what was missed. |
 | `2-ar/hess-law`             | Aligned: menu, Kanna, Varmamælingar, three parts, Frá grömmum í kJ, Tengjaorka, the two benches. |
 | `2-ar/organic-nomenclature` | Aligned: menu, three parts, Byggja sameindir, Lengsta keðjan, six drawn naming practices, four for EFNA3LÍ05. |

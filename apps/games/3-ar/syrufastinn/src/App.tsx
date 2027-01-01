@@ -2,12 +2,14 @@ import { Fragment, useCallback, useMemo, useRef } from 'react';
 
 import { ErrorBoundary, Header, MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { RodunScreen, UpphafScreen } from './components/Aefingar';
 import { ApplyScreen } from './components/ApplyScreen';
+import { BladScreen } from './components/BladScreen';
 import { ExploreScreen } from './components/ExploreScreen';
 import { GrunnurScreen } from './components/GrunnurScreen';
 import { NaermyndScreen } from './components/NaermyndScreen';
@@ -30,6 +32,7 @@ const SCREENS = [
   'aefa',
   'upphaf',
   'beita',
+  'blad',
 ] as const;
 type Screen = (typeof SCREENS)[number];
 /** The sections that end in a count: the practice before the phases, and two of the phases. */
@@ -257,6 +260,7 @@ function App() {
                     {practiceCard(phase.id)}
                   </Fragment>
                 ))}
+                <PaperCard onClick={() => openSection('blad')} />
               </div>
 
               {completed.length > 0 && (
@@ -385,6 +389,8 @@ function App() {
             onBack={backToMenu}
           />
         )}
+
+        {screen === 'blad' && <BladScreen onBack={backToMenu} />}
 
         {screen === 'beita' && (
           <ApplyScreen

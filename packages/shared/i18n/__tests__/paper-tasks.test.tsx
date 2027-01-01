@@ -33,6 +33,14 @@ const GAMES = [
   '2-ar/lewis-structures',
   '2-ar/vsepr-geometry',
   '2-ar/intermolecular-forces',
+  '3-ar/gas-law-challenge',
+  '3-ar/jafnvaegisfasti',
+  '3-ar/equilibrium-shifter',
+  '3-ar/syrufastinn',
+  '3-ar/buffer-recipe-creator',
+  '3-ar/ph-titration',
+  '3-ar/leysnijafnvaegi',
+  '3-ar/thermodynamics-predictor',
   '3-ar/lotubundnir-eiginleikar',
   '3-ar/galvaniker',
   '3-ar/rafgreining',
@@ -81,6 +89,8 @@ function sumsIn(line: string): { sum: string; worked: number; printed: string }[
   const bare = withPowers(
     line
       .replace(/[{}]/g, '')
+      // A root or a logarithm is no product: what is inside it is left out.
+      .replace(/(?:log|√|∛)\([^()]*\)/g, 'f')
       // A ratio in brackets, as Einingagreining writes each one, is a product and a quotient.
       .replace(/\(([^()]*\/[^()]*)\)(?![²³])/g, '$1')
       // The electives multiply with a dot, and write large numbers as 96 485.

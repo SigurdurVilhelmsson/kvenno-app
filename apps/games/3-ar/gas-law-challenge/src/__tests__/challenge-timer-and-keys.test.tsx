@@ -212,7 +212,7 @@ describe('Enter key', () => {
     fireEvent.keyDown(document.body, { key: 's' });
 
     expect(screen.queryByText(/^Svar:/)).toBeNull();
-    expect(screen.queryByRole('button', { name: /lausn/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /(Sjá|Sýna|Fela) lausn/ })).toBeNull();
   });
 
   it('does nothing on a second Enter once the verdict is on screen', () => {

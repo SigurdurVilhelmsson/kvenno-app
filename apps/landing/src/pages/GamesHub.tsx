@@ -249,6 +249,11 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
             description: 'Spáðu fyrir um hvaða efnahvörf eru sjálfgeng',
             slug: 'thermodynamics-predictor',
           },
+          {
+            title: 'Upprifjun í EFNA3JL05',
+            description: 'Blönduð dæmi fyrir æfingaprófið og lokaprófið',
+            slug: 'upprifjun-jafnvaegi',
+          },
         ],
       },
       // The elective of the spring term. Its games stand on a line of their own. Two of them are

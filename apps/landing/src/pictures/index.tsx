@@ -38,6 +38,7 @@ const PICTURES: Record<string, { Drawing: ComponentType; flat?: boolean }> = {
   'intermolecular-forces': { Drawing: year2.WaterBonds, flat: true },
   'upprifjun-orka': { Drawing: year2.Review, flat: true },
   'upprifjun-efni': { Drawing: year2.Review, flat: true },
+  'upprifjun-jafnvaegi': { Drawing: year2.Review, flat: true },
   'upprifjun-rafefni': { Drawing: year2.Review, flat: true },
   'upprifjun-lifraen': { Drawing: year2.Review, flat: true },
   'gas-law-challenge': { Drawing: year3.Piston },

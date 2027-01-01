@@ -8,6 +8,7 @@ import {
   MoreGamesLink,
   Unbroken,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 
 import { LEVELS, levelTitle, type Level } from '../data';
 import { BLODRUBEKKUR_TITLE } from '../data/blodrubekkur';
@@ -25,6 +26,7 @@ interface MenuScreenProps {
   onNaermynd: () => void;
   /** Opens Gasblöndur og efnahvörf: Dalton's law and gas stoichiometry. */
   onBlondur: () => void;
+  onBlad: () => void;
   /** Opens Magnesíumtilraunin, the bench of the class lab Tilraun 1. */
   onMagnesiumbekkur: () => void;
   /** Opens Blöðrutilraunin, the bench of the class lab Tilraun 3. */
@@ -54,6 +56,7 @@ export function MenuScreen({
   onKanna,
   onNaermynd,
   onBlondur,
+  onBlad,
   onMagnesiumbekkur,
   onBlodrubekkur,
   rootRef,
@@ -124,6 +127,7 @@ export function MenuScreen({
                 data-menu-card="blondur"
                 onClick={onBlondur}
               />
+              <PaperCard onClick={onBlad} />
               <MenuCard
                 tone="tilraun"
                 title={MAGNESIUMBEKKUR_TITLE}

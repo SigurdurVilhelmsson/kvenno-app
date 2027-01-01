@@ -10,11 +10,13 @@ import {
   MoreGamesLink,
   Powers,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { focusTarget, revealSpan, revealTop } from '@shared/utils';
 
 import { AefingScreen, type Practice } from './components/AefingScreen';
+import { BladScreen } from './components/BladScreen';
 import Level1 from './components/Level1';
 import Level2 from './components/Level2';
 import Level3 from './components/Level3';
@@ -22,7 +24,7 @@ import { Naermynd } from './components/Naermynd';
 import { ORDER_SUBTITLE, ORDER_TITLE, SORT_SUBTITLE, SORT_TITLE } from './data/aefingar';
 import './styles.css';
 
-type ActiveLevel = 'menu' | 'naermynd' | 'level1' | 'level2' | 'level3' | Practice;
+type ActiveLevel = 'menu' | 'naermynd' | 'level1' | 'level2' | 'level3' | Practice | 'blad';
 /** Every screen: the menu, and the sections by the names their addresses carry. */
 const SCREENS: readonly ActiveLevel[] = [
   'menu',
@@ -32,6 +34,7 @@ const SCREENS: readonly ActiveLevel[] = [
   'level3',
   'sort',
   'order',
+  'blad',
 ];
 
 /** The two levels that end in a count. */
@@ -120,7 +123,9 @@ function App() {
   };
   const left = leftFrom.current;
   const returnTo =
-    (left === 'sort' || left === 'order') && !progress.results?.[left] ? left : nextLevel;
+    left === 'blad' || ((left === 'sort' || left === 'order') && !progress.results?.[left])
+      ? left
+      : nextLevel;
   const nextLevelRef = useRef(returnTo);
   nextLevelRef.current = returnTo;
   const menuRoot = useCallback((el: HTMLDivElement | null) => {
@@ -199,6 +204,12 @@ function App() {
           onComplete={(correct, total) => recordResult('level3', correct, total)}
           onBack={toMenu}
         />
+      </FadePresence>
+
+      <FadePresence show={activeLevel === 'blad'} exitDuration={SCREEN_FADE_MS}>
+        <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:p-3">
+          <BladScreen onBack={toMenu} />
+        </div>
       </FadePresence>
 
       {(['sort', 'order'] as const).map((practice) => (
@@ -293,6 +304,7 @@ function App() {
                   data-level-card="order"
                   onClick={() => open('order')}
                 />
+                <PaperCard onClick={() => open('blad')} />
               </div>
 
               {/* Progress: which levels are done, and the way to start over. */}

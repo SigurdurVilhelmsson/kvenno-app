@@ -89,10 +89,15 @@ const ELECTIVES = [
 ];
 
 /**
- * Each elective's mixed review (2027-01-01) stands last under its heading. It is no step of the
+ * Each course's mixed review (2027-01-01) stands last under its heading. It is no step of the
  * line, so the games do not name it; its own menu writes `Upprifjun` after the line.
  */
 const REVIEWS = [
+  {
+    code: 'EFNA3JL05',
+    file: 'apps/games/3-ar/upprifjun-jafnvaegi/src/App.tsx',
+    line: EXPECTED,
+  },
   {
     code: 'EFNA3RL05',
     file: 'apps/games/3-ar/upprifjun-rafefni/src/App.tsx',
@@ -167,7 +172,8 @@ describe('the Y3 Námsleiðin chain', () => {
 
   it('lists the games in the order the hub does', () => {
     const titles = courseTitles('EFNA3JL05');
-    expect(titles.length).toBe(CHAIN_FILES.length);
+    expect(titles.length).toBe(CHAIN_FILES.length + 1);
+    expect(titles.pop()).toBe('Upprifjun í EFNA3JL05');
     expect(titles.map((title) => NODE_FOR_CARD[title] ?? title).join(' → ')).toBe(EXPECTED);
   });
 
@@ -175,7 +181,7 @@ describe('the Y3 Námsleiðin chain', () => {
     expect(courseTitles(code).join(' → ')).toBe(`${line} → Upprifjun í ${code}`);
   });
 
-  it.each(REVIEWS)('$file ends the line of its elective', ({ file, line }) => {
+  it.each(REVIEWS)('$file ends the line of its course', ({ file, line }) => {
     expect(chainOf(file)).toBe(`${line} → Upprifjun`);
   });
 

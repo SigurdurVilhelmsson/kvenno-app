@@ -9,19 +9,21 @@ import {
   Unbroken,
 } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useRevealTopOnDesktop, useScreenTop } from '@shared/utils';
 
 import { AefaScreen } from './components/AefaScreen';
 import { BeitaScreen } from './components/BeitaScreen';
+import { BladScreen } from './components/BladScreen';
 import { KannaScreen } from './components/KannaScreen';
 import { NaermyndScreen } from './components/NaermyndScreen';
 import { SkiljaScreen } from './components/SkiljaScreen';
 import './styles.css';
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS = ['menu', 'naermynd', 'kanna', 'skilja', 'aefa', 'beita'] as const;
+const SCREENS = ['menu', 'naermynd', 'kanna', 'skilja', 'aefa', 'beita', 'blad'] as const;
 type Screen = (typeof SCREENS)[number];
 
 type Counted = 'aefa' | 'beita';
@@ -208,6 +210,7 @@ function App() {
                     )}
                   </Fragment>
                 ))}
+                <PaperCard onClick={() => setScreen('blad')} />
               </div>
 
               {completed.length > 0 && (
@@ -297,6 +300,8 @@ function App() {
             onBack={backToMenu}
           />
         )}
+
+        {screen === 'blad' && <BladScreen onBack={backToMenu} />}
 
         {screen === 'beita' && (
           <BeitaScreen

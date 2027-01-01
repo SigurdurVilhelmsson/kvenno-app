@@ -1,5 +1,6 @@
 import { MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 
 import { ITEMS as SIGN_ITEMS, TITLE as SIGN_TITLE } from '../data/formerki';
 import { TITLE } from '../data/sjalfgengi';
@@ -27,6 +28,7 @@ export type MenuTarget =
   | { name: 'discover' }
   | { name: 'formerki' }
   | { name: 'gibbsK' }
+  | { name: 'blad' }
   | { name: 'learning' | 'challenge'; level: Difficulty };
 
 /** The mark on the card or button that opens a screen, which the way back focuses. */
@@ -116,6 +118,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
             data-mode-start="gibbsK"
             onClick={() => onOpen({ name: 'gibbsK' })}
           />
+          <PaperCard onClick={() => onOpen({ name: 'blad' })} />
         </div>
 
         {/* Keppnishamur: timed and scored, the one place points live (decision 1 (b)). */}

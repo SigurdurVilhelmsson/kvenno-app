@@ -5,6 +5,7 @@ import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { FormerkiScreen } from './components/FormerkiScreen';
 import { GameScreen } from './components/GameScreen';
 import { GibbsKScreen } from './components/GibbsKScreen';
@@ -33,6 +34,7 @@ const TARGETS = new Map<string, MenuTarget>(
       { name: 'discover' },
       { name: 'formerki' },
       { name: 'gibbsK' },
+      { name: 'blad' },
       ...LEVELS.map((level) => ({ name: 'learning' as const, level })),
       ...LEVELS.map((level) => ({ name: 'challenge' as const, level })),
     ] satisfies MenuTarget[]
@@ -116,7 +118,9 @@ function App() {
     anyWidth: true,
     target: () =>
       screen.name === 'menu' && left.current
-        ? document.querySelector(`[data-mode-start="${left.current}"]`)
+        ? document.querySelector(
+            `[data-mode-start="${left.current}"], [data-level-card="${left.current}"]`
+          )
         : null,
   });
 
@@ -152,6 +156,8 @@ function App() {
         )}
 
         {screen.name === 'gibbsK' && <GibbsKScreen onComplete={recordGibbsK} onBack={backToMenu} />}
+
+        {screen.name === 'blad' && <BladScreen onBack={backToMenu} />}
 
         {(screen.name === 'learning' || screen.name === 'challenge') && (
           <GameScreen

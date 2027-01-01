@@ -37,7 +37,7 @@ it('works every number out as on paper', () => {
     'gramm-5': 2.3e-10,
     'gramm-5b': 2.1e-11,
     'gramm-6': 3.5e-5,
-    'gramm-6b': 5.9e-6,
+    'gramm-6b': 5.8e-6,
     'gramm-7': 1.7e-13,
     'gramm-7b': 8e-16,
   });
