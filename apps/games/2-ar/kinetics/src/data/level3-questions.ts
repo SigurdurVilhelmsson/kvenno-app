@@ -88,13 +88,14 @@ export const challenges: MechanismChallenge[] = [
         id: 'c',
         text: 'Bæði skref jafnmikilvæg',
         correct: false,
-        explanation: 'Eitt skref ræður alltaf heildarhraðanum.',
+        explanation: 'Hér er skref 2 miklu hægara en skref 1 og ræður því heildarhraðanum eitt.',
       },
       {
         id: 'd',
         text: 'Hvorugt skref',
         correct: false,
-        explanation: 'Í hvarfgangi er alltaf eitt skref hraðatakmarkandi.',
+        explanation:
+          'Í þessum hvarfgangi er annað skrefið miklu hægara en hitt og það er hraðatakmarkandi.',
       },
     ],
     hint: 'Hugsaðu um umferð: hægasti bíllinn ákvarðar hraða allra.',

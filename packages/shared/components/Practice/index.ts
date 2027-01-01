@@ -31,6 +31,7 @@ export { InfoBox } from './InfoBox';
 export type { InfoBoxProps, InfoBoxKind } from './InfoBox';
 export { Segments } from './Segments';
 export type { SegmentsProps } from './Segments';
+export { ScrollBox } from './ScrollBox';
 export { LabBench, LabRecord, LabAction, LabField } from './LabBench';
 export type {
   LabBenchProps,

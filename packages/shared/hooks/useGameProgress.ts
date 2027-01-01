@@ -1,5 +1,38 @@
 import { useState, useEffect, useCallback } from 'react';
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** `null` and arrays are kinds of their own, which `typeof` calls objects. */
+const kindOf = (value: unknown) =>
+  value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
+
+/**
+ * Saved progress a game can open on. A field of another kind than its default takes the
+ * default, and so does a lost list or record, which a game reads into and would fall over.
+ * Everything else the browser held is kept, fields the defaults do not name included.
+ *
+ * A lost number, word or yes/no is left out, as it always was: a game may read its absence
+ * as progress from an older arrangement (`movedProgress` in Lífræn nafnagift).
+ */
+export function repairProgress<T>(saved: unknown, defaults: T): T {
+  if (!isRecord(defaults)) return kindOf(saved) === kindOf(defaults) ? (saved as T) : defaults;
+  if (!isRecord(saved)) return defaults;
+  const repaired: Record<string, unknown> = { ...saved };
+  for (const [key, fallback] of Object.entries(defaults)) {
+    if (fallback === null || fallback === undefined) continue;
+    const value = saved[key];
+    if (value === undefined) {
+      if (typeof fallback === 'object') repaired[key] = fallback;
+    } else if (isRecord(fallback)) {
+      repaired[key] = repairProgress(value, fallback);
+    } else if (kindOf(value) !== kindOf(fallback)) {
+      repaired[key] = fallback;
+    }
+  }
+  return repaired as T;
+}
+
 /**
  * Generic hook for managing game progress with localStorage persistence.
  * Replaces the repeated loadProgress/saveProgress/getDefaultProgress pattern
@@ -26,7 +59,7 @@ export function useGameProgress<T>(
     try {
       const saved = localStorage.getItem(storageKey);
       if (saved) {
-        return JSON.parse(saved) as T;
+        return repairProgress(JSON.parse(saved), defaultProgress);
       }
     } catch {
       // localStorage may be unavailable — ignore silently
@@ -34,7 +67,7 @@ export function useGameProgress<T>(
     for (const key of legacyKeys) {
       try {
         const legacy = localStorage.getItem(key);
-        if (legacy) return JSON.parse(legacy) as T;
+        if (legacy) return repairProgress(JSON.parse(legacy), defaultProgress);
       } catch {
         // an unreadable legacy key is skipped, like an unreadable current one
       }

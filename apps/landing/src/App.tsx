@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+
 import { Routes, Route, useLocation } from 'react-router-dom';
 
 import {
@@ -9,13 +11,18 @@ import {
   BottomNav,
 } from '@kvenno/shared/components';
 
+import { pageTitle } from './config/pageTitle';
 import { ChemistryHub } from './pages/ChemistryHub';
 import { ComingSoon } from './pages/ComingSoon';
 import { GamesHub } from './pages/GamesHub';
 import { Home } from './pages/Home';
+import { NotFound } from './pages/NotFound';
 
 export function App() {
   const { pathname } = useLocation();
+  useEffect(() => {
+    document.title = pageTitle(pathname);
+  }, [pathname]);
 
   return (
     <PageBackground variant="default" className="flex flex-col">
@@ -38,6 +45,7 @@ export function App() {
             <Route path="/efnafraedi/1-ar/games" element={<GamesHub year="1-ar" />} />
             <Route path="/efnafraedi/2-ar/games" element={<GamesHub year="2-ar" />} />
             <Route path="/efnafraedi/3-ar/games" element={<GamesHub year="3-ar" />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Container>
       </main>

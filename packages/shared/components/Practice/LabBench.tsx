@@ -3,6 +3,7 @@ import { useId, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } fro
 import { useArmedAfter } from '../../utils/armed';
 import { useIsWide } from '../../utils/reveal';
 import { toggleSign } from '../ScientificInput';
+import { ScrollBox } from './ScrollBox';
 
 export interface LabBenchProps {
   /** What the student would see on the bench. */
@@ -258,7 +259,7 @@ export function LabRecord({
       <h2 id={headingId} className="text-sm font-bold uppercase tracking-wide text-warm-600 mb-2">
         {caption}
       </h2>
-      <div className="overflow-x-auto">
+      <ScrollBox labelledBy={headingId}>
         <table
           aria-labelledby={headingId}
           className={`w-full text-sm text-left border-collapse ${
@@ -303,7 +304,7 @@ export function LabRecord({
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
     </section>
   );
 }

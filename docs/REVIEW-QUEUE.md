@@ -11455,6 +11455,21 @@ names six mistakes beside °C for kelvin, where the number shows which one it is
 - [ ] Read the six sentences: `slipText` in `3-ar/gas-law-challenge/src/components/GameScreen.tsx`.
 - [ ] Say whether a common mistake is missing.
 
+### C112. Small fixes from the review's list (2027-01-01)
+
+Numbers 12, 20, 22, 23, 28 and 29 of the independent review. A wrong address on the site now says
+`Síðan fannst ekki`, each page names itself in the browser tab, and every game opens on its menu
+whatever its saved progress holds (`repairProgress`, held for all the games by
+`damaged-progress.test.tsx`). A table wider than its box can be scrolled from the keyboard
+(`ScrollBox`).
+
+- [ ] Read the drafted text: the page for a wrong address (`apps/landing/src/pages/NotFound.tsx`),
+      and two answers in part 3 of Hvarfhraði, which no longer say that a mechanism always has one
+      rate-determining step: "Hér er skref 2 miklu hægara en skref 1 og ræður því heildarhraðanum
+      eitt." and "Í þessum hvarfgangi er annað skrefið miklu hægara en hitt og það er
+      hraðatakmarkandi."
+- [ ] Safari: Tab reaches a wide table on a narrow screen, and the arrow keys scroll it.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

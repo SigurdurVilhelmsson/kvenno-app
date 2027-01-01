@@ -9,6 +9,7 @@ import {
   ResultScreen,
   SectionBar,
   usePracticeRun,
+  ScrollBox,
 } from '@shared/components';
 import { useKept } from '@shared/hooks';
 import {
@@ -372,7 +373,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
             </div>
 
             {/* Experimental data table */}
-            <div className="overflow-x-auto mb-6 lg:mb-0 phone:mb-3">
+            <ScrollBox label="Mælingar" className="mb-6 lg:mb-0 phone:mb-3">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-warm-100 text-xs sm:text-sm">
@@ -409,7 +410,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </ScrollBox>
           </div>
 
           <div className="contents phone-land:block lg:block">

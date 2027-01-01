@@ -21,6 +21,7 @@ import {
   SectionBar,
   Segments,
   usePracticeRun,
+  ScrollBox,
 } from '@shared/components';
 import { useKept } from '@shared/hooks';
 import {
@@ -530,7 +531,7 @@ export function HeildunScreen({ part, onBack, onComplete }: Props) {
                       <li>ln er náttúrlegur logri, hnappurinn ln á reiknivélinni.</li>
                     </ul>
                   </InfoBox>
-                  <div className="overflow-x-auto">
+                  <ScrollBox label="Stig, heildað hraðalögmál og helmingunartími">
                     <table className="w-full border-collapse text-left text-sm text-warm-800">
                       <thead>
                         <tr className="bg-warm-100">
@@ -574,7 +575,7 @@ export function HeildunScreen({ part, onBack, onComplete }: Props) {
                         ))}
                       </tbody>
                     </table>
-                  </div>
+                  </ScrollBox>
                   <p>
                     Stigið má því finna með því að teikna gröfin þrjú af mælingunum: aðeins eitt
                     þeirra verður bein lína. Hallatala hennar er −k við 0. og 1. stig en k við 2.

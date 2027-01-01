@@ -276,7 +276,7 @@ function App() {
                   onClick={() => setScreen('lausnabekkur')}
                   title={LAUSNABEKKUR_TITLE}
                   subtitle="Verkleg æfing: Blöndun lausna"
-                  description="Æfðu þig fyrir tilraunina: búðu til 0,1 M lausn úr föstu salti í mæliflösku taktu svo hluta af henni með pípettu og þynntu upp í 250 mL."
+                  description="Æfðu þig fyrir tilraunina: búðu til 0,1 M lausn úr föstu salti í mæliflösku, taktu svo hluta af henni með pípettu og þynntu upp í 250 mL."
                   result={
                     progress.lausnabekkurTotal !== undefined
                       ? resultLabel(progress.lausnabekkurCorrect, progress.lausnabekkurTotal)
