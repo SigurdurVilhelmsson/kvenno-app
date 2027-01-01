@@ -1,4 +1,4 @@
-import type { PracticeItem } from '@shared/components';
+import { inVersions, type PracticeItem } from '@shared/components';
 import { nuclide, written } from '@shared/engine/nuclei';
 import { formatScientific, printDecimal } from '@shared/utils';
 
@@ -43,47 +43,68 @@ export const unitSlip = (typed: number, amu: number, over = 1): string | null =>
 /** The mass defect a student gets with the mass of the atom in place of the nucleus's. */
 const withAtom = (id: NuclideId) => looseMass(id) - ATOM_MASS[id];
 
-const MG = { energy: 3.18e-11, mol: 1 };
-const MG_ANSWER = (MG.energy * AVOGADRO * MG.mol) / 1000;
-const O_DEFECT = 0.13701;
+/** A mass defect as a task gives it, to five decimals. */
+export const rounded = (id: NuclideId): number => Number(defect(id).toFixed(5));
+/** A binding energy as a task gives it, to three figures. */
+export const totalOf = (id: NuclideId): number => Number(bindingEnergy(id).toPrecision(3));
 
 export const BINDIORKA_ITEMS: readonly PracticeItem[] = [
-  {
-    id: 'lausar',
-    kind: 'number',
-    prompt: `Hvað vega eindirnar í kjarna beryllíums-9, ${written('Be-9')}, samtals þegar þær eru lausar?`,
-    given: `Róteind {${printDecimal(PROTON, 6)} amu}, nifteind {${printDecimal(NEUTRON, 6)} amu}.`,
-    tolerance: 0.0005,
-    fields: [{ label: 'Massi', unit: 'amu', answer: looseMass('Be-9'), digits: 4 }],
-    slip: ([typed]) =>
-      near(typed, 5 * PROTON + 4 * NEUTRON, 0.00004)
-        ? 'Hér eru róteindirnar fimm og nifteindirnar fjórar. Hvort segir sætistalan til um fjölda róteinda eða nifteinda?'
-        : near(typed, 4 * PROTON + 9 * NEUTRON, 0.0005)
-          ? 'Talan 9 er fjöldi allra kjarnaeinda, bæði róteinda og nifteinda.'
-          : near(typed, 9, 0.0001)
-            ? 'Þetta er massatalan. Notaðu massa eindanna sem er gefinn.'
-            : 'Teldu fyrst róteindirnar og nifteindirnar. Neðri talan er fjöldi róteinda og sú efri fjöldi allra kjarnaeinda.',
-    worked: `Róteindirnar eru 4 og nifteindirnar 5: {4 · ${printDecimal(PROTON, 6)} + 5 · ${printDecimal(NEUTRON, 6)}} = {${printDecimal(looseMass('Be-9'), 4)} amu}.`,
-  },
-  {
-    id: 'kjarnamassi',
-    kind: 'number',
-    prompt: `Hvað vegur kjarni flúors-19, ${written('F-19')}?`,
-    given: `Massi atómsins er ${atom('F-19')} og rafeind vegur {${printDecimal(ELECTRON, 6)} amu}.`,
-    tolerance: 0.0005,
-    fields: [{ label: 'Massi', unit: 'amu', answer: nuclearMass('F-19'), digits: 4 }],
-    slip: ([typed]) =>
-      near(typed, ATOM_MASS['F-19'], 0.00001)
-        ? 'Þetta er massi atómsins. Hvað er í atóminu sem er ekki í kjarnanum?'
-        : near(typed, ATOM_MASS['F-19'] - 19 * ELECTRON, 0.00001)
-          ? 'Hér er massi 19 rafeinda dreginn frá. Hve margar rafeindir eru í flúoratómi?'
-          : near(typed, ATOM_MASS['F-19'] - ELECTRON, 0.00001)
-            ? 'Hér er ein rafeind dregin frá. Hve margar eru þær í atóminu?'
-            : typed > ATOM_MASS['F-19']
-              ? 'Kjarninn er hluti af atóminu, svo hann getur ekki verið þyngri en það.'
-              : 'Dragðu massa rafeindanna frá massa atómsins. Rafeindirnar eru jafnmargar og róteindirnar.',
-    worked: `Rafeindirnar eru 9: {${printDecimal(ATOM_MASS['F-19'], 6)} − 9 · ${printDecimal(ELECTRON, 6)}} = {${printDecimal(nuclearMass('F-19'), 4)} amu}.`,
-  },
+  inVersions<{ id: NuclideId; genitive: string; protons: string; neutrons: string }>(
+    'lausar',
+    [
+      { id: 'Be-9', genitive: 'beryllíums-9', protons: 'fjórar', neutrons: 'fimm' },
+      { id: 'Li-7', genitive: 'liþíums-7', protons: 'þrjár', neutrons: 'fjórar' },
+      { id: 'B-11', genitive: 'bórs-11', protons: 'fimm', neutrons: 'sex' },
+    ],
+    ({ id, genitive, protons, neutrons }) => {
+      const { z, a } = nuclide(id);
+      const n = a - z;
+      return {
+        prompt: `Hvað vega eindirnar í kjarna ${genitive}, ${written(id)}, samtals þegar þær eru lausar?`,
+        given: `Róteind {${printDecimal(PROTON, 6)} amu}, nifteind {${printDecimal(NEUTRON, 6)} amu}.`,
+        tolerance: 0.0005,
+        fields: [{ label: 'Massi', unit: 'amu', answer: looseMass(id), digits: 4 }],
+        slip: ([typed]) =>
+          near(typed, n * PROTON + z * NEUTRON, 0.00004)
+            ? `Hér eru róteindirnar ${neutrons} og nifteindirnar ${protons}. Hvort segir sætistalan til um fjölda róteinda eða nifteinda?`
+            : near(typed, z * PROTON + a * NEUTRON, 0.0005)
+              ? `Talan ${a} er fjöldi allra kjarnaeinda, bæði róteinda og nifteinda.`
+              : near(typed, a, 0.0001)
+                ? 'Þetta er massatalan. Notaðu massa eindanna sem er gefinn.'
+                : 'Teldu fyrst róteindirnar og nifteindirnar. Neðri talan er fjöldi róteinda og sú efri fjöldi allra kjarnaeinda.',
+        worked: `Róteindirnar eru ${z} og nifteindirnar ${n}: {${z} · ${printDecimal(PROTON, 6)} + ${n} · ${printDecimal(NEUTRON, 6)}} = {${printDecimal(looseMass(id), 4)} amu}.`,
+      };
+    }
+  ),
+  inVersions<{ id: NuclideId; genitive: string; atomWord: string }>(
+    'kjarnamassi',
+    [
+      { id: 'F-19', genitive: 'flúors-19', atomWord: 'flúoratómi' },
+      { id: 'Na-23', genitive: 'natríums-23', atomWord: 'natríumatómi' },
+      { id: 'P-31', genitive: 'fosfórs-31', atomWord: 'fosfóratómi' },
+    ],
+    ({ id, genitive, atomWord }) => {
+      const { z, a } = nuclide(id);
+      const whole = ATOM_MASS[id];
+      return {
+        prompt: `Hvað vegur kjarni ${genitive}, ${written(id)}?`,
+        given: `Massi atómsins er ${atom(id)} og rafeind vegur {${printDecimal(ELECTRON, 6)} amu}.`,
+        tolerance: 0.0005,
+        fields: [{ label: 'Massi', unit: 'amu', answer: nuclearMass(id), digits: 4 }],
+        slip: ([typed]) =>
+          near(typed, whole, 0.00001)
+            ? 'Þetta er massi atómsins. Hvað er í atóminu sem er ekki í kjarnanum?'
+            : near(typed, whole - a * ELECTRON, 0.00001)
+              ? `Hér er massi ${a} rafeinda dreginn frá. Hve margar rafeindir eru í ${atomWord}?`
+              : near(typed, whole - ELECTRON, 0.00001)
+                ? 'Hér er ein rafeind dregin frá. Hve margar eru þær í atóminu?'
+                : typed > whole
+                  ? 'Kjarninn er hluti af atóminu, svo hann getur ekki verið þyngri en það.'
+                  : 'Dragðu massa rafeindanna frá massa atómsins. Rafeindirnar eru jafnmargar og róteindirnar.',
+        worked: `Rafeindirnar eru ${z}: {${printDecimal(whole, 6)} − ${z} · ${printDecimal(ELECTRON, 6)}} = {${printDecimal(nuclearMass(id), 4)} amu}.`,
+      };
+    }
+  ),
   {
     id: 'hvad',
     kind: 'choice',
@@ -112,90 +133,118 @@ export const BINDIORKA_ITEMS: readonly PracticeItem[] = [
       },
     ],
   },
-  {
-    id: 'ryrd',
-    kind: 'number',
-    prompt: `Hver er massarýrð niturs-14, ${written('N-14')}?`,
-    given: `Massi atómsins er ${atom('N-14')}.\n${PARTICLES_GIVEN}`,
-    hint: 'Í töflum er massi atóms, ekki kjarna.',
-    tolerance: 0,
-    fields: [{ label: 'Δm', unit: 'amu', answer: defect('N-14'), percent: 1, digits: 4 }],
-    slip: ([typed]) =>
-      near(typed, withAtom('N-14'))
-        ? 'Hér er massi atómsins notaður, með rafeindunum sjö. Hvað vegur kjarninn einn?'
-        : near(typed, withAtom('N-14') - 7 * ELECTRON)
-          ? 'Rafeindirnar eru hluti af massa atómsins. Á þá að leggja massa þeirra við eða draga hann frá?'
-          : typed < 0
-            ? 'Massarýrð er jákvæð tala. Hvort er þyngra, lausu eindirnar eða kjarninn?'
-            : 'Reiknaðu hvað 7 róteindir og 7 nifteindir vega samtals. Dragðu svo massa kjarnans frá því.',
-    worked: `Lausu eindirnar vega {${printDecimal(looseMass('N-14'), 4)} amu} og kjarninn {${printDecimal(ATOM_MASS['N-14'], 4)} − 0,0038 = ${printDecimal(nuclearMass('N-14'), 4)} amu}. Munurinn er {${printDecimal(defect('N-14'), 4)} amu}.`,
-  },
-  {
-    id: 'orka',
-    kind: 'number',
-    prompt: 'Hver er bindiorka súrefnis-16 í J á hvern kjarna?',
-    given: `Massarýrðin er {${printDecimal(O_DEFECT, 5)} amu}.\n${ENERGY_GIVEN}`,
-    tolerance: 0,
-    fields: [
-      {
-        label: 'E',
-        unit: 'J',
-        answer: energyOf(O_DEFECT),
-        percent: 1,
-        digits: 3,
-        scientific: true,
-      },
+  inVersions<{ id: NuclideId; genitive: string; electrons: string }>(
+    'ryrd',
+    [
+      { id: 'N-14', genitive: 'niturs-14', electrons: 'sjö' },
+      { id: 'C-12', genitive: 'kolefnis-12', electrons: 'sex' },
+      { id: 'F-19', genitive: 'flúors-19', electrons: 'níu' },
     ],
-    slip: ([typed]) =>
-      unitSlip(typed, O_DEFECT) ??
-      (near(typed, energyOf(O_DEFECT) / 16)
-        ? 'Þetta er orkan á hverja kjarnaeind. Spurt er um allan kjarnann.'
-        : 'Breyttu massarýrðinni fyrst í kg og notaðu svo {E = Δm · c²}.'),
-    worked: `{Δm = ${printDecimal(O_DEFECT, 5)} · ${formatScientific(KG, 5)}} = {${formatScientific(O_DEFECT * KG, 4)} kg} og {E = Δm · (${formatScientific(C, 4)})²} = {${formatScientific(energyOf(O_DEFECT), 3)} J}.`,
-  },
-  {
-    id: 'mol',
-    kind: 'number',
-    prompt: 'Hve mikla orku þarf til að sundra {1,00 móli} af kjörnum magnesíums-24, í kJ?',
-    given: `Bindiorkan er {${formatScientific(MG.energy, 3)} J} á hvern kjarna. Í einu móli eru {${formatScientific(AVOGADRO, 4)}} kjarnar.`,
-    tolerance: 0,
-    fields: [
-      { label: 'E', unit: 'kJ', answer: MG_ANSWER, percent: 1, digits: 3, scientific: true },
+    ({ id, genitive, electrons }) => {
+      const { z, a } = nuclide(id);
+      return {
+        prompt: `Hver er massarýrð ${genitive}, ${written(id)}?`,
+        given: `Massi atómsins er ${atom(id)}.\n${PARTICLES_GIVEN}`,
+        hint: 'Í töflum er massi atóms, ekki kjarna.',
+        tolerance: 0,
+        fields: [{ label: 'Δm', unit: 'amu', answer: defect(id), percent: 1, digits: 4 }],
+        slip: ([typed]) =>
+          near(typed, withAtom(id))
+            ? `Hér er massi atómsins notaður, með rafeindunum ${electrons}. Hvað vegur kjarninn einn?`
+            : near(typed, withAtom(id) - z * ELECTRON)
+              ? 'Rafeindirnar eru hluti af massa atómsins. Á þá að leggja massa þeirra við eða draga hann frá?'
+              : typed < 0
+                ? 'Massarýrð er jákvæð tala. Hvort er þyngra, lausu eindirnar eða kjarninn?'
+                : `Reiknaðu hvað ${z} róteindir og ${a - z} nifteindir vega samtals. Dragðu svo massa kjarnans frá því.`,
+        worked: `Lausu eindirnar vega {${printDecimal(looseMass(id), 4)} amu} og kjarninn {${printDecimal(ATOM_MASS[id], 4)} − ${printDecimal(z * ELECTRON, 4)} = ${printDecimal(nuclearMass(id), 4)} amu}. Munurinn er {${printDecimal(defect(id), 4)} amu}.`,
+      };
+    }
+  ),
+  inVersions(
+    'orka',
+    [
+      { genitive: 'súrefnis-16', a: 16, lost: 0.13701 },
+      { genitive: 'natríums-23', a: 23, lost: rounded('Na-23') },
+      { genitive: 'kalsíums-40', a: 40, lost: rounded('Ca-40') },
     ],
-    slip: ([typed]) =>
-      near(typed, MG_ANSWER * 1000)
-        ? 'Þetta er orkan í J. Spurt er um kJ.'
-        : near(typed, MG_ANSWER * 1e6)
-          ? 'Hér er margfaldað með 1000. Eru fleiri eða færri kJ en J í sömu orku?'
-          : near(typed, MG_ANSWER / 24) || near(typed, (MG_ANSWER * 1000) / 24)
-            ? 'Hér er deilt með 24. Bindiorkan sem er gefin er fyrir hvern kjarna, ekki hvert gramm eða hverja eind.'
-            : 'Margfaldaðu orkuna fyrir einn kjarna með fjölda kjarna í einu móli og breyttu J í kJ.',
-    worked: `{${formatScientific(MG.energy, 3)} · ${formatScientific(AVOGADRO, 4)}} = {${formatScientific(MG_ANSWER * 1000, 3)} J}, eða {${formatScientific(MG_ANSWER, 3)} kJ}.`,
-  },
-  {
-    id: 'brennisteinn',
-    kind: 'number',
-    prompt: `Hver er bindiorka brennisteins-32, ${written('S-32')}, í J á hvern kjarna?`,
-    given: `Massi atómsins er ${atom('S-32')}.\n${PARTICLES_GIVEN}\n${ENERGY_GIVEN}`,
-    hint: 'Byrjaðu á massarýrðinni.',
-    tolerance: 0,
-    fields: [
-      {
-        label: 'E',
-        unit: 'J',
-        answer: bindingEnergy('S-32'),
-        percent: 1,
-        digits: 3,
-        scientific: true,
-      },
+    ({ genitive, a, lost }) => ({
+      prompt: `Hver er bindiorka ${genitive} í J á hvern kjarna?`,
+      given: `Massarýrðin er {${printDecimal(lost, 5)} amu}.\n${ENERGY_GIVEN}`,
+      tolerance: 0,
+      fields: [
+        {
+          label: 'E',
+          unit: 'J',
+          answer: energyOf(lost),
+          percent: 1,
+          digits: 3,
+          scientific: true,
+        },
+      ],
+      slip: ([typed]) =>
+        unitSlip(typed, lost) ??
+        (near(typed, energyOf(lost) / a)
+          ? 'Þetta er orkan á hverja kjarnaeind. Spurt er um allan kjarnann.'
+          : 'Breyttu massarýrðinni fyrst í kg og notaðu svo {E = Δm · c²}.'),
+      worked: `{Δm = ${printDecimal(lost, 5)} · ${formatScientific(KG, 5)}} = {${formatScientific(lost * KG, 4)} kg} og {E = Δm · (${formatScientific(C, 4)})²} = {${formatScientific(energyOf(lost), 3)} J}.`,
+    })
+  ),
+  inVersions(
+    'mol',
+    [
+      { genitive: 'magnesíums-24', a: 24, energy: 3.18e-11 },
+      { genitive: 'járns-56', a: 56, energy: totalOf('Fe-56') },
+      { genitive: 'kolefnis-12', a: 12, energy: totalOf('C-12') },
     ],
-    slip: ([typed]) =>
-      near(typed, energyOf(withAtom('S-32')))
-        ? 'Hér er massi atómsins notaður, með rafeindunum 16. Hvað vegur kjarninn einn?'
-        : (unitSlip(typed, defect('S-32')) ??
-          'Finndu fyrst massa kjarnans, svo massarýrðina og breyttu henni í kg áður en þú margfaldar með c².'),
-    worked: `Kjarninn vegur {${printDecimal(nuclearMass('S-32'), 4)} amu} og lausu eindirnar {${printDecimal(looseMass('S-32'), 4)} amu}. {Δm = ${printDecimal(defect('S-32'), 4)} amu} = {${formatScientific(defect('S-32') * KG, 4)} kg} og {E = ${formatScientific(bindingEnergy('S-32'), 3)} J}.`,
-  },
+    ({ genitive, a, energy }) => {
+      const answer = (energy * AVOGADRO) / 1000;
+      return {
+        prompt: `Hve mikla orku þarf til að sundra {1,00 móli} af kjörnum ${genitive}, í kJ?`,
+        given: `Bindiorkan er {${formatScientific(energy, 3)} J} á hvern kjarna. Í einu móli eru {${formatScientific(AVOGADRO, 4)}} kjarnar.`,
+        tolerance: 0,
+        fields: [{ label: 'E', unit: 'kJ', answer, percent: 1, digits: 3, scientific: true }],
+        slip: ([typed]) =>
+          near(typed, answer * 1000)
+            ? 'Þetta er orkan í J. Spurt er um kJ.'
+            : near(typed, answer * 1e6)
+              ? 'Hér er margfaldað með 1000. Eru fleiri eða færri kJ en J í sömu orku?'
+              : near(typed, answer / a) || near(typed, (answer * 1000) / a)
+                ? `Hér er deilt með ${a}. Bindiorkan sem er gefin er fyrir hvern kjarna, ekki hvert gramm eða hverja eind.`
+                : 'Margfaldaðu orkuna fyrir einn kjarna með fjölda kjarna í einu móli og breyttu J í kJ.',
+        worked: `{${formatScientific(energy, 3)} · ${formatScientific(AVOGADRO, 4)}} = {${formatScientific(answer * 1000, 3)} J}, eða {${formatScientific(answer, 3)} kJ}.`,
+      };
+    }
+  ),
+  inVersions<{ id: NuclideId; genitive: string }>(
+    'brennisteinn',
+    [
+      { id: 'S-32', genitive: 'brennisteins-32' },
+      { id: 'P-31', genitive: 'fosfórs-31' },
+      { id: 'Ar-40', genitive: 'argons-40' },
+    ],
+    ({ id, genitive }) => ({
+      prompt: `Hver er bindiorka ${genitive}, ${written(id)}, í J á hvern kjarna?`,
+      given: `Massi atómsins er ${atom(id)}.\n${PARTICLES_GIVEN}\n${ENERGY_GIVEN}`,
+      hint: 'Byrjaðu á massarýrðinni.',
+      tolerance: 0,
+      fields: [
+        {
+          label: 'E',
+          unit: 'J',
+          answer: bindingEnergy(id),
+          percent: 1,
+          digits: 3,
+          scientific: true,
+        },
+      ],
+      slip: ([typed]) =>
+        near(typed, energyOf(withAtom(id)))
+          ? `Hér er massi atómsins notaður, með rafeindunum ${nuclide(id).z}. Hvað vegur kjarninn einn?`
+          : (unitSlip(typed, defect(id)) ??
+            'Finndu fyrst massa kjarnans, svo massarýrðina og breyttu henni í kg áður en þú margfaldar með c².'),
+      worked: `Kjarninn vegur {${printDecimal(nuclearMass(id), 4)} amu} og lausu eindirnar {${printDecimal(looseMass(id), 4)} amu}. {Δm = ${printDecimal(defect(id), 4)} amu} = {${formatScientific(defect(id) * KG, 4)} kg} og {E = ${formatScientific(bindingEnergy(id), 3)} J}.`,
+    })
+  ),
 ];
 
 /** The example on the page before the practice, one line at a time. */

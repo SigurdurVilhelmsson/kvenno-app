@@ -1,19 +1,14 @@
-import type { PracticeItem } from '@shared/components';
+import { inVersions, type PracticeItem } from '@shared/components';
 import { formatScientific, printDecimal } from '@shared/utils';
 
 import { energyOf, near } from '../engine/orka';
-import { ENERGY_GIVEN, unitSlip } from './bindiorka';
+import { ENERGY_GIVEN, rounded, totalOf, unitSlip } from './bindiorka';
 
 /**
  * 2. Bindiorka á hverja kjarnaeind: why a heavy nucleus with much binding energy is still less
  * stable than iron. The total goes on growing with the nucleus, and the share of each part does not.
  */
 export const KJARNAEIND_TITLE = '2. Bindiorka á hverja kjarnaeind';
-
-const SI = { total: 3.79e-11, a: 28, z: 14 };
-const SI_ANSWER = SI.total / SI.a;
-const NE = { defect: 0.17246, a: 20, z: 10 };
-const NE_ANSWER = energyOf(NE.defect) / NE.a;
 
 /** The letters on the unnamed curve of `ferill`, by the nucleus each stands on. */
 export const LETTERS = [
@@ -24,23 +19,31 @@ export const LETTERS = [
 ] as const;
 
 export const KJARNAEIND_ITEMS: readonly PracticeItem[] = [
-  {
-    id: 'kisill',
-    kind: 'number',
-    prompt: 'Hver er bindiorka kísils-28 á hverja kjarnaeind, í J?',
-    given: `Í kjarnanum eru 14 róteindir og 14 nifteindir og bindiorka hans er {${formatScientific(SI.total, 3)} J}.`,
-    tolerance: 0,
-    fields: [{ label: 'E', unit: 'J', answer: SI_ANSWER, percent: 1, digits: 3, scientific: true }],
-    slip: ([typed]) =>
-      near(typed, SI.total / SI.z)
-        ? 'Hér er deilt með 14. Kjarnaeindirnar eru bæði róteindirnar og nifteindirnar.'
-        : near(typed, SI.total * SI.a)
-          ? 'Hér er margfaldað með fjölda kjarnaeinda. Hve stór hluti kemur í hlut hverrar þeirra?'
-          : near(typed, SI.total)
-            ? 'Þetta er bindiorka alls kjarnans.'
-            : 'Deildu bindiorku kjarnans með fjölda allra kjarnaeinda í honum.',
-    worked: `{${formatScientific(SI.total, 3)} / ${SI.a}} = {${formatScientific(SI_ANSWER, 3)} J} á hverja kjarnaeind.`,
-  },
+  inVersions(
+    'kisill',
+    [
+      { genitive: 'kísils-28', z: 14, a: 28, total: 3.79e-11 },
+      { genitive: 'króms-52', z: 24, a: 52, total: totalOf('Cr-52') },
+      { genitive: 'kalsíums-40', z: 20, a: 40, total: totalOf('Ca-40') },
+    ],
+    ({ genitive, z, a, total }) => ({
+      prompt: `Hver er bindiorka ${genitive} á hverja kjarnaeind, í J?`,
+      given: `Í kjarnanum eru ${z} róteindir og ${a - z} nifteindir og bindiorka hans er {${formatScientific(total, 3)} J}.`,
+      tolerance: 0,
+      fields: [
+        { label: 'E', unit: 'J', answer: total / a, percent: 1, digits: 3, scientific: true },
+      ],
+      slip: ([typed]) =>
+        near(typed, total / z)
+          ? `Hér er deilt með ${z}. Kjarnaeindirnar eru bæði róteindirnar og nifteindirnar.`
+          : near(typed, total * a)
+            ? 'Hér er margfaldað með fjölda kjarnaeinda. Hve stór hluti kemur í hlut hverrar þeirra?'
+            : near(typed, total)
+              ? 'Þetta er bindiorka alls kjarnans.'
+              : 'Deildu bindiorku kjarnans með fjölda allra kjarnaeinda í honum.',
+      worked: `{${formatScientific(total, 3)} / ${a}} = {${formatScientific(total / a, 3)} J} á hverja kjarnaeind.`,
+    })
+  ),
   {
     id: 'ferill',
     kind: 'choice',
@@ -144,21 +147,32 @@ export const KJARNAEIND_ITEMS: readonly PracticeItem[] = [
       },
     ],
   },
-  {
-    id: 'neon',
-    kind: 'number',
-    prompt: 'Hver er bindiorka neons-20 á hverja kjarnaeind, í J?',
-    given: `Massarýrð kjarnans er {${printDecimal(NE.defect, 5)} amu}.\n${ENERGY_GIVEN}`,
-    tolerance: 0,
-    fields: [{ label: 'E', unit: 'J', answer: NE_ANSWER, percent: 1, digits: 3, scientific: true }],
-    slip: ([typed]) =>
-      near(typed, energyOf(NE.defect))
-        ? 'Þetta er bindiorka alls kjarnans. Hve margar kjarnaeindir skipta henni á milli sín?'
-        : near(typed, energyOf(NE.defect) / NE.z)
-          ? 'Hér er deilt með 10. Kjarnaeindirnar eru bæði róteindirnar og nifteindirnar.'
-          : (unitSlip(typed, NE.defect, NE.a) ??
-            unitSlip(typed, NE.defect) ??
-            'Reiknaðu fyrst bindiorku kjarnans með {E = Δm · c²} og skiptu henni svo á kjarnaeindirnar.'),
-    worked: `{E = ${formatScientific(energyOf(NE.defect), 3)} J} fyrir kjarnann og {${formatScientific(energyOf(NE.defect), 3)} / ${NE.a}} = {${formatScientific(NE_ANSWER, 3)} J} á hverja kjarnaeind.`,
-  },
+  inVersions(
+    'neon',
+    [
+      { genitive: 'neons-20', z: 10, a: 20, lost: rounded('Ne-20') },
+      { genitive: 'brennisteins-32', z: 16, a: 32, lost: rounded('S-32') },
+      { genitive: 'títans-48', z: 22, a: 48, lost: rounded('Ti-48') },
+    ],
+    ({ genitive, z, a, lost }) => {
+      const total = energyOf(lost);
+      return {
+        prompt: `Hver er bindiorka ${genitive} á hverja kjarnaeind, í J?`,
+        given: `Massarýrð kjarnans er {${printDecimal(lost, 5)} amu}.\n${ENERGY_GIVEN}`,
+        tolerance: 0,
+        fields: [
+          { label: 'E', unit: 'J', answer: total / a, percent: 1, digits: 3, scientific: true },
+        ],
+        slip: ([typed]) =>
+          near(typed, total)
+            ? 'Þetta er bindiorka alls kjarnans. Hve margar kjarnaeindir skipta henni á milli sín?'
+            : near(typed, total / z)
+              ? `Hér er deilt með ${z}. Kjarnaeindirnar eru bæði róteindirnar og nifteindirnar.`
+              : (unitSlip(typed, lost, a) ??
+                unitSlip(typed, lost) ??
+                'Reiknaðu fyrst bindiorku kjarnans með {E = Δm · c²} og skiptu henni svo á kjarnaeindirnar.'),
+        worked: `{E = ${formatScientific(total, 3)} J} fyrir kjarnann og {${formatScientific(total, 3)} / ${a}} = {${formatScientific(total / a, 3)} J} á hverja kjarnaeind.`,
+      };
+    }
+  ),
 ];

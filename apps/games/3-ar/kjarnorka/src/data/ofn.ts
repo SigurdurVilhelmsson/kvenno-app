@@ -1,4 +1,5 @@
-import type { PracticeItem } from '@shared/components';
+import { inVersions, type PracticeItem } from '@shared/components';
+import { printDecimal } from '@shared/utils';
 
 import { near } from '../engine/orka';
 
@@ -19,9 +20,6 @@ export const PARTS_OF_REACTOR: readonly { name: string; job: string }[] = [
 
 /** The letters on the unnamed picture of `stangir`. */
 export type ReactorLetter = 'A' | 'B' | 'C' | 'D';
-
-const CS = 30.1;
-const CS_YEARS = CS * Math.log2(1000);
 
 export const OFN_ITEMS: readonly PracticeItem[] = [
   {
@@ -168,24 +166,33 @@ export const OFN_ITEMS: readonly PracticeItem[] = [
       },
     ],
   },
-  {
-    id: 'sesium',
-    kind: 'number',
-    prompt: 'Hve mörg ár líða þar til {0,10 %} af sesíum-137 í notuðu eldsneyti eru eftir?',
-    given: 'Helmingunartími sesíums-137 er {30,1 ár}.',
-    hint: 'Hve oft þarf að helminga?',
-    tolerance: 0,
-    fields: [{ label: 'Tími', unit: 'ár', answer: CS_YEARS, percent: 2, digits: 0 }],
-    slip: ([typed]) =>
-      near(typed, CS * Math.log2(10))
-        ? 'Eftir þennan tíma eru {10 %} eftir. Hve stór hluti er {0,10 %}?'
-        : near(typed, CS * 2 * 0.999)
-          ? 'Hér er reiknað eins og jafnmikið sundrist á hverju ári. Það helmingast aftur og aftur.'
-          : near(typed, CS * 0.0014433, 0.05)
-            ? 'Þetta er tíminn þar til {0,10 %} hafa sundrast. Spurt er um það sem er eftir.'
-            : 'Einn þúsundasti er eftir. Hve marga helmingunartíma þarf til þess?',
-    worked: `Eftir 10 helmingunartíma er {1/1024} eftir, sem er tæplega {0,10 %}. Tíminn er um {10 · 30,1} = {301 ár} eða nákvæmar {${Math.round(CS_YEARS)} ár}.`,
-  },
+  inVersions(
+    'sesium',
+    [
+      { dative: 'sesíum-137', genitive: 'sesíums-137', half: 30.1 },
+      { dative: 'strontíum-90', genitive: 'strontíums-90', half: 28.8 },
+      { dative: 'krypton-85', genitive: 'kryptons-85', half: 10.7 },
+    ],
+    ({ dative, genitive, half }) => {
+      const years = half * Math.log2(1000);
+      return {
+        prompt: `Hve mörg ár líða þar til {0,10 %} af ${dative} í notuðu eldsneyti eru eftir?`,
+        given: `Helmingunartími ${genitive} er {${printDecimal(half, 1)} ár}.`,
+        hint: 'Hve oft þarf að helminga?',
+        tolerance: 0,
+        fields: [{ label: 'Tími', unit: 'ár', answer: years, percent: 2, digits: 0 }],
+        slip: ([typed]) =>
+          near(typed, half * Math.log2(10))
+            ? 'Eftir þennan tíma eru {10 %} eftir. Hve stór hluti er {0,10 %}?'
+            : near(typed, half * 2 * 0.999)
+              ? 'Hér er reiknað eins og jafnmikið sundrist á hverju ári. Það helmingast aftur og aftur.'
+              : near(typed, half * 0.0014433, 0.05)
+                ? 'Þetta er tíminn þar til {0,10 %} hafa sundrast. Spurt er um það sem er eftir.'
+                : 'Einn þúsundasti er eftir. Hve marga helmingunartíma þarf til þess?',
+        worked: `Eftir 10 helmingunartíma er {1/1024} eftir, sem er tæplega {0,10 %}. Tíminn er um {10 · ${printDecimal(half, 1)}} = {${Math.round(10 * half)} ár} eða nákvæmar {${Math.round(years)} ár}.`,
+      };
+    }
+  ),
   {
     id: 'samrunaver',
     kind: 'choice',
