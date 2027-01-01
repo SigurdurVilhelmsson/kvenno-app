@@ -15,7 +15,7 @@ import { KJARNAEIND_ITEMS, LETTERS } from '../data/kjarnaeind';
 import { FISSION, FUSION, KLOFNUN_ITEMS } from '../data/klofnun';
 import { ATOM_MASS, type NuclideId } from '../data/masses';
 import { OFN_ITEMS } from '../data/ofn';
-import { DT, LITHIUM, ORKAN_ITEMS, RUTHERFORD, SPLIT, METHANE_HEAT } from '../data/orkan';
+import { DT, LIGHT, ORKAN_ITEMS, RUTHERFORD, SPLITS, METHANE_HEAT } from '../data/orkan';
 import { bindingEnergy, defect, energyOf, lost, perNucleon } from '../engine/orka';
 
 const ALL: readonly PracticeItem[] = [
@@ -64,7 +64,7 @@ describe('the engine', () => {
 
 describe('the equations', () => {
   it('balance, those of the options too', () => {
-    const own = [FISSION, FUSION, SPLIT, LITHIUM, RUTHERFORD, DT].map((e) =>
+    const own = [FISSION, FUSION, ...SPLITS, ...LIGHT, RUTHERFORD, DT].map((e) =>
       typeof e === 'string' ? e : e.equation
     );
     const asked = ALL.flatMap(equationsOf);
@@ -88,11 +88,16 @@ describe('the equations', () => {
 
   it('write the masses that are counted', () => {
     // What goes in and out of `lost` is what the equation names.
-    for (const { equation, before, after } of [SPLIT, LITHIUM, RUTHERFORD, DT]) {
+    for (const { equation, before, after } of [...SPLITS, ...LIGHT, RUTHERFORD, DT]) {
       const mass = (side: readonly string[]) =>
         side.reduce((sum, id) => sum + (id === 'n' ? 1 : nuclide(id).a), 0);
       expect(mass(before), equation).toBe(mass(after));
-      expect(before.length + after.length, equation).toBe(equation === SPLIT.equation ? 6 : 4);
+      // An equation names its particles one by one, save where a 2 or a 3 stands before one.
+      const named = equation.split(/ \+ | → /).reduce((sum, part) => {
+        const many = /^(\d) /.exec(part);
+        return sum + (many ? Number(many[1]) : 1);
+      }, 0);
+      expect(before.length + after.length, equation).toBe(named);
     }
   });
 });
@@ -168,7 +173,7 @@ describe('the keys', () => {
     expect(key('gramm') / 7.2e7).toBeCloseTo(1, 1);
     expect(Math.round(METHANE_HEAT)).toBe(891);
     // Ten times as much from one fission as from one fusion, and less from a gram.
-    const fission = energyOf(lost(SPLIT.before, SPLIT.after));
+    const fission = energyOf(lost(SPLITS[0].before, SPLITS[0].after));
     const fusion = energyOf(lost(DT.before, DT.after));
     expect(fission / fusion).toBeGreaterThan(9.5);
     expect(fission / fusion).toBeLessThan(10.5);

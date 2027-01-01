@@ -1,4 +1,4 @@
-import type { PracticeItem } from '@shared/components';
+import { inVersions, type PracticeItem } from '@shared/components';
 import { reactionEnthalpy } from '@shared/data/thermo';
 import { formatScientific, printDecimal } from '@shared/utils';
 
@@ -21,7 +21,36 @@ export const SPLIT: { equation: string; before: Taking; after: Taking } = {
   before: ['U-235', 'n'],
   after: ['Sr-90', 'Xe-144', 'n', 'n'],
 };
-const SPLIT_LOST = lost(SPLIT.before, SPLIT.after);
+
+interface Splitting {
+  equation: string;
+  before: Taking;
+  after: Taking;
+  heavy: NuclideId;
+  light: NuclideId;
+  /** How many neutrons come out, in words. */
+  out: string;
+}
+/** The same nucleus splits in many ways; each run of the practice takes one of these. */
+export const SPLITS: readonly [Splitting, ...Splitting[]] = [
+  { ...SPLIT, heavy: 'Xe-144', light: 'Sr-90', out: 'tvær' },
+  {
+    equation: '²³⁵₉₂U + ¹₀n → ⁹²₃₆Kr + ¹⁴¹₅₆Ba + 3 ¹₀n',
+    before: ['U-235', 'n'],
+    after: ['Kr-92', 'Ba-141', 'n', 'n', 'n'],
+    heavy: 'Ba-141',
+    light: 'Kr-92',
+    out: 'þrjár',
+  },
+  {
+    equation: '²³⁵₉₂U + ¹₀n → ⁹⁴₃₈Sr + ¹⁴⁰₅₄Xe + 2 ¹₀n',
+    before: ['U-235', 'n'],
+    after: ['Sr-94', 'Xe-140', 'n', 'n'],
+    heavy: 'Xe-140',
+    light: 'Sr-94',
+    out: 'tvær',
+  },
+];
 
 /** How the hydrogen-3 of a fusion reactor is to be made. */
 export const LITHIUM: { equation: string; before: Taking; after: Taking } = {
@@ -29,10 +58,25 @@ export const LITHIUM: { equation: string; before: Taking; after: Taking } = {
   before: ['Li-6', 'n'],
   after: ['H-3', 'He-4'],
 };
-const LITHIUM_LOST = lost(LITHIUM.before, LITHIUM.after);
+/** With two more reactions of light nuclei that a fusion reactor could run on. */
+export const LIGHT: readonly [typeof LITHIUM, ...(typeof LITHIUM)[]] = [
+  LITHIUM,
+  {
+    equation: '²₁H + ³₂He → ⁴₂He + ¹₁H',
+    before: ['H-2', 'He-3'],
+    after: ['He-4', 'H-1'],
+  },
+  {
+    equation: '⁶₃Li + ²₁H → 2 ⁴₂He',
+    before: ['Li-6', 'H-2'],
+    after: ['He-4', 'He-4'],
+  },
+];
 
 const URAN = { energy: 2.8e-11, molar: 235 };
 const PER_GRAM = (URAN.energy * AVOGADRO) / URAN.molar / 1000;
+/** What splits in `gramm` and is set beside methane in `metan`: the two change together. */
+const URAN_GRAMS = [1, 2.5, 0.5] as const;
 
 /** Burning methane to carbon dioxide and liquid water, in kJ/mol. */
 export const METHANE_HEAT = -reactionEnthalpy(
@@ -45,14 +89,12 @@ export const METHANE_HEAT = -reactionEnthalpy(
     { formula: 'H₂O', phase: 'l', coefficient: 2 },
   ]
 );
-const METHANE = { needed: 7.2e7, molar: 16.04, heat: Math.round(METHANE_HEAT) };
-const METHANE_KG = ((METHANE.needed / METHANE.heat) * METHANE.molar) / 1000;
+const METHANE = { molar: 16.04, heat: Math.round(METHANE_HEAT) };
 
-const REACTOR = { watts: 3e9, seconds: 86400 };
-const DAY_ENERGY = REACTOR.watts * REACTOR.seconds;
+/** The seconds of a day. */
+const DAY = 86400;
 /** A whole number with a space between its thousands, as the course's other games print one. */
 const spaced = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
-const DAY_GRAMS = (DAY_ENERGY / (C * C)) * 1000;
 
 /** Rutherford's reaction, which needs energy. */
 export const RUTHERFORD: { equation: string; before: Taking; after: Taking } = {
@@ -63,101 +105,112 @@ export const RUTHERFORD: { equation: string; before: Taking; after: Taking } = {
 const GAINED = -lost(RUTHERFORD.before, RUTHERFORD.after);
 
 export const ORKAN_ITEMS: readonly PracticeItem[] = [
-  {
-    id: 'massi',
-    kind: 'number',
-    prompt: 'Hve mikið minnkar massinn við þessa klofnun?',
-    given: `${SPLIT.equation}\nMassar í amu: U-235 {${mass('U-235', 4)}}, Sr-90 {${mass('Sr-90', 4)}}, Xe-144 {${mass('Xe-144', 4)}}, n {1,0087}.`,
-    tolerance: 0,
-    fields: [{ label: 'Δm', unit: 'amu', answer: SPLIT_LOST, percent: 1, digits: 4 }],
-    slip: ([typed]) =>
-      near(typed, massOf(['U-235']) - massOf(['Sr-90', 'Xe-144']), 0.005) ||
-      near(typed, massOf(SPLIT.before) - massOf(['Sr-90', 'Xe-144']), 0.005)
-        ? 'Ein nifteind fer inn og tvær koma út. Eru þær allar taldar með?'
-        : near(typed, massOf(['U-235']) - massOf(SPLIT.after), 0.005) || typed < 0
-          ? 'Munurinn á að vera jákvæður. Eru öll hvarfefnin talin með og eru myndefnin dregin frá þeim?'
-          : 'Leggðu saman massa alls sem fer inn og svo massa alls sem kemur út. Hver er munurinn?',
-    worked: `Inn fara {${printDecimal(massOf(SPLIT.before), 4)} amu} og út koma {${printDecimal(massOf(SPLIT.after), 4)} amu}. Munurinn er {${printDecimal(SPLIT_LOST, 4)} amu}.`,
-  },
-  {
-    id: 'lithium',
-    kind: 'number',
-    prompt: 'Hve mikil orka losnar í hvert sinn sem þetta hvarf verður, í J?',
-    given: `${LITHIUM.equation}\nMassar í amu: Li-6 {${mass('Li-6', 6)}}, n {1,008665}, H-3 {${mass('H-3', 6)}}, He-4 {${mass('He-4', 6)}}.\n${ENERGY_GIVEN}`,
-    hint: 'Finndu fyrst hve mikið massinn minnkar.',
-    tolerance: 0,
-    fields: [
-      {
-        label: 'E',
-        unit: 'J',
-        answer: energyOf(LITHIUM_LOST),
-        percent: 1,
-        digits: 2,
-        scientific: true,
-      },
-    ],
-    slip: ([typed]) =>
-      unitSlip(typed, LITHIUM_LOST) ??
-      (typed < 0
-        ? 'Massinn minnkar, svo orka losnar. Dragðu myndefnin frá hvarfefnunum.'
-        : 'Leggðu saman massana hvorum megin, breyttu muninum í kg og margfaldaðu með c².'),
-    worked: `{Δm = ${printDecimal(massOf(LITHIUM.before), 6)} − ${printDecimal(massOf(LITHIUM.after), 6)}} = {${printDecimal(LITHIUM_LOST, 6)} amu} = {${formatScientific(LITHIUM_LOST * KG, 3)} kg} og {E = ${formatScientific(energyOf(LITHIUM_LOST), 2)} J}.`,
-  },
-  {
-    id: 'gramm',
-    kind: 'number',
-    prompt: 'Hve mikil orka losnar þegar {1,00 g} af úrani-235 klofnar, í kJ?',
-    given: `Við hverja klofnun losna {${formatScientific(URAN.energy, 2)} J}. Mólmassinn er {${URAN.molar} g/mól} og í einu móli eru {${formatScientific(AVOGADRO, 4)}} kjarnar.`,
-    tolerance: 0,
-    fields: [{ label: 'E', unit: 'kJ', answer: PER_GRAM, percent: 2, digits: 2, scientific: true }],
-    slip: ([typed]) =>
-      near(typed, PER_GRAM * 1000)
-        ? 'Þetta er orkan í J. Spurt er um kJ.'
-        : near(typed, PER_GRAM * URAN.molar) || near(typed, PER_GRAM * URAN.molar * 1000)
-          ? 'Þetta er orkan úr heilu móli, sem vegur 235 g.'
-          : near(typed, PER_GRAM * URAN.molar ** 2) ||
-              near(typed, PER_GRAM * URAN.molar ** 2 * 1000)
-            ? 'Hér er margfaldað með mólmassanum. Hve mörg mól eru í einu grammi?'
-            : 'Reiknaðu fyrst hve mörg mól eru í grammi, svo hve margir kjarnar og að lokum orkuna.',
-    worked: `{1,00 / 235 = ${formatScientific(1 / URAN.molar, 3)} mól}, eða {${formatScientific(AVOGADRO / URAN.molar, 3)}} kjarnar. Úr þeim fást {${formatScientific(PER_GRAM * 1000, 2)} J} = {${formatScientific(PER_GRAM, 2)} kJ}.`,
-  },
-  {
-    id: 'metan',
-    kind: 'number',
-    prompt: 'Hve mörg kg af metani þarf að brenna til að fá jafnmikla orku?',
-    given: `Úr einu grammi af úrani-235 fást {${formatScientific(METHANE.needed, 2)} kJ}.\nVið bruna metans losna {${METHANE.heat} kJ/mól} og mólmassi þess er {${printDecimal(METHANE.molar, 2)} g/mól}.`,
-    tolerance: 0,
-    fields: [{ label: 'Metan', unit: 'kg', answer: METHANE_KG, percent: 2, digits: 0 }],
-    slip: ([typed]) =>
-      near(typed, METHANE_KG * 1000)
-        ? 'Þetta er massinn í g. Spurt er um kg.'
-        : near(typed, METHANE.needed / METHANE.heat)
-          ? 'Þetta er fjöldi móla af metani. Hvað vega þau?'
-          : near(typed, METHANE.needed / METHANE.heat / METHANE.molar) ||
-              near(typed, METHANE.needed / METHANE.heat / METHANE.molar / 1000)
-            ? 'Hér er deilt með mólmassanum. Hvernig er fundið hvað ákveðinn fjöldi móla vegur?'
-            : 'Reiknaðu fyrst hve mörg mól af metani gefa þessa orku og svo hvað þau vega.',
-    worked: `{${formatScientific(METHANE.needed, 2)} / ${METHANE.heat} = ${formatScientific(METHANE.needed / METHANE.heat, 3)} mól}, sem vega {${formatScientific(METHANE_KG * 1000, 2)} g}. Það er um {${printDecimal(METHANE_KG / 1000, 1)} tonn}.`,
-  },
-  {
-    id: 'solarhringur',
-    kind: 'number',
-    prompt: 'Hve mikið léttist eldsneytið í kjarnaofni á einum sólarhring, í g?',
-    given: `Í ofninum losna {${formatScientific(REACTOR.watts, 3)} J} á hverri sekúndu og í sólarhring eru {${spaced(REACTOR.seconds)} s}. {c = ${formatScientific(C, 4)} m/s}.`,
-    hint: 'Reiknaðu fyrst hve mikil orka losnar á sólarhring.',
-    tolerance: 0,
-    fields: [{ label: 'Δm', unit: 'g', answer: DAY_GRAMS, percent: 2, digits: 2 }],
-    slip: ([typed]) =>
-      near(typed, DAY_GRAMS / 1000)
-        ? 'Þetta er massinn í kg. Spurt er um g.'
-        : near(typed, DAY_GRAMS / REACTOR.seconds) ||
-            near(typed, DAY_GRAMS / REACTOR.seconds / 1000)
-          ? 'Þetta er massinn sem hverfur á einni sekúndu.'
-          : near(typed, DAY_ENERGY / C) || near(typed, (DAY_ENERGY / C) * 1000)
-            ? 'Hér er deilt með c, en í jöfnunni er c í öðru veldi.'
-            : 'Í {E = Δm · c²} er orkan þekkt. Hvernig finnst þá Δm?',
-    worked: `{E = ${formatScientific(REACTOR.watts, 3)} · ${spaced(REACTOR.seconds)}} = {${formatScientific(DAY_ENERGY, 3)} J} og {Δm = E / c²} = {${formatScientific(DAY_GRAMS / 1000, 3)} kg}, eða {${printDecimal(DAY_GRAMS, 2)} g}.`,
-  },
+  inVersions('massi', SPLITS, ({ equation, before, after, heavy, light, out }) => {
+    const gone = lost(before, after);
+    return {
+      prompt: 'Hve mikið minnkar massinn við þessa klofnun?',
+      given: `${equation}\nMassar í amu: U-235 {${mass('U-235', 4)}}, ${light} {${mass(light, 4)}}, ${heavy} {${mass(heavy, 4)}}, n {1,0087}.`,
+      tolerance: 0,
+      fields: [{ label: 'Δm', unit: 'amu', answer: gone, percent: 1, digits: 4 }],
+      slip: ([typed]) =>
+        near(typed, massOf(['U-235']) - massOf([light, heavy]), 0.005) ||
+        near(typed, massOf(before) - massOf([light, heavy]), 0.005)
+          ? `Ein nifteind fer inn og ${out} koma út. Eru þær allar taldar með?`
+          : near(typed, massOf(['U-235']) - massOf(after), 0.005) || typed < 0
+            ? 'Munurinn á að vera jákvæður. Eru öll hvarfefnin talin með og eru myndefnin dregin frá þeim?'
+            : 'Leggðu saman massa alls sem fer inn og svo massa alls sem kemur út. Hver er munurinn?',
+      worked: `Inn fara {${printDecimal(massOf(before), 4)} amu} og út koma {${printDecimal(massOf(after), 4)} amu}. Munurinn er {${printDecimal(gone, 4)} amu}.`,
+    };
+  }),
+  inVersions('lithium', LIGHT, ({ equation, before, after }) => {
+    const gone = lost(before, after);
+    const named = [...new Set([...before, ...after])].map((one) =>
+      one === 'n' ? 'n {1,008665}' : `${one} {${mass(one, 6)}}`
+    );
+    return {
+      prompt: 'Hve mikil orka losnar í hvert sinn sem þetta hvarf verður, í J?',
+      given: `${equation}\nMassar í amu: ${named.join(', ')}.\n${ENERGY_GIVEN}`,
+      hint: 'Finndu fyrst hve mikið massinn minnkar.',
+      tolerance: 0,
+      fields: [
+        {
+          label: 'E',
+          unit: 'J',
+          answer: energyOf(gone),
+          percent: 1,
+          digits: 2,
+          scientific: true,
+        },
+      ],
+      slip: ([typed]) =>
+        unitSlip(typed, gone) ??
+        (typed < 0
+          ? 'Massinn minnkar, svo orka losnar. Dragðu myndefnin frá hvarfefnunum.'
+          : 'Leggðu saman massana hvorum megin, breyttu muninum í kg og margfaldaðu með c².'),
+      worked: `{Δm = ${printDecimal(massOf(before), 6)} − ${printDecimal(massOf(after), 6)}} = {${printDecimal(gone, 6)} amu} = {${formatScientific(gone * KG, 3)} kg} og {E = ${formatScientific(energyOf(gone), 2)} J}.`,
+    };
+  }),
+  inVersions('gramm', URAN_GRAMS, (grams) => {
+    const one = grams === 1;
+    const taken = printDecimal(grams, 2);
+    const answer = PER_GRAM * grams;
+    const moles = grams / URAN.molar;
+    return {
+      prompt: `Hve mikil orka losnar þegar {${taken} g} af úrani-235 ${one ? 'klofnar' : 'klofna'}, í kJ?`,
+      given: `Við hverja klofnun losna {${formatScientific(URAN.energy, 2)} J}. Mólmassinn er {${URAN.molar} g/mól} og í einu móli eru {${formatScientific(AVOGADRO, 4)}} kjarnar.`,
+      tolerance: 0,
+      fields: [{ label: 'E', unit: 'kJ', answer, percent: 2, digits: 2, scientific: true }],
+      slip: ([typed]) =>
+        near(typed, answer * 1000)
+          ? 'Þetta er orkan í J. Spurt er um kJ.'
+          : near(typed, PER_GRAM * URAN.molar) || near(typed, PER_GRAM * URAN.molar * 1000)
+            ? 'Þetta er orkan úr heilu móli, sem vegur 235 g.'
+            : near(typed, answer * URAN.molar ** 2) || near(typed, answer * URAN.molar ** 2 * 1000)
+              ? `Hér er margfaldað með mólmassanum. Hve mörg mól eru í ${one ? 'einu grammi' : `{${taken} g}`}?`
+              : `Reiknaðu fyrst hve mörg mól eru í ${one ? 'grammi' : `{${taken} g}`}, svo hve margir kjarnar og að lokum orkuna.`,
+      worked: `{${taken} / 235 = ${formatScientific(moles, 3)} mól}, eða {${formatScientific(moles * AVOGADRO, 3)}} kjarnar. Úr þeim fást {${formatScientific(answer * 1000, 2)} J} = {${formatScientific(answer, 2)} kJ}.`,
+    };
+  }),
+  inVersions('metan', URAN_GRAMS, (grams) => {
+    const needed = Number((PER_GRAM * grams).toPrecision(2));
+    const moles = needed / METHANE.heat;
+    const kg = (moles * METHANE.molar) / 1000;
+    return {
+      prompt: 'Hve mörg kg af metani þarf að brenna til að fá jafnmikla orku?',
+      given: `Úr ${grams === 1 ? 'einu grammi' : `{${printDecimal(grams, 2)} g}`} af úrani-235 fást {${formatScientific(needed, 2)} kJ}.\nVið bruna metans losna {${METHANE.heat} kJ/mól} og mólmassi þess er {${printDecimal(METHANE.molar, 2)} g/mól}.`,
+      tolerance: 0,
+      fields: [{ label: 'Metan', unit: 'kg', answer: kg, percent: 2, digits: 0 }],
+      slip: ([typed]) =>
+        near(typed, kg * 1000)
+          ? 'Þetta er massinn í g. Spurt er um kg.'
+          : near(typed, moles)
+            ? 'Þetta er fjöldi móla af metani. Hvað vega þau?'
+            : near(typed, moles / METHANE.molar) || near(typed, moles / METHANE.molar / 1000)
+              ? 'Hér er deilt með mólmassanum. Hvernig er fundið hvað ákveðinn fjöldi móla vegur?'
+              : 'Reiknaðu fyrst hve mörg mól af metani gefa þessa orku og svo hvað þau vega.',
+      worked: `{${formatScientific(needed, 2)} / ${METHANE.heat} = ${formatScientific(moles, 3)} mól}, sem vega {${formatScientific(kg * 1000, 2)} g}. Það er um {${printDecimal(kg / 1000, 1)} tonn}.`,
+    };
+  }),
+  inVersions('solarhringur', [3e9, 3.6e9, 1.5e9], (watts) => {
+    const energy = watts * DAY;
+    const grams = (energy / (C * C)) * 1000;
+    return {
+      prompt: 'Hve mikið léttist eldsneytið í kjarnaofni á einum sólarhring, í g?',
+      given: `Í ofninum losna {${formatScientific(watts, 3)} J} á hverri sekúndu og í sólarhring eru {${spaced(DAY)} s}. {c = ${formatScientific(C, 4)} m/s}.`,
+      hint: 'Reiknaðu fyrst hve mikil orka losnar á sólarhring.',
+      tolerance: 0,
+      fields: [{ label: 'Δm', unit: 'g', answer: grams, percent: 2, digits: 2 }],
+      slip: ([typed]) =>
+        near(typed, grams / 1000)
+          ? 'Þetta er massinn í kg. Spurt er um g.'
+          : near(typed, grams / DAY) || near(typed, grams / DAY / 1000)
+            ? 'Þetta er massinn sem hverfur á einni sekúndu.'
+            : near(typed, energy / C) || near(typed, (energy / C) * 1000)
+              ? 'Hér er deilt með c, en í jöfnunni er c í öðru veldi.'
+              : 'Í {E = Δm · c²} er orkan þekkt. Hvernig finnst þá Δm?',
+      worked: `{E = ${formatScientific(watts, 3)} · ${spaced(DAY)}} = {${formatScientific(energy, 3)} J} og {Δm = E / c²} = {${formatScientific(grams / 1000, 3)} kg}, eða {${printDecimal(grams, 2)} g}.`,
+    };
+  }),
   {
     id: 'eldsneyti',
     kind: 'choice',

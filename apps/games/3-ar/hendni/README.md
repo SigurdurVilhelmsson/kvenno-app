@@ -53,6 +53,12 @@ the button of that name, and "never" on the screen rests on that.
 - **The molecules in the class's tests are left out,** and no question or number from them is in the
   game.
 
+## Other numbers on each run (2027-01-01)
+
+Parts 1 and 2 (part 3, Handhverfur, has one set) have a second version that comes on the next run, so a second run does not test
+memory. Each is written out in the data and held by the same tests as the first. The rule is in
+`docs/game-ux-standard.md`, under Leystu á blaði.
+
 ## Layout
 
 The shape the counted sections share, the menu's parts and the question on a rule (`RuleQuestion`) are

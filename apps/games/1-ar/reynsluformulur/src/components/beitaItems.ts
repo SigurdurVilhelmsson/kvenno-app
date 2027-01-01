@@ -1,7 +1,7 @@
 import { formatDecimal } from '@shared/utils';
 
 import {
-  COMBUSTION_PROBLEMS,
+  COMBUSTION_ROUNDS,
   M_CO2,
   M_H2O,
   formulaText,
@@ -9,7 +9,7 @@ import {
   type CombustionProblem,
 } from '../data/combustion';
 import { ATOMIC_MASSES } from '../data/elements';
-import { MOLECULAR_PROBLEMS, type MolecularProblem } from '../data/problems';
+import { MOLECULAR_ROUNDS, type MolecularProblem } from '../data/problems';
 import { deriveEmpirical, formatFormula } from '../engine/empirical';
 
 /**
@@ -23,19 +23,22 @@ export type BeitaItem =
   | { kind: 'molecular'; id: string; problem: MolecularProblem }
   | { kind: 'combustion'; id: string; problem: CombustionProblem };
 
-/** The problems part 3 counts: `N af 4 rétt`. */
-export const BEITA_TAUGHT: BeitaItem[] = MOLECULAR_PROBLEMS.map((problem) => ({
-  kind: 'molecular' as const,
-  id: problem.id,
-  problem,
-}));
+/** The problems part 3 counts, `N af 4 rétt`: one list for each round, and round again. */
+export const BEITA_TAUGHT_ROUNDS: BeitaItem[][] = MOLECULAR_ROUNDS.map((problems) =>
+  problems.map((problem) => ({ kind: 'molecular' as const, id: problem.id, problem }))
+);
 
 /** The Ítarefni problems, opened from the result and never counted. */
-export const BEITA_EXTRAS: BeitaItem[] = COMBUSTION_PROBLEMS.map((problem) => ({
-  kind: 'combustion' as const,
-  id: problem.id,
-  problem,
-}));
+export const BEITA_EXTRAS_ROUNDS: BeitaItem[][] = COMBUSTION_ROUNDS.map((problems) =>
+  problems.map((problem) => ({ kind: 'combustion' as const, id: problem.id, problem }))
+);
+
+/** What the first run poses. */
+export const BEITA_TAUGHT = BEITA_TAUGHT_ROUNDS[0];
+export const BEITA_EXTRAS = BEITA_EXTRAS_ROUNDS[0];
+
+/** Under the result of both practices. */
+export const OTHER_COMPOUNDS_NOTE = 'Ef þú æfir aftur færðu önnur efni.';
 
 /** The worked example on the page part 3 opens with. No problem asks for it. */
 export const EXAMPLE = (() => {

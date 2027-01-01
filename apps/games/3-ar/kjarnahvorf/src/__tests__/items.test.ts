@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { numbersRight, type NumberItem, type PracticeItem } from '@shared/components';
+import { numbersRight, withVersions, type NumberItem, type PracticeItem } from '@shared/components';
 import { DECAYS, STABLE } from '@shared/data/nuclides';
 import {
   after,
@@ -20,7 +20,7 @@ import { RUTHERFORD } from '../components/BreytingarScreen';
 import { BREYTINGAR_ITEMS } from '../data/breytingar';
 import { JOFNUR_ITEMS } from '../data/jofnur';
 import { EXAMPLE, RADIR_ITEMS } from '../data/radir';
-import { READ_Z, STODUGLEIKI_ITEMS } from '../data/stodugleiki';
+import { READ, STODUGLEIKI_ITEMS } from '../data/stodugleiki';
 import { TEGUNDIR_ITEMS } from '../data/tegundir';
 
 const ALL: readonly PracticeItem[] = [
@@ -58,7 +58,7 @@ describe('a nuclear equation with a question mark', () => {
       'fluor',
       'fosfor',
     ]);
-    for (const one of asked) {
+    for (const one of asked.flatMap(withVersions)) {
       const [equation] = equations(one.given!);
       if (one.kind === 'number') {
         const [a, z] = one.fields.map(({ answer }) => answer);
@@ -138,9 +138,12 @@ describe('what is said of a nucleus', () => {
   });
 
   it('reads the chart where the belt is', () => {
-    const counts = STABLE[READ_Z].map((a) => a - READ_Z);
-    expect([Math.min(...counts), Math.max(...counts)]).toEqual([82, 90]);
-    for (const n of counts) expect(numbersRight(number('lesa'), [n]), String(n)).toBe(true);
+    const posed = withVersions(number('lesa')) as NumberItem[];
+    READ.forEach(({ z, range }, i) => {
+      const counts = STABLE[z].map((a) => a - z);
+      expect([Math.min(...counts), Math.max(...counts)]).toEqual(range);
+      for (const n of counts) expect(numbersRight(posed[i], [n]), `${z}: ${n}`).toBe(true);
+    });
   });
 
   it('quotes the ratios the counts give', () => {

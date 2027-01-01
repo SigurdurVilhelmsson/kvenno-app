@@ -1,4 +1,4 @@
-import type { PracticeItem } from '@shared/components';
+import { inVersions, type PracticeItem } from '@shared/components';
 
 /**
  * 3. Klofnun og samruni: telling the two apart, balancing them, and reading from the curve which
@@ -38,19 +38,25 @@ export const KLOFNUN_ITEMS: readonly PracticeItem[] = [
       },
     ],
   },
-  {
-    id: 'fjoldi',
-    kind: 'number',
-    prompt: 'Hve margar nifteindir losna?',
-    given: '²³⁵₉₂U + ¹₀n → ¹⁴⁰₅₅Cs + ⁹³₃₇Rb + ? ¹₀n',
-    tolerance: 0,
-    fields: [{ label: 'Nifteindir', answer: 3 }],
-    slip: ([typed]) =>
-      typed === 2
-        ? 'Er nifteindin sem hitti úranið talin með vinstra megin?'
-        : 'Leggðu saman efri tölurnar hvorum megin. Hve mikið vantar hægra megin?',
-    worked: 'Vinstra megin er {235 + 1 = 236} og hægra megin {140 + 93 = 233}. Þá vantar 3.',
-  },
+  inVersions(
+    'fjoldi',
+    [
+      { pair: '¹⁴⁰₅₅Cs + ⁹³₃₇Rb', masses: [140, 93], answer: 3 },
+      { pair: '¹⁴⁰₅₄Xe + ⁹⁴₃₈Sr', masses: [140, 94], answer: 2 },
+      { pair: '¹⁴²₅₆Ba + ⁹⁰₃₆Kr', masses: [142, 90], answer: 4 },
+    ],
+    ({ pair, masses: [one, other], answer }) => ({
+      prompt: 'Hve margar nifteindir losna?',
+      given: `²³⁵₉₂U + ¹₀n → ${pair} + ? ¹₀n`,
+      tolerance: 0,
+      fields: [{ label: 'Nifteindir', answer }],
+      slip: ([typed]) =>
+        typed === answer - 1
+          ? 'Er nifteindin sem hitti úranið talin með vinstra megin?'
+          : 'Leggðu saman efri tölurnar hvorum megin. Hve mikið vantar hægra megin?',
+      worked: `Vinstra megin er {235 + 1 = 236} og hægra megin {${one} + ${other} = ${one + other}}. Þá vantar ${answer}.`,
+    })
+  ),
   {
     id: 'myndefni',
     kind: 'choice',

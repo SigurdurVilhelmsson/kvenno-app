@@ -17,6 +17,7 @@ import {
   severalRight,
   severalSlip,
   toleranceText,
+  withVersions,
   type NumberItem,
   type PracticeItem,
 } from './items';
@@ -29,6 +30,7 @@ import { PracticeFrame } from './PracticeFrame';
 import { ResultScreen } from './ResultScreen';
 import { SectionBar } from './SectionBar';
 import { usePracticeRun, type PracticeRun } from './usePracticeRun';
+import { NEW_NUMBERS_NOTE, useVersions, versionAt } from './useVersions';
 
 /** What the menu hands every counted section. */
 export interface SectionProps {
@@ -131,6 +133,9 @@ export function ItemPractice({
 }: ItemPracticeProps) {
   const run = usePracticeRun(items.length);
   const [closed, setClosed] = useKept('ItemPractice.closed', false);
+  const hasVersions = items.some((item) => item.versions);
+  // The first item's id names the section, since a title may be reworded.
+  const { round, renew } = useVersions(items[0].id, hasVersions && run.answered);
   const showClosing = run.done && closing !== undefined && !closed;
   const showResult = run.done && !showClosing;
 
@@ -153,9 +158,11 @@ export function ItemPractice({
         onMenu={onBack}
         onAgain={() => {
           setClosed(false);
-          run.restart();
+          if (run.restart().fresh) renew();
         }}
-      />
+      >
+        {hasVersions && <p className="mt-4 text-sm text-warm-700">{NEW_NUMBERS_NOTE}</p>}
+      </ResultScreen>
     );
   }
 
@@ -168,7 +175,7 @@ export function ItemPractice({
     );
   }
 
-  const item = items[run.index];
+  const item = versionAt(withVersions(items[run.index]), round);
   return (
     <div className="mx-auto max-w-5xl">
       <SectionBar

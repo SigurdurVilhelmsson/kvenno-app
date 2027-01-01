@@ -1,4 +1,4 @@
-import type { PracticeItem } from '@shared/components';
+import { inVersions, type PracticeItem } from '@shared/components';
 import { printDecimal } from '@shared/utils';
 
 import { chargeFor, energyKwh } from '../engine/rafgreining';
@@ -9,8 +9,8 @@ import { chargeFor, energyKwh } from '../engine/rafgreining';
  */
 export const RAFHUDUN_TITLE = '4. Rafhúðun og ál';
 
-const AL_VOLTAGE = 4.5;
-export const AL_KWH = energyKwh(chargeFor('Al', 1000), AL_VOLTAGE);
+/** What a kilogram of aluminium takes. */
+const AL_CHARGE = chargeFor('Al', 1000);
 
 export const RAFHUDUN_ITEMS: readonly PracticeItem[] = [
   {
@@ -160,40 +160,37 @@ export const RAFHUDUN_ITEMS: readonly PracticeItem[] = [
       },
     ],
   },
-  {
-    id: 'co2',
-    kind: 'number',
-    prompt: 'Hve mörg mól af CO₂ myndast á móti {4 mólum} af áli?',
+  inVersions('co2', [{ al: 4 }, { al: 8 }, { al: 12 }], ({ al }) => ({
+    prompt: `Hve mörg mól af CO₂ myndast á móti {${al} mólum} af áli?`,
     given: 'Al³⁺ + 3e⁻ → Al\nC + 2O²⁻ → CO₂ + 4e⁻\nAnóðurnar eru úr kolefni og eyðast.',
-    hint: 'Hve margar rafeindir þarf fyrir {4 mól} af áli?',
+    hint: `Hve margar rafeindir þarf fyrir {${al} mól} af áli?`,
     tolerance: 0,
-    fields: [{ label: 'CO₂', unit: 'mól', answer: 3 }],
+    fields: [{ label: 'CO₂', unit: 'mól', answer: (al * 3) / 4 }],
     slip: ([typed]) =>
-      typed === 4
+      typed === al
         ? 'Rafeindirnar þurfa að vera jafnmargar báðum megin. Eru þær jafnmargar á hvert álatóm og á hverja CO₂-sameind?'
-        : typed === 12
+        : typed === al * 3
           ? 'Þetta eru mólin af rafeindum. Hve margar losna fyrir hverja CO₂-sameind?'
           : 'Teldu rafeindirnar sem álið þarf og deildu með þeim sem losna þegar ein CO₂ myndast.',
-    worked:
-      'Álið þarf {4 · 3 = 12 mól} af rafeindum og hvert mól af CO₂ gefur fjögur, svo {12 / 4 = 3 mól}.',
-  },
-  {
-    id: 'orka',
-    kind: 'number',
-    prompt: 'Hve margar kílóvattstundir fara í að mynda {1,00 kg} af áli?',
-    given:
-      'Til þess þarf hleðsluna {1,07 × 10⁷ C}. Spennan á kerinu er {4,5 V}.\n{1 V · 1 C = 1 J} og 1 kWh er {3,6 × 10⁶ J}.',
-    hint: 'Finndu fyrst orkuna í júlum.',
-    tolerance: 0,
-    fields: [{ label: 'Orka', unit: 'kWh', answer: AL_KWH, percent: 2, digits: 1 }],
-    slip: ([typed]) =>
-      Math.abs(typed - AL_KWH / AL_VOLTAGE) < 0.05
-        ? 'Hér vantar spennuna. Orka er spenna sinnum hleðsla.'
-        : Math.abs(typed - AL_KWH / AL_VOLTAGE ** 2) < 0.02
-          ? 'Hér er deilt með spennunni. Þarf meiri eða minni orku þegar spennan er hærri?'
-          : 'Margfaldaðu hleðsluna með spennunni. Hve margar kílóvattstundir eru það?',
-    worked: `{4,5 · 1,07 × 10⁷ = 4,8 × 10⁷ J}. Deilt með {3,6 × 10⁶} er það um {${printDecimal(AL_KWH, 1)} kWh}. Raunveruleg ker nota álíka mikið.`,
-  },
+    worked: `Álið þarf {${al} · 3 = ${al * 3} mól} af rafeindum og hvert mól af CO₂ gefur fjögur, svo {${al * 3} / 4 = ${(al * 3) / 4} mól}.`,
+  })),
+  inVersions('orka', [{ volt: 4.5 }, { volt: 4.2 }, { volt: 4.8 }], ({ volt }) => {
+    const answer = energyKwh(AL_CHARGE, volt);
+    return {
+      prompt: 'Hve margar kílóvattstundir fara í að mynda {1,00 kg} af áli?',
+      given: `Til þess þarf hleðsluna {1,07 × 10⁷ C}. Spennan á kerinu er {${printDecimal(volt, 1)} V}.\n{1 V · 1 C = 1 J} og 1 kWh er {3,6 × 10⁶ J}.`,
+      hint: 'Finndu fyrst orkuna í júlum.',
+      tolerance: 0,
+      fields: [{ label: 'Orka', unit: 'kWh', answer, percent: 2, digits: 1 }],
+      slip: ([typed]) =>
+        Math.abs(typed - answer / volt) < 0.05
+          ? 'Hér vantar spennuna. Orka er spenna sinnum hleðsla.'
+          : Math.abs(typed - answer / volt ** 2) < 0.02
+            ? 'Hér er deilt með spennunni. Þarf meiri eða minni orku þegar spennan er hærri?'
+            : 'Margfaldaðu hleðsluna með spennunni. Hve margar kílóvattstundir eru það?',
+      worked: `{${printDecimal(volt, 1)} · 1,07 × 10⁷ = ${printDecimal((AL_CHARGE * volt) / 1e7, 1)} × 10⁷ J}. Deilt með {3,6 × 10⁶} er það um {${printDecimal(answer, 1)} kWh}. Raunveruleg ker nota álíka mikið.`,
+    };
+  }),
   {
     id: 'endurvinnsla',
     kind: 'choice',

@@ -66,6 +66,12 @@ energy into a wavelength with the exact constants.
   prediction is on a metal without a name.
 - **No virtual flame test,** for the same reason: trying is the point of that lab.
 
+## Other numbers on each run (2027-01-01)
+
+The items that name elements have a second version that comes on the next run, so a second run does not test
+memory. Each is written out in the data and held by the same tests as the first. The rule is in
+`docs/game-ux-standard.md`, under Leystu á blaði.
+
 ## Layout
 
 `items.ts` has the four kinds of item (a choice, numbers, an order of size, points on the graph) and

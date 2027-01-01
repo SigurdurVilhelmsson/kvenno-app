@@ -199,6 +199,12 @@ the formula.
   original. Deleted. Its whitespace handling models how JSX renders the markup rather than merely
   collapsing it, which is load-bearing — a rewrap can delete a space the chain needs.
 
+## Other numbers on each run (2027-01-01)
+
+Parts 2 and 3, the Ítarefni problems too, have a second version that comes on the next run, so a second run does not test
+memory. Each is written out in the data and held by the same tests as the first. The rule is in
+`docs/game-ux-standard.md`, under Leystu á blaði.
+
 ## Layout
 
 The code and the saved progress call the three parts `skilja`, `aefa` and `beita`: until 2026-12-28 the

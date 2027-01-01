@@ -24,6 +24,12 @@ export interface CombustionProblem {
   molarMass?: number;
 }
 
+const M_C = ATOMIC_MASSES.C!;
+const M_H = ATOMIC_MASSES.H!;
+const M_O = ATOMIC_MASSES.O!;
+export const M_CO2 = M_C + 2 * M_O;
+export const M_H2O = 2 * M_H + M_O;
+
 export const COMBUSTION_PROBLEMS: CombustionProblem[] = [
   {
     id: 'polyetylen',
@@ -54,11 +60,52 @@ export const COMBUSTION_PROBLEMS: CombustionProblem[] = [
   },
 ];
 
-const M_C = ATOMIC_MASSES.C!;
-const M_H = ATOMIC_MASSES.H!;
-const M_O = ATOMIC_MASSES.O!;
-export const M_CO2 = M_C + 2 * M_O;
-export const M_H2O = 2 * M_H + M_O;
+/**
+ * The masses that burning `sample` of a compound of C and H gives, to three figures, as the book
+ * prints its own.
+ */
+function burnt(c: number, h: number, sample: number): { co2: number; h2o: number } {
+  const moles = sample / (c * M_C + h * M_H);
+  return {
+    co2: Number((moles * c * M_CO2).toPrecision(3)),
+    h2o: Number((((moles * h) / 2) * M_H2O).toPrecision(3)),
+  };
+}
+
+/** The next run's three. Their masses are worked out from the formula. */
+const SECOND_COMBUSTION_PROBLEMS: CombustionProblem[] = [
+  {
+    id: 'metan-bruni',
+    name: 'Metan',
+    context: 'Aðalefnið í jarðgasi. Aðeins úr kolefni og vetni.',
+    unit: 'g',
+    sample: 0.00215,
+    ...burnt(1, 4, 0.00215),
+  },
+  {
+    id: 'etan-bruni',
+    name: 'Etan',
+    context: 'Gas sem er líka í jarðgasi. Aðeins úr kolefni og vetni.',
+    unit: 'g',
+    sample: 0.00148,
+    ...burnt(2, 6, 0.00148),
+  },
+  {
+    id: 'butan-bruni',
+    name: 'Bútan',
+    context: 'Gasið í mörgum kveikjurum. Aðeins úr kolefni og vetni.',
+    unit: 'mg',
+    sample: 4,
+    co2: burnt(4, 10, 4).co2,
+    molarMass: 58.12,
+  },
+];
+
+/** One set for each run, and round again. */
+export const COMBUSTION_ROUNDS: CombustionProblem[][] = [
+  COMBUSTION_PROBLEMS,
+  SECOND_COMBUSTION_PROBLEMS,
+];
 
 export interface CombustionSolution {
   massC: number;

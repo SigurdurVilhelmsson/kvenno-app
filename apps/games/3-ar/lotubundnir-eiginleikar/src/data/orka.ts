@@ -1,3 +1,5 @@
+import { inVersions } from '@shared/components';
+
 import type { Item } from '../items';
 import { orderItem } from './order';
 
@@ -40,6 +42,28 @@ export const EA = {
 /** Skandíum, 1st to 5th, rounded to ones. */
 export const SC = [633, 1235, 2389, 7091, 8843] as const;
 
+/** The book's rows for Sc, Ca and K. Each has one jump, from the last gildisrafeind inwards. */
+const JUMPS = [
+  {
+    energies: SC,
+    valence: 3,
+    worked:
+      'Fjórða talan er um þrefalt hærri en sú þriðja, en hækkunin er um tvöföld í skrefunum á undan. Þrjár fyrstu rafeindirnar eru gildisrafeindir og sú fjórða kjarnarafeind. Frumefnið er skandíum.',
+  },
+  {
+    energies: [590, 1145, 4912, 6491, 8153],
+    valence: 2,
+    worked:
+      'Þriðja talan er um fjórfalt hærri en önnur talan, en hækkunin er um tvöföld í skrefinu á undan. Tvær fyrstu rafeindirnar eru gildisrafeindir og sú þriðja kjarnarafeind. Frumefnið er kalsíum.',
+  },
+  {
+    energies: [419, 3052, 4420, 5877, 7976],
+    valence: 1,
+    worked:
+      'Önnur talan er um sjöfalt hærri en sú fyrsta, en hækkunin er miklu minni í skrefunum á eftir. Fyrsta rafeindin er gildisrafeind og sú næsta kjarnarafeind. Frumefnið er kalíum.',
+  },
+] as const;
+
 /** `−348`, `+230`: with a true minus sign, and a plus where the sign is the point. */
 export const signed = (value: number): string => (value < 0 ? `−${Math.abs(value)}` : `+${value}`);
 
@@ -51,6 +75,27 @@ const IE_THINGS = ['Cl', 'Rb', 'F', 'Mg'] as const;
 export const IE_ORDER = [...IE_THINGS].sort((a, b) => IE1[a] - IE1[b]);
 const EA_THINGS = ['Si', 'Cl', 'Al', 'Br'] as const;
 export const EA_ORDER = [...EA_THINGS].sort((a, b) => EA[b] - EA[a]);
+
+const TRANSFERS = [
+  {
+    from: 'Na',
+    to: 'Cl',
+    atoms: ['Natríumatóm', 'klóratómi'],
+    names: ['natríum', 'klór'],
+  },
+  {
+    from: 'K',
+    to: 'F',
+    atoms: ['Kalíumatóm', 'flúoratómi'],
+    names: ['kalíum', 'flúor'],
+  },
+  {
+    from: 'Na',
+    to: 'Br',
+    atoms: ['Natríumatóm', 'brómatómi'],
+    names: ['natríum', 'bróm'],
+  },
+] as const;
 
 /** What moving one electron from Na to Cl costs, both in the gas phase. */
 export const TRANSFER = IE1.Na + EA.Cl;
@@ -101,21 +146,18 @@ export const ORKA_ITEMS: readonly Item[] = [
       .map((s) => `{${s} ${IE1[s]}}`)
       .join(', ')} og ${`{F ${IE1.F} kJ/mól}`}.`,
   }),
-  {
-    id: 'stokk',
-    kind: 'number',
+  inVersions<(typeof JUMPS)[number]>('stokk', JUMPS, ({ energies, valence, worked }) => ({
     prompt: 'Hve margar gildisrafeindir hefur frumefnið?',
-    given: `Jónunarorkur þess, frá fyrstu til fimmtu, eru {${SC[0]}}, {${SC[1]}}, {${SC[2]}}, {${SC[3]}} og ${kJ(SC[4])}.`,
+    given: `Jónunarorkur þess, frá fyrstu til fimmtu, eru {${energies[0]}}, {${energies[1]}}, {${energies[2]}}, {${energies[3]}} og ${kJ(energies[4])}.`,
     hint: 'Kjarnarafeindir eru miklu fastar bundnar en gildisrafeindir. Hvar stekkur orkan upp?',
     tolerance: 0,
-    fields: [{ label: 'Gildisrafeindir', answer: 3 }],
+    fields: [{ label: 'Gildisrafeindir', answer: valence }],
     slip: ([typed]) =>
-      typed === 4
+      typed === valence + 1
         ? 'Þú fannst stökkið. Er rafeindin sem kostar svona mikið gildisrafeind eða kjarnarafeind?'
         : 'Jónunarorkan hækkar alltaf við hverja rafeind. Leitaðu að stökkinu þar sem hún hækkar miklu meira en annars staðar.',
-    worked:
-      'Fjórða talan er um þrefalt hærri en sú þriðja, en hækkunin er um tvöföld í skrefunum á undan. Þrjár fyrstu rafeindirnar eru gildisrafeindir og sú fjórða kjarnarafeind. Frumefnið er skandíum.',
-  },
+    worked,
+  })),
   {
     id: 'zn-ga',
     kind: 'choice',
@@ -243,21 +285,21 @@ export const ORKA_ITEMS: readonly Item[] = [
       },
     ],
   },
-  {
-    id: 'na-cl',
-    kind: 'number',
-    prompt:
-      'Natríumatóm gefur klóratómi rafeind og bæði eru á gasformi. Hve mikla orku þarf í allt?',
-    given: `Fyrsta jónunarorka Na er ${kJ(IE1.Na)} og rafeindasækni Cl er ${kJ(signed(EA.Cl))}.`,
-    hint: 'Fyrst missir natríum rafeind og svo tekur klór við henni. Hvort skrefið kostar orku?',
-    tolerance: 0,
-    fields: [{ label: 'Orka', unit: 'kJ/mól', answer: TRANSFER }],
-    slip: ([typed]) =>
-      typed === IE1.Na - EA.Cl
-        ? 'Hér kosta bæði skrefin orku. Hvað segir formerkið á rafeindasækninni?'
-        : typed === -TRANSFER
-          ? 'Formerkið er öfugt. Hvort er meira, orkan sem þarf eða orkan sem losnar?'
-          : 'Leggðu saman orkubreytingar skrefanna tveggja, hvora með sínu formerki.',
-    worked: `{${IE1.Na} − ${Math.abs(EA.Cl)} = ${TRANSFER} kJ/mól}. Flutningurinn einn og sér kostar því orku. Mun meiri orka losnar svo þegar jónirnar dragast saman í kristal.`,
-  },
+  inVersions<(typeof TRANSFERS)[number]>('na-cl', TRANSFERS, ({ from, to, atoms, names }) => {
+    const cost = IE1[from] + EA[to];
+    return {
+      prompt: `${atoms[0]} gefur ${atoms[1]} rafeind og bæði eru á gasformi. Hve mikla orku þarf í allt?`,
+      given: `Fyrsta jónunarorka ${from} er ${kJ(IE1[from])} og rafeindasækni ${to} er ${kJ(signed(EA[to]))}.`,
+      hint: `Fyrst missir ${names[0]} rafeind og svo tekur ${names[1]} við henni. Hvort skrefið kostar orku?`,
+      tolerance: 0,
+      fields: [{ label: 'Orka', unit: 'kJ/mól', answer: cost }],
+      slip: ([typed]) =>
+        typed === IE1[from] - EA[to]
+          ? 'Hér kosta bæði skrefin orku. Hvað segir formerkið á rafeindasækninni?'
+          : typed === -cost
+            ? 'Formerkið er öfugt. Hvort er meira, orkan sem þarf eða orkan sem losnar?'
+            : 'Leggðu saman orkubreytingar skrefanna tveggja, hvora með sínu formerki.',
+      worked: `{${IE1[from]} − ${Math.abs(EA[to])} = ${cost} kJ/mól}. Flutningurinn einn og sér kostar því orku. Mun meiri orka losnar svo þegar jónirnar dragast saman í kristal.`,
+    };
+  }),
 ];

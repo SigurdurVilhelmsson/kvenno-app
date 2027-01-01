@@ -105,6 +105,86 @@ export const CENTRE_ITEMS: readonly CentreItem[] = [
   },
 ];
 
+const SERINE: Fischer = {
+  top: 'COOH',
+  bottom: 'CH₂OH',
+  crossings: [{ left: 'NH₂', right: 'H' }],
+};
+const ARABINOSE: Fischer = {
+  ...RIBOSE,
+  crossings: [{ left: 'OH', right: 'H' }, ...RIBOSE.crossings.slice(1)],
+};
+const MANNOSE: Fischer = {
+  ...GLUCOSE,
+  crossings: [{ left: 'OH', right: 'H' }, ...GLUCOSE.crossings.slice(1)],
+};
+
+/** The molecules of every other run, with the same things to notice. */
+export const SECOND_CENTRE_ITEMS: readonly CentreItem[] = [
+  {
+    id: 'bromheptan',
+    name: '3-brómheptan',
+    smiles: 'CCC(Br)CCCC',
+    why: 'Á kolefninu eru Br, H, etýl og bútýl. Öll hin kolefnin bera tvö eða þrjú vetni.',
+  },
+  {
+    id: 'etylpentan',
+    name: '3-etýlpentan',
+    smiles: 'CCC(CC)CC',
+    why: 'Kolefni 3 ber H og þrjá etýlhópa. Á hinum kolefnunum eru tvö eða þrjú vetni.',
+  },
+  {
+    id: 'diklorpentan',
+    name: '2,3-díklórpentan',
+    smiles: 'CC(Cl)C(Cl)CC',
+    why: 'Kolefni 2 ber H, CH₃, Cl og svo afganginn af keðjunni. Kolefni 3 ber H, Cl, etýl og afganginn hinum megin.',
+  },
+  {
+    id: 'klorbuten',
+    name: '3-klórbút-1-en',
+    smiles: 'C=CC(Cl)C',
+    why: 'Á kolefni 3 eru H, Cl, CH₃ og CH=CH₂. Kolefnin í tvítenginu bera aðeins þrjá hópa.',
+  },
+  {
+    id: 'klorhringpentanon',
+    name: '3-klórhringpentanon',
+    smiles: 'ClC1CCC(=O)C1',
+    why: 'Frá kolefninu með Cl er styttra í C=O í aðra áttina um hringinn en hina. Hóparnir eru því allir ólíkir.',
+  },
+  {
+    id: 'klorhringhexanol',
+    name: '2-klórhringhexanól',
+    smiles: 'ClC1CCCCC1O',
+    why: 'Kolefnin með Cl og OH eru hlið við hlið. Frá hvoru um sig er leiðin um hringinn ólík eftir átt.',
+  },
+  {
+    id: 'fenylpropansyra',
+    name: '2-fenýlprópansýra',
+    smiles: 'CC(C(=O)O)C1=CC=CC=C1',
+    why: 'Kolefnið næst COOH ber H, CH₃, COOH og bensenhringinn. Kolefnin í hringnum eru öll í tvítengi.',
+  },
+  {
+    id: 'serin',
+    name: 'serín, amínósýra',
+    drawing: SERINE,
+    why: 'Á kolefninu í krossinum eru NH₂, H, COOH og CH₂OH.',
+  },
+  {
+    id: 'arabinosi',
+    name: 'arabínósi, sykra',
+    drawing: ARABINOSE,
+    why: 'Kolefnin í krossunum bera öll H og OH, og það sem er fyrir ofan þau er ólíkt því sem er fyrir neðan. Kolefnið í CHO er í tvítengi og CH₂OH ber tvö vetni.',
+  },
+  {
+    id: 'mannosi',
+    name: 'mannósi, sykra',
+    drawing: MANNOSE,
+    why: 'Öll fjögur kolefnin í krossunum eru hendnimiðjur en endarnir ekki.',
+  },
+];
+
+export const CENTRE_ROUNDS = [CENTRE_ITEMS, SECOND_CENTRE_ITEMS] as const;
+
 export const FISCHER_NOTE =
   'Þetta er Fischer-teikning. Kolefni er í hverjum krossi. Láréttu tengin vísa að þér og þau lóðréttu frá þér.';
 

@@ -1,4 +1,4 @@
-import type { PracticeItem } from '@shared/components';
+import { inVersions, type PracticeItem } from '@shared/components';
 import { givenE } from '@shared/engine/potentials';
 
 /**
@@ -186,23 +186,28 @@ export const KERID_ITEMS: readonly PracticeItem[] = [
       },
     ],
   },
-  {
-    id: 'hlutfall',
-    kind: 'number',
-    prompt: 'Hve mörg mól af kopar myndast þegar {2 mól} af áli hvarfast í kerinu?',
-    given: 'Al → Al³⁺ + 3e⁻\nCu²⁺ + 2e⁻ → Cu',
-    hint: 'Hve mörg mól af rafeindum gefa {2 mól} af áli?',
-    tolerance: 0,
-    fields: [{ label: 'Kopar', unit: 'mól', answer: 3 }],
-    slip: ([typed]) =>
-      typed === 2
-        ? 'Hér passa rafeindirnar ekki. Ál gefur þrjár en Cu²⁺ tekur aðeins við tveimur.'
-        : typed === 6
-          ? 'Það er fjöldi rafeindanna. Hve margar þarf til að mynda eitt koparatóm?'
-          : 'Teldu fyrst rafeindirnar sem álið gefur. Þær fara allar til kopars.',
-    worked:
-      'Tvö mól af áli gefa {2 · 3 = 6 mól} af rafeindum. Hvert mól af kopar tekur við tveimur, svo {6 / 2 = 3 mól} myndast.',
-  },
+  inVersions(
+    'hlutfall',
+    [
+      { al: 2, words: 'Tvö' },
+      { al: 4, words: 'Fjögur' },
+      { al: 6, words: 'Sex' },
+    ],
+    ({ al, words }) => ({
+      prompt: `Hve mörg mól af kopar myndast þegar {${al} mól} af áli hvarfast í kerinu?`,
+      given: 'Al → Al³⁺ + 3e⁻\nCu²⁺ + 2e⁻ → Cu',
+      hint: `Hve mörg mól af rafeindum gefa {${al} mól} af áli?`,
+      tolerance: 0,
+      fields: [{ label: 'Kopar', unit: 'mól', answer: (al * 3) / 2 }],
+      slip: ([typed]) =>
+        typed === al
+          ? 'Hér passa rafeindirnar ekki. Ál gefur þrjár en Cu²⁺ tekur aðeins við tveimur.'
+          : typed === al * 3
+            ? 'Það er fjöldi rafeindanna. Hve margar þarf til að mynda eitt koparatóm?'
+            : 'Teldu fyrst rafeindirnar sem álið gefur. Þær fara allar til kopars.',
+      worked: `${words} mól af áli gefa {${al} · 3 = ${al * 3} mól} af rafeindum. Hvert mól af kopar tekur við tveimur, svo {${al * 3} / 2 = ${(al * 3) / 2} mól} myndast.`,
+    })
+  ),
   {
     id: 'platina',
     kind: 'choice',

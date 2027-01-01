@@ -9,6 +9,8 @@ import {
   ResultScreen,
   SectionBar,
   useRunWithExtras,
+  useVersions,
+  versionAt,
 } from '@shared/components';
 import { useKept } from '@shared/hooks';
 import {
@@ -27,7 +29,10 @@ import { ATOMIC_MASSES } from '../data/elements';
 import { formatFormula } from '../engine/empirical';
 import {
   BEITA_EXTRAS,
+  BEITA_EXTRAS_ROUNDS,
   BEITA_TAUGHT,
+  BEITA_TAUGHT_ROUNDS,
+  OTHER_COMPOUNDS_NOTE,
   COMBUSTION_MESSAGES,
   EXAMPLE,
   combustionStatement,
@@ -81,7 +86,8 @@ const fmt = (n: number, dp: number) => formatDecimal(n, dp);
 export function BeitaScreen({ onComplete, onBack }: Props) {
   const parts = useRunWithExtras(BEITA_TAUGHT.length, BEITA_EXTRAS.length);
   const { run, inExtras } = parts;
-  const items = inExtras ? BEITA_EXTRAS : BEITA_TAUGHT;
+  const { round, renew } = useVersions('beita', run.answered);
+  const items = versionAt(inExtras ? BEITA_EXTRAS_ROUNDS : BEITA_TAUGHT_ROUNDS, round);
   // What is typed: n for a molecular formula, the counts of C and H for a
   // combustion analysis. Locked while a verdict shows, so the verdict can be
   // worked out from them.
@@ -144,7 +150,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
   };
 
   const again = () => {
-    parts.restart();
+    if (parts.restart().fresh) renew();
     clear();
   };
 
@@ -237,7 +243,9 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
         onMenu={onBack}
         onAgain={again}
         onExtras={parts.extraCount > 0 ? openExtras : undefined}
-      />
+      >
+        <p className="mt-4 text-sm text-warm-700">{OTHER_COMPOUNDS_NOTE}</p>
+      </ResultScreen>
     );
   }
 

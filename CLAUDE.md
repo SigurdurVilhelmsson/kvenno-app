@@ -668,6 +668,9 @@ shared parts in `packages/shared/components/Practice/` build them:
   the whole run, so a part that can stand twice does not use a fixed name; compare kept values by id.
 - **`ResultScreen` shows first tries and lists what did not count** (2026-12-30), with
   `Æfa bara þetta`; `usePracticeRun` keeps the record. The count itself is unchanged.
+- **`useVersions`** (2027-01-01): other numbers or substances on each run of a counted section. Give
+  a `CountedSection` `versions="<name>"` and an `ItemPractice` item `versions`; each version is
+  written out and tested, never random, and the first visit always shows the first ones.
 - `PredictionStep`: predict, then see (`Spá`, `Sjá hvað gerist`, `Áfram`). Never counted.
 - `ExplorePage`, `ExploreOnward` and `useExploreOnward`: a page to try things on, where the student
   searches for a rule and it is named only once found. `Unbroken` keeps the part of a sentence in

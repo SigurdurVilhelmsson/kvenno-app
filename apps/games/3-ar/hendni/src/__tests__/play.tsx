@@ -4,8 +4,8 @@ import type { Relation } from '@shared/engine/chirality';
 import { centresOf } from '@shared/engine/chirality';
 
 import { PAIR_ITEMS, RELATION_WORDS, relationIn, USE_ITEMS } from '../data/handhverfur';
-import { GROUP_COUNTS, GROUP_ITEMS, rightCount } from '../data/hopar';
-import { CENTRE_ITEMS, moleculeOf } from '../data/midjur';
+import { GROUP_COUNTS, GROUP_ROUNDS, rightCount } from '../data/hopar';
+import { CENTRE_ROUNDS, moleculeOf } from '../data/midjur';
 
 /** A text as the screen reads it: the braces that keep a part on one line are not written. */
 export const onScreen = (text: string) => text.replace(/[{}]/g, '');
@@ -52,11 +52,11 @@ const by = <T extends { id: string }>(items: readonly T[], id: string): T =>
 /** Fills in an answer to the item with this id, right or wrong, and does not press `Athuga`. */
 export const ENTER = {
   hopar(game: Player, id: string, right: boolean) {
-    const count = rightCount(by(GROUP_ITEMS, id));
+    const count = rightCount(by(GROUP_ROUNDS.flat(), id));
     game.choose(String(right ? count : GROUP_COUNTS.find((other) => other !== count)));
   },
   midjur(game: Player, id: string, right: boolean) {
-    const mol = moleculeOf(by(CENTRE_ITEMS, id));
+    const mol = moleculeOf(by(CENTRE_ROUNDS.flat(), id));
     const centres = centresOf(mol);
     if (right && centres.length === 0) return game.press('Engin hendnimiðja');
     // Wrong is a carbon at the end of the chain beside the centres.

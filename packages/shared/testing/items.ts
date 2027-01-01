@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { numbersRight, type NumberItem, type PracticeItem } from '../components';
+import { numbersRight, withVersions, type NumberItem, type PracticeItem } from '../components';
 import { formatDecimal } from '../utils';
 
 const textsOf = (value: unknown): string[] =>
@@ -20,7 +20,8 @@ export const equationsOf = (item: PracticeItem): string[] =>
     .filter(Boolean);
 
 /** What holds for every item of a game built on `ItemPractice`, whatever its subject. */
-export function checkItems(items: readonly PracticeItem[]): void {
+export function checkItems(posed: readonly PracticeItem[]): void {
+  const items = posed.flatMap(withVersions);
   const numbers = items.filter((item): item is NumberItem => item.kind === 'number');
   const choices = items.filter((item) => item.kind === 'choice');
 
@@ -59,6 +60,25 @@ export function checkItems(items: readonly PracticeItem[]): void {
       expect(longest.length).toBeLessThan(choices.length / 2);
     });
   });
+
+  const versioned = posed.filter((item) => item.versions);
+  if (versioned.length > 0) {
+    it('asks the same thing in every version, with another answer', () => {
+      for (const item of versioned) {
+        const pool = withVersions(item);
+        for (const version of pool) {
+          expect(version.kind, version.id).toBe(item.kind);
+          if (version !== item) expect(version.versions, version.id).toBeUndefined();
+        }
+        const numbered = pool as readonly NumberItem[];
+        if (item.kind !== 'number') continue;
+        expect(new Set(numbered.map((v) => v.worked)).size, item.id).toBe(pool.length);
+        const asked = numbered.map((v) => JSON.stringify(v.fields.map((f) => f.answer)));
+        expect(new Set(asked).size, item.id).toBe(pool.length);
+        for (const { id, fields } of numbered) expect(fields.length, id).toBe(item.fields.length);
+      }
+    });
+  }
 
   describe('a typed answer', () => {
     it('is never zero, double or half the answer, its opposite, or nothing at all', () => {

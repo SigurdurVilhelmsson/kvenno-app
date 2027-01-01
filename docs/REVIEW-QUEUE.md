@@ -11434,6 +11434,19 @@ configuration, `áttuhvolf` for the octet, and each polarity arrow drawn beside 
 - [ ] Say whether `áttureglan` keeps its name. It was left as it is.
 - [ ] Try one on a real phone and in Safari.
 
+### C110. Other numbers on each run (2027-01-01)
+
+Siggi: "Start on 9 and 10", of the independent review's list. Seven games that asked the same
+questions every time now have a second set, and some a third, that comes on the next run: Galvaníker,
+Rafgreining, Kjarnahvörf, Kjarnorka, Lotubundnir eiginleikar, Hendni and Reynsluformúlur. Questions
+that are about one particular case, and Handhverfur in Hendni, still repeat.
+
+- [ ] Read the new versions. All were drafted by Claude.
+- [ ] Say whether the lines on the opening page are fine:
+      `Ef þú æfir aftur eru aðrar tölur í sumum verkefnunum.`
+      and, for substances, `færðu önnur efni` or `færðu aðrar sameindir`.
+- [ ] Try one on a real phone and in Safari.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

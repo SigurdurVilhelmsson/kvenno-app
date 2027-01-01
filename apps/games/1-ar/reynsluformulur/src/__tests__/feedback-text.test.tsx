@@ -45,6 +45,7 @@ function massOf(formula: string): number {
 clockPastNextGuard();
 
 beforeEach(() => {
+  localStorage.clear();
   window.scrollBy = vi.fn() as unknown as typeof window.scrollBy;
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
@@ -59,6 +60,8 @@ describe('Part 3: the line about the student’s own n', () => {
    * the verdict's text.
    */
   function answer(index: number, entry: string, tries = 1): string {
+    // Each render here is a first visit, so it poses the first run's problems.
+    localStorage.clear();
     const { container, unmount } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
     press(container, 'Byrja');
     playBeita(container, 0, index);

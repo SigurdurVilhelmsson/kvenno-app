@@ -1,5 +1,6 @@
 import { InfoBox } from '@shared/components';
 import { FischerView, fischerInWords, LineView } from '@shared/components/LineDrawing';
+import { versionAt } from '@shared/components/Practice/useVersions';
 import {
   anyTask,
   CountedSection,
@@ -13,9 +14,10 @@ import {
 import { centresOf } from '@shared/engine/chirality';
 import { parseSmiles } from '@shared/engine/molecule';
 
+import { OTHER_MOLECULES_NOTE } from '../data/hopar';
 import {
   CENTRE_HINT,
-  CENTRE_ITEMS,
+  CENTRE_ROUNDS,
   centresInWords,
   FISCHER_NOTE,
   marksRight,
@@ -97,7 +99,7 @@ function Drawing({
   );
 }
 
-const TASKS = CENTRE_ITEMS.map((item) => anyTask(centreTask(item)));
+const ROUNDS = CENTRE_ROUNDS.map((items) => items.map((item) => anyTask(centreTask(item))));
 
 /** Hendnimiðjur: every centre marked, in line drawings and then in Fischer drawings. */
 export function MidjurScreen(props: SectionProps) {
@@ -105,10 +107,12 @@ export function MidjurScreen(props: SectionProps) {
     <CountedSection
       {...props}
       title={MIDJUR_TITLE}
-      total={TASKS.length}
+      total={ROUNDS[0].length}
+      versions="hendni-midjur"
+      after={() => <p className="mt-4 text-sm text-warm-700">{OTHER_MOLECULES_NOTE}</p>}
       opening={(onDone) => <Teaching onStart={onDone} />}
     >
-      {(run) => <OneTask run={run} task={TASKS[run.index]} />}
+      {(run, round) => <OneTask run={run} task={versionAt(ROUNDS, round)[run.index]} />}
     </CountedSection>
   );
 }

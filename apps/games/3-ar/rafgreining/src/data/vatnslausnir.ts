@@ -1,6 +1,7 @@
-import type { OrderItem, PracticeItem } from '@shared/components';
+import { inVersions, type OrderItem, type PracticeItem } from '@shared/components';
 import type { Couple } from '@shared/data/electrode-potentials';
 import { E, volts } from '@shared/engine/potentials';
+import { printDecimal } from '@shared/utils';
 
 /**
  * 2. Vatnslausnir: water can be oxidised and reduced too, so in a solution there is a choice at
@@ -28,6 +29,8 @@ export const ROWS: Readonly<Record<string, readonly Couple[]>> = {
   ki: ['O2/H2O', 'I2/I-', 'H2O/H2', 'K+/K'],
   malmar: ['Ag+/Ag', 'Ni2+/Ni', 'Zn2+/Zn', 'H2O/H2', 'Al3+/Al', 'Mg2+/Mg'],
   spenna: ['O2/H2O', 'I2/I-', 'Ni2+/Ni', 'H2O/H2'],
+  'spenna-2': ['O2/H2O', 'Br2/Br-', 'Cu2+/Cu', 'H2O/H2'],
+  'spenna-3': ['O2/H2O', 'I2/I-', 'Zn2+/Zn', 'H2O/H2'],
   rod: ['Ag+/Ag', 'Cu2+/Cu', 'Ni2+/Ni', 'Zn2+/Zn', 'H2O/H2'],
   virkt: ['O2/H2O', 'Cu2+/Cu', 'H2O/H2'],
 };
@@ -247,23 +250,63 @@ export const VATNSLAUSNIR_ITEMS: readonly PracticeItem[] = [
     slip: orderSlip,
     worked: `Hæsta E° þýðir að minnsta spennu þarf. Silfur er með {${e('Ag+/Ag')}} og sink með {${e('Zn2+/Zn')}}. Þannig má skilja málma að.`,
   },
-  {
-    id: 'spenna',
-    kind: 'number',
-    prompt: 'Hver er minnsta spenna sem rafgreinir lausn með NiI₂ í nikkel og joð?',
-    given: 'Öll efni eru við staðalaðstæður.',
-    hint: 'Hver væri kerspenna galvaníkers þar sem hvarfið gengur öfuga leið?',
-    tolerance: 0.02,
-    fields: [{ label: 'Spenna', unit: 'V', answer: NII2_VOLTAGE, digits: 2 }],
-    slip: ([typed]) => {
-      if (Math.abs(Math.abs(typed) - (E('I2/I-') + E('Ni2+/Ni'))) < 0.011)
-        return 'Hér eru E° gildin lögð saman. Bilið milli þeirra er munur, svo gættu að mínusmerkinu.';
-      if (Math.abs(typed + NII2_VOLTAGE) < 0.011)
-        return 'Þetta er E° hvarfsins. Hve háa spennu þarf að setja á kerið til að yfirvinna það?';
-      return 'Finndu E° fyrir oxun á I⁻ og afoxun á Ni²⁺. Hve langt er á milli þeirra í töflunni?';
-    },
-    worked: `Bilið milli hálfhvarfanna er {0,54 − (−0,26) = 0,80 V}. Í reynd þarf nokkru hærri spennu til að hvarfið gangi hratt.`,
-  },
+  inVersions<{
+    salt: string;
+    ends: string;
+    metal: Couple;
+    ion: string;
+    halogen: Couple;
+    anion: string;
+  }>(
+    'spenna',
+    [
+      {
+        salt: 'NiI₂',
+        ends: 'nikkel og joð',
+        metal: 'Ni2+/Ni',
+        ion: 'Ni²⁺',
+        halogen: 'I2/I-',
+        anion: 'I⁻',
+      },
+      {
+        salt: 'CuBr₂',
+        ends: 'kopar og bróm',
+        metal: 'Cu2+/Cu',
+        ion: 'Cu²⁺',
+        halogen: 'Br2/Br-',
+        anion: 'Br⁻',
+      },
+      {
+        salt: 'ZnI₂',
+        ends: 'sink og joð',
+        metal: 'Zn2+/Zn',
+        ion: 'Zn²⁺',
+        halogen: 'I2/I-',
+        anion: 'I⁻',
+      },
+    ],
+    ({ salt, ends, metal, ion, halogen, anion }) => {
+      const answer = E(halogen) - E(metal);
+      const low = printDecimal(E(metal), 2);
+      return {
+        prompt: `Hver er minnsta spenna sem rafgreinir lausn með ${salt} í ${ends}?`,
+        given: 'Öll efni eru við staðalaðstæður.',
+        hint: 'Hver væri kerspenna galvaníkers þar sem hvarfið gengur öfuga leið?',
+        tolerance: 0.02,
+        fields: [{ label: 'Spenna', unit: 'V', answer, digits: 2 }],
+        slip: ([typed]) => {
+          if (Math.abs(Math.abs(typed) - Math.abs(E(halogen) + E(metal))) < 0.011)
+            return E(metal) < 0
+              ? 'Hér eru E° gildin lögð saman. Bilið milli þeirra er munur, svo gættu að mínusmerkinu.'
+              : 'Hér eru E° gildin lögð saman. Bilið milli þeirra er munur.';
+          if (Math.abs(typed + answer) < 0.011)
+            return 'Þetta er E° hvarfsins. Hve háa spennu þarf að setja á kerið til að yfirvinna það?';
+          return `Finndu E° fyrir oxun á ${anion} og afoxun á ${ion}. Hve langt er á milli þeirra í töflunni?`;
+        },
+        worked: `Bilið milli hálfhvarfanna er {${printDecimal(E(halogen), 2)} − ${E(metal) < 0 ? `(${low})` : low} = ${volts(answer)}}. Í reynd þarf nokkru hærri spennu til að hvarfið gangi hratt.`,
+      };
+    }
+  ),
   {
     id: 'virkt',
     kind: 'choice',

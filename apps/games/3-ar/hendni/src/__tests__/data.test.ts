@@ -7,11 +7,11 @@ import { parseSmiles } from '@shared/engine/molecule';
 import { sameMolecule } from '@shared/engine/sameMolecule';
 
 import { PAIR_ITEMS, pairSlip, relationIn, USE_ITEMS } from '../data/handhverfur';
-import { countSlip, GROUP_COUNTS, GROUP_ITEMS, rightCount } from '../data/hopar';
+import { countSlip, GROUP_COUNTS, GROUP_ROUNDS, rightCount } from '../data/hopar';
 import { ALIKE, SEARCH, UNLIKE } from '../data/kanna';
 import {
   ALANINE,
-  CENTRE_ITEMS,
+  CENTRE_ROUNDS,
   centresInWords,
   GLUCOSE,
   marksSlip,
@@ -22,6 +22,9 @@ import { bestPosition, matches, mirrored } from '../engine/tetra';
 
 const of = <T extends { id: string }>(items: readonly T[], id: string) =>
   items.find((item) => item.id === id)!;
+
+const ALL_GROUPS = GROUP_ROUNDS.flat();
+const ALL_CENTRES = CENTRE_ROUNDS.flat();
 
 describe('Kanna', () => {
   it('predicts what the turning shows', () => {
@@ -49,12 +52,20 @@ describe('Fjórir ólíkir hópar', () => {
     ['metylbutanol', 3],
     ['metylhringhexan', 3],
     ['metylhringhexanon', 4],
+    ['pentanol', 3],
+    ['klorpentan', 4],
+    ['metyloktan', 4],
+    ['klormetylpentan', 3],
+    ['diklorbutan', 4],
+    ['diklorpropan', 2],
+    ['metylhringpentanon', 4],
+    ['hringpentanol', 3],
   ])('%s has %i', (id, count) => {
-    expect(rightCount(of(GROUP_ITEMS, id))).toBe(count);
+    expect(rightCount(of(ALL_GROUPS, id))).toBe(count);
   });
 
   it('asks about a carbon with four groups each time, and offers every count', () => {
-    for (const item of GROUP_ITEMS) {
+    for (const item of ALL_GROUPS) {
       const mol = parseSmiles(item.smiles);
       expect(isSaturated(mol, item.carbon), item.id).toBe(true);
       expect(groupsAt(mol, item.carbon), item.id).toHaveLength(4);
@@ -63,7 +74,7 @@ describe('Fjórir ólíkir hópar', () => {
   });
 
   it('does not say how many there are when a count is wrong', () => {
-    for (const item of GROUP_ITEMS)
+    for (const item of ALL_GROUPS)
       for (const count of GROUP_COUNTS)
         if (count !== rightCount(item))
           expect(countSlip(item, count)).not.toMatch(/tveir|þrír|fjórir|allir ólíkir|\d/);
@@ -83,13 +94,23 @@ describe('Hendnimiðjur', () => {
     ['alanin', 1],
     ['ribosi', 3],
     ['glukosi', 4],
+    ['bromheptan', 1],
+    ['etylpentan', 0],
+    ['diklorpentan', 2],
+    ['klorbuten', 1],
+    ['klorhringpentanon', 1],
+    ['klorhringhexanol', 2],
+    ['fenylpropansyra', 1],
+    ['serin', 1],
+    ['arabinosi', 3],
+    ['mannosi', 4],
   ])('%s has %i', (id, count) => {
-    expect(centresOf(moleculeOf(of(CENTRE_ITEMS, id)))).toHaveLength(count);
+    expect(centresOf(moleculeOf(of(ALL_CENTRES, id)))).toHaveLength(count);
   });
 
   it('names each line drawing as the naming engine does', () => {
-    for (const item of CENTRE_ITEMS)
-      if ('smiles' in item && item.id !== 'mentol')
+    for (const item of ALL_CENTRES)
+      if ('smiles' in item && !['mentol', 'fenylpropansyra'].includes(item.id))
         expect(nameMolecule(parseSmiles(item.smiles)).name).toBe(item.name);
   });
 
@@ -106,22 +127,32 @@ describe('Hendnimiðjur', () => {
     expect(side(RIBOSE)).toBe('RRR');
     expect(side(GLUCOSE)).toBe('RLRR');
     expect(ALANINE.crossings[0].left).toBe('NH₂');
+    // The second set: L-serine, D-arabinose and D-mannose.
+    const other = (id: string) => {
+      const item = of(ALL_CENTRES, id);
+      if (!('drawing' in item)) throw new Error(`${id} is not a Fischer drawing`);
+      return item.drawing;
+    };
+    expect(drawn(other('serin'), 'OCC(N)C(=O)O')).toBe(true);
+    expect(other('serin').crossings[0].left).toBe('NH₂');
+    expect(side(other('arabinosi'))).toBe('LRR');
+    expect(side(other('mannosi'))).toBe('LLRR');
   });
 
   it('says what is wrong with a mark, and not how many are missing', () => {
-    const item = of(CENTRE_ITEMS, 'metylpenten');
+    const item = of(ALL_CENTRES, 'metylpenten');
     expect(marksSlip(item, { marked: [1], none: false })).toContain('tvítengi');
     expect(marksSlip(item, { marked: [4], none: false })).toContain('fleiri en eitt vetni');
-    expect(marksSlip(of(CENTRE_ITEMS, 'dimetylpentan'), { marked: [1], none: false })).toContain(
+    expect(marksSlip(of(ALL_CENTRES, 'dimetylpentan'), { marked: [1], none: false })).toContain(
       'tveir hópar eins'
     );
-    const mentol = of(CENTRE_ITEMS, 'mentol');
+    const mentol = of(ALL_CENTRES, 'mentol');
     const [one] = centresOf(moleculeOf(mentol));
     const some = marksSlip(mentol, { marked: [one], none: false });
     expect(some).toContain('fleiri');
     expect(some).not.toMatch(/\d|tvær|þrjár|fjórar/);
     expect(centresInWords(mentol)).toMatch(/^Þrjár hendnimiðjur, merktar með stjörnu/);
-    expect(centresInWords(of(CENTRE_ITEMS, 'alanin'))).toMatch(/^Ein hendnimiðja, merkt með/);
+    expect(centresInWords(of(ALL_CENTRES, 'alanin'))).toMatch(/^Ein hendnimiðja, merkt með/);
   });
 });
 

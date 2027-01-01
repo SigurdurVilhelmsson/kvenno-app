@@ -1,7 +1,7 @@
 import { formatDecimal } from '@shared/utils';
 
-import { PERCENT_ITEMS, type PercentItem } from '../data/percent';
-import { PROBLEMS, type EmpiricalProblem } from '../data/problems';
+import { PERCENT_ITEMS, PERCENT_ROUNDS, type PercentItem } from '../data/percent';
+import { PROBLEMS, PROBLEM_ROUNDS, type EmpiricalProblem } from '../data/problems';
 import { deriveEmpirical, type Derivation } from '../engine/empirical';
 
 /**
@@ -198,3 +198,9 @@ export const EMPIRICAL_TABLES: TableItem[] = PROBLEMS.map(empiricalTable);
 
 /** Part 2's run: percent composition first, then the empirical formulas. */
 export const AEFA_ITEMS: TableItem[] = [...PERCENT_TABLES, ...EMPIRICAL_TABLES];
+
+/** The same run with other compounds: one list for each round, and round again. */
+export const AEFA_ROUNDS: TableItem[][] = PERCENT_ROUNDS.map((percent, i) => [
+  ...percent.map(percentTable),
+  ...PROBLEM_ROUNDS[i].map(empiricalTable),
+]);

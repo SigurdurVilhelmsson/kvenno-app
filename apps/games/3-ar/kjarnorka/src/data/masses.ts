@@ -54,6 +54,7 @@ export const ATOM_MASS = {
   'Kr-92': 91.926173,
   'Sr-90': 89.907728,
   'Sr-94': 93.915356,
+  'Xe-140': 139.921646,
   'Xe-144': 143.938945,
   'Ba-141': 140.914404,
 } as const satisfies Readonly<Record<string, number>>;

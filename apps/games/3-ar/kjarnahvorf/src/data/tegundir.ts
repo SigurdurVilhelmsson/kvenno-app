@@ -1,5 +1,5 @@
-import type { PracticeItem } from '@shared/components';
-import { after, nuclide, ratio, written } from '@shared/engine/nuclei';
+import { inVersions, type PracticeItem } from '@shared/components';
+import { after, neutrons, nuclide, ratio, written } from '@shared/engine/nuclei';
 import { formatDecimal } from '@shared/utils';
 
 /**
@@ -8,8 +8,6 @@ import { formatDecimal } from '@shared/utils';
  */
 export const TEGUNDIR_TITLE = '3. Tegundir sundrunar';
 
-const CO = nuclide('Co-60');
-const NI = after(CO, 'beta');
 const two = (value: number) => formatDecimal(value, 2);
 
 export const TEGUNDIR_ITEMS: readonly PracticeItem[] = [
@@ -128,32 +126,44 @@ export const TEGUNDIR_ITEMS: readonly PracticeItem[] = [
       },
     ],
   },
-  {
-    id: 'kobalt',
-    kind: 'number',
-    prompt: 'Kóbalt-60 sundrast með betasundrun. Hvert er n/p fyrir og eftir?',
-    given: `{${written(CO)}}`,
-    hint: 'Teldu eindirnar fyrir sundrunina og breyttu svo einni nifteind í róteind.',
-    tolerance: 0.01,
-    fields: [
-      { label: 'n/p fyrir', answer: ratio(CO), digits: 2 },
-      { label: 'n/p eftir', answer: ratio(NI), digits: 2 },
+  inVersions(
+    'kobalt',
+    [
+      { id: 'Co-60', name: 'Kóbalt-60', dative: 'kóbalti-60' },
+      { id: 'Sr-90', name: 'Strontíum-90', dative: 'strontíum-90' },
+      { id: 'Cs-137', name: 'Sesíum-137', dative: 'sesíum-137' },
     ],
-    slip: ([before, afterwards]) => {
-      if (Math.abs(before - CO.a / CO.z) < 0.011)
-        return 'Fyrri talan er massatalan deilt með sætistölunni. Teldu nifteindirnar einar.';
-      if (Math.abs(before - 1 / ratio(CO)) < 0.011)
-        return 'Fyrra hlutfallið snýr öfugt. Nifteindirnar eiga að vera í teljaranum.';
-      if (Math.abs(before - ratio(CO)) > 0.011)
-        return 'Byrjaðu á kóbalti-60. Hve margar nifteindir eru í því á móti 27 róteindum?';
-      if (Math.abs(afterwards - 32 / 27) < 0.011)
-        return 'Nifteindunum fækkar um eina. Hvað verður um hana?';
-      if (Math.abs(afterwards - 34 / 26) < 0.011)
-        return 'Hér er róteind orðin að nifteind. Betasundrun er á hinn veginn.';
-      return 'Fyrri talan er rétt. Hve margar eru róteindirnar og nifteindirnar eftir betasundrun?';
-    },
-    worked: `Fyrir er hlutfallið {33/27 = ${two(ratio(CO))}} og eftir er það {32/28 = ${two(ratio(NI))}}. Hlutfallið lækkar, svo kjarninn færist niður að beltinu.`,
-  },
+    ({ id, name, dative }) => {
+      const start = nuclide(id);
+      const end = after(start, 'beta');
+      const [n, z] = [neutrons(start), start.z];
+      const [first, last] = [ratio(start), ratio(end)];
+      return {
+        prompt: `${name} sundrast með betasundrun. Hvert er n/p fyrir og eftir?`,
+        given: `{${written(start)}}`,
+        hint: 'Teldu eindirnar fyrir sundrunina og breyttu svo einni nifteind í róteind.',
+        tolerance: 0.01,
+        fields: [
+          { label: 'n/p fyrir', answer: first, digits: 2 },
+          { label: 'n/p eftir', answer: last, digits: 2 },
+        ],
+        slip: ([before, afterwards]) => {
+          if (Math.abs(before - start.a / z) < 0.011)
+            return 'Fyrri talan er massatalan deilt með sætistölunni. Teldu nifteindirnar einar.';
+          if (Math.abs(before - 1 / first) < 0.011)
+            return 'Fyrra hlutfallið snýr öfugt. Nifteindirnar eiga að vera í teljaranum.';
+          if (Math.abs(before - first) > 0.011)
+            return `Byrjaðu á ${dative}. Hve margar nifteindir eru í því á móti ${z} róteindum?`;
+          if (Math.abs(afterwards - (n - 1) / z) < 0.011)
+            return 'Nifteindunum fækkar um eina. Hvað verður um hana?';
+          if (Math.abs(afterwards - (n + 1) / (z - 1)) < 0.011)
+            return 'Hér er róteind orðin að nifteind. Betasundrun er á hinn veginn.';
+          return 'Fyrri talan er rétt. Hve margar eru róteindirnar og nifteindirnar eftir betasundrun?';
+        },
+        worked: `Fyrir er hlutfallið {${n}/${z} = ${two(first)}} og eftir er það {${n - 1}/${z + 1} = ${two(last)}}. Hlutfallið lækkar, svo kjarninn færist niður að beltinu.`,
+      };
+    }
+  ),
   {
     id: 'fjolgar',
     kind: 'several',
