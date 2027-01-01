@@ -30,7 +30,7 @@ function slaterFor(symbol: string) {
   return {
     zeff,
     config: `${symbol}: {${config}}`,
-    worked: `${symbol}: {S = ${same} · 0,35 + ${inNext} · 0,85 + ${deeper} · 1,00 = ${s.text}} og {${z} − ${s.text} = ${zeff.text}}.`,
+    worked: `${symbol}: {S = ${same} · 0,35 + ${inNext} · 0,85 + ${deeper} · 1,00} {= ${s.text}} og {${z} − ${s.text} = ${zeff.text}}.`,
   };
 }
 
