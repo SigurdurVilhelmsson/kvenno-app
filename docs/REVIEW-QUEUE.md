@@ -1406,7 +1406,10 @@ works is in `server/README.md` ("Names never leave the server").
 - [ ] **What it cannot do.** A name inside a photo, a screenshot or handwriting is not found; the
       page asks students to leave those out. A foreign or rare name that nobody typed, standing
       alone, is not noticed either: the check after the swap knows 355 common first names, -son
-      and -dóttir names, and a name beside a word such as `Samstarfsfólk`.
+      and -dóttir names, and a name beside a word such as `Samstarfsfólk` or beside a name that was
+      hidden. A kennitala, a phone number and an address are known by their shape: since 2027-01-01
+      with spaces, other dashes, a line end or `(at)` inside them too, and a kerfiskennitala
+      (beginning with 8 or 9). One written in another way is missed.
 - [ ] **A student is asked about names the server cannot find.** For a draft of the theory chapter
       that is often every partner, so many will meet the screen `Skoðaðu þetta fyrst` once and press
       `Halda áfram`. It is there to catch a partner's name typed wrong. Drop it for drafts if it

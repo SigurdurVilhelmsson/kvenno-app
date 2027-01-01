@@ -584,12 +584,14 @@ and so is a file from Apple's Pages, with a message that says to export it.
 `Kennari` where a teacher is signed in.
 
 - `names.ts` finds each name in the report's text in every case form (`case-forms.ts`), with or
-  without its accents, broken over a line or run together with the word before it.
+  without its accents, broken over a line or run together with the word before it. A middle name
+  that was not typed is hidden with the two parts around it.
 - `pages.ts` draws each page as a picture and paints a grey box with a label (`[Höfundur]`,
   `[Félagi 1]`) over each place. The model gets those pictures and the page's text with the same
   labels. The uploaded file, its name and its properties are never sent.
-- What is left is looked through for a kennitala, an email address, a phone number, a common
-  Icelandic first name (`common-names.ts`) and a patronymic. If there is any, or if a name that
+- What is left is looked through for a kennitala, an email address, a phone number (by their shape,
+  `identifiers.ts`), a common Icelandic first name (`common-names.ts`), a patronymic and a name
+  beside one that was hidden. If there is any, or if a name that
   was given is not in the report, **nothing is sent**, no try is counted, and the answer is `422`
   with what to look at: `{"error":"…","check":{"found":[{"kind","text","around"}],"absent":[]}}`.
   The page asks the student and sends the report again with `hide`, `fine` and `absent` filled in.

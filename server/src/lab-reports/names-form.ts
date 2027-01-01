@@ -15,6 +15,7 @@ import {
   AUTHOR,
   hidingFor,
   nameParts,
+  NOT_A_NAME,
   partnerLabel,
   TEACHER,
   type Hiding,
@@ -45,10 +46,6 @@ function strings(value: unknown, most: number): string[] | undefined {
   }
   return read;
 }
-
-/** Words a school puts in the name of an account, which are no part of anybody's own. */
-const NOT_A_NAME =
-  /(?<!\p{L})(?:nemandi|nemendur|kennari|kennarar|starfsma[ðd]ur|kvenno|kvenn[óo]|kvennask[óo]linn|kvsk)(?!\p{L})/giu;
 
 /** A name without them, and without the brackets or the dash they leave behind. */
 const withoutSchool = (name: string) =>

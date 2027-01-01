@@ -13,6 +13,7 @@
 
 import { caseForms } from './case-forms.js';
 import { NAMES, NAMES_AND_WORDS } from './common-names.js';
+import { identifiersIn, isIdentifier } from './identifiers.js';
 import { squash } from './quotes.js';
 
 /** A person to hide, and the label that takes the place of the name. */
@@ -165,8 +166,12 @@ const ELEMENTS = new Set(
   ).split(' ')
 );
 
-/** What may stand between two parts of one name: spaces, a line end, a hyphen, an initial. */
-const BETWEEN = /^[\s\u00a0\u00ad.\-‐‑–]*(?:\p{Lu}\.?[\s\u00a0]*)?$/u;
+/**
+ * What may stand between two parts of one name: spaces, a line end, a hyphen, an initial, or a
+ * middle name that was not typed (Sýna Björk Dæmisdóttir, where only Sýna Dæmisdóttir was).
+ */
+const BETWEEN =
+  /^[\s\u00a0\u00ad.\-‐‑–]*(?:\p{Lu}\.?[\s\u00a0]*|(?:\p{Lu}\p{L}+[\s\u00a0]+){1,2})?$/u;
 
 /** Hits on single words, joined where they are parts of one person's name. */
 function wordHits(text: string, lookup: Lookup): Hit[] {
@@ -266,7 +271,10 @@ function findExactly(text: string, wanted: string[], label: string): Mark[] {
     const pattern = pieces
       .map((piece) => piece.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
       .join('\\s+');
-    const alone = `(?<![\\p{L}\\p{N}])${pattern}(?![\\p{L}\\p{N}])`;
+    // A number can stand right beside a word, as in „kt010203-2089“. Only more digits make it another.
+    const before = /^\p{L}/u.test(pieces[0]) ? '(?<![\\p{L}\\p{N}])' : '(?<!\\p{N})';
+    const after = /\p{L}$/u.test(pieces.at(-1)!) ? '(?![\\p{L}\\p{N}])' : '(?!\\p{N})';
+    const alone = `${before}${pattern}${after}`;
     // An address is the same in any case; „Berg“ the name and „berg“ the rock are not.
     for (const match of text.matchAll(new RegExp(alone, label === COVERED ? 'giu' : 'gu'))) {
       marks.push({
@@ -301,7 +309,7 @@ export interface Hiding {
 
 export function hidingFor(people: Person[], also: string[] = [], fine: string[] = []): Hiding {
   // A kennitala or an address is hidden as it stands. A name is hidden in its other cases too.
-  const names = also.filter((one) => !/[\d@]/.test(one));
+  const names = also.filter((one) => !isIdentifier(one));
   const lookup = lookupFor(
     names.length > 0
       ? [...people, ...names.map((name) => ({ label: SOMEBODY, names: [name] }))]
@@ -314,14 +322,10 @@ export function hidingFor(people: Person[], also: string[] = [], fine: string[] 
 export function marksIn(text: string, hiding: Hiding): Mark[] {
   return inOrder([
     ...findNames(text, hiding.lookup),
+    ...findExactly(text, hiding.also.filter(isIdentifier), COVERED),
     ...findExactly(
       text,
-      hiding.also.filter((one) => /[\d@]/.test(one)),
-      COVERED
-    ),
-    ...findExactly(
-      text,
-      hiding.also.filter((one) => !/[\d@]/.test(one)),
+      hiding.also.filter((one) => !isIdentifier(one)),
       SOMEBODY
     ),
   ]);
@@ -423,17 +427,13 @@ export const partnerLabel = (number: number) => `Félagi ${number}`;
 
 // --- What is left ---------------------------------------------------------------------------
 
-/** Six digits of a date and four more. The date must be one, or any ten digits would do. */
-const KENNITALA =
-  /(?<!\d|\d[,.])(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])\d{2}[-– ]?\d{3}[089](?![\d]|[,.]\d)/g;
-const EMAIL = /[\p{L}\d._%+-]+@[\p{L}\d-]+(?:\.[\p{L}\d-]+)+/gu;
-/** With the country code, with a hyphen, or after a word that says what it is. A column of numbers is none. */
-const PHONE =
-  /(?:\+|00)354[-– ]?\d{3}[-– ]?\d{4}(?!\d)|(?<!\d|\d[,.])[4-8]\d{2}[-–]\d{4}(?![\d]|[,.]\d)|(?<=(?:s[íi]mi|s[íi]man[úu]mer|gsm|fars[íi]mi|(?<!\p{L})s[.:])\s*:?\s*)\d{3}[-– ]?\d{4}(?!\d)/giu;
 /** Kristjánsson, Dæmisdóttir: a father's or mother's name in the genitive and the word for a child. */
 const PATRONYMIC = /^\p{Lu}\p{Ll}{2,}(?:(?:s|ar|u|a)(?:son|syni|sonar)|d[óo]ttir|d[óo]ttur)$/u;
 /** The publisher of the school's textbook, and a scientist, who end the same way. */
 const NOT_STUDENTS = new Set(['pearson', 'poisson']);
+/** Words a school puts in the name of an account, which are no part of anybody's own. */
+export const NOT_A_NAME =
+  /(?<!\p{L})(?:nemandi|nemendur|kennari|kennarar|starfsma[ðd]ur|kvenno|kvenn[óo]|kvennask[óo]linn|kvsk)(?!\p{L})/giu;
 /** A word that says a person's name comes next. */
 const NAMING =
   /(?<!\p{L})(?:samstarfs(?:f[óo]lk|menn|ma[ðd]ur|a[ðd]ilar?|f[ée]lag(?:ar|i))|h[óo]pf[ée]lag(?:ar|i)|f[ée]lag(?:ar|i)|h[öo]fund(?:ur|ar)|nafn|n[öo]fn|unni[ðd] me[ðd]|vann me[ðd]|unnum me[ðd]|kennari|h[óo]pur)(?:\s*:\s*|[ \u00a0]+)/giu;
@@ -463,18 +463,11 @@ export function leftovers(text: string, marks: Mark[], fine: string[] = []): Lef
   const add = (kind: Leftover['kind'], start: number, end: number) => {
     const words = text.slice(start, end);
     const key = squeeze(words);
-    if (hidden(start, end) || allowed.has(key) || found.has(key)) return;
+    if (allowed.has(key) || found.has(key)) return;
     found.set(key, { kind, text: words.replace(/\s+/g, ' '), around: around(text, start, end) });
   };
 
-  for (const match of text.matchAll(EMAIL))
-    add('email', match.index, match.index + match[0].length);
-  for (const match of text.matchAll(KENNITALA)) {
-    add('kennitala', match.index, match.index + match[0].length);
-  }
-  for (const match of text.matchAll(PHONE))
-    add('phone', match.index, match.index + match[0].length);
-
+  const people: { start: number; end: number }[] = [];
   const words = wordsOf(text);
   // Gunnar, and GUNNAR on a title page.
   const capital = (word: Word | undefined) =>
@@ -484,32 +477,42 @@ export function leftovers(text: string, marks: Mark[], fine: string[] = []): Lef
     let to = at;
     while (
       capital(words[to + 1]) &&
+      !hidden(words[to + 1].start, words[to + 1].end) &&
       /^[ \u00a0]$/.test(text.slice(words[to].end, words[to + 1].start))
     ) {
       to += 1;
     }
     return [words[at].start, words[to].end];
   };
-  const named = namedPlaces(text);
   // Kai Chen, where only „Kai“ was typed: the surname is left beside the first name that was hidden.
-  const firstNames = new Set(
-    marks.filter((mark) => /^\p{L}+$/u.test(mark.written)).map((mark) => mark.end)
-  );
+  // Björk Dæmisdóttir, where only „Sýna Dæmisdóttir“ was: the first name is, before the patronymic.
+  const named = namedPlaces(text);
+  const withoutLast = new Set<number>();
+  const withoutFirst = new Set<number>();
+  for (const mark of marks) {
+    const parts = mark.label === COVERED ? [] : nameParts(mark.written);
+    if (parts.length === 0) continue;
+    if (!isPatronymic(parts.at(-1)!)) withoutLast.add(mark.end);
+    if (isPatronymic(parts[0])) withoutFirst.add(mark.start);
+  }
+  const isSpace = (index: number) => /[ \u00a0]/.test(text[index] ?? '');
   let reached = 0;
   words.forEach((word, at) => {
     if (word.start < reached || !capital(word) || hidden(word.start, word.end)) return;
     const lower = word.text.toLocaleLowerCase('is');
     const kind = wordLike.get(lower);
+    if (word.text.replace(NOT_A_NAME, '') === '') return;
     const somebody =
       named.has(word.start) ||
-      (firstNames.has(word.start - 1) && /[ \u00a0]/.test(text[word.start - 1])) ||
+      (withoutLast.has(word.start - 1) && isSpace(word.start - 1)) ||
+      (withoutFirst.has(word.end + 1) && isSpace(word.end)) ||
       (kind === 'name' && lower.length > 2) ||
       (kind === 'word' && !opens(text, word.start)) ||
       isPatronymic(word.text);
     if (!somebody) return;
     // A first name together with the patronymic after it, as one thing to answer for.
     let from = at;
-    if (isPatronymic(word.text)) {
+    if (isPatronymic(word.text) || withoutFirst.has(word.end + 1)) {
       while (
         capital(words[from - 1]) &&
         words[from - 1].start >= reached &&
@@ -521,8 +524,18 @@ export function leftovers(text: string, marks: Mark[], fine: string[] = []): Lef
     }
     const [start, end] = whole(from);
     reached = end;
-    add('name', start, end);
+    people.push({ start, end });
   });
+
+  const numbers = identifiersIn(text, [...marks, ...people]);
+  for (const { kind, start, end } of numbers) {
+    // An address with the name in it covered still has the rest of it, so it is asked about whole.
+    if (!marks.some((mark) => mark.start <= start && mark.end >= end)) add(kind, start, end);
+  }
+  for (const { start, end } of people) {
+    // A name inside an address is answered for with the address.
+    if (!numbers.some((one) => start < one.end && end > one.start)) add('name', start, end);
+  }
   return [...found.values()];
 }
 
