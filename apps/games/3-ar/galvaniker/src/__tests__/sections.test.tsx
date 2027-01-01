@@ -10,6 +10,7 @@ import { KerritunScreen } from '../components/KerritunScreen';
 import { KerspennaScreen } from '../components/KerspennaScreen';
 import { NernstScreen } from '../components/NernstScreen';
 import { OxararScreen } from '../components/OxararScreen';
+import { RafhlodurScreen } from '../components/RafhlodurScreen';
 import { TaeringScreen } from '../components/TaeringScreen';
 import { BILUN_ITEMS } from '../data/bilun';
 import { KERID_ITEMS } from '../data/kerid';
@@ -17,6 +18,7 @@ import { KERRITUN_ITEMS } from '../data/kerritun';
 import { KERSPENNA_ITEMS } from '../data/kerspenna';
 import { NERNST_ITEMS } from '../data/nernst';
 import { OXARAR_ITEMS } from '../data/oxarar';
+import { RAFHLODUR_ITEMS } from '../data/rafhlodur';
 import { TAERING_ITEMS } from '../data/taering';
 import { answerLine, setLine } from './play';
 
@@ -31,6 +33,12 @@ const SECTIONS: readonly SectionCase[] = [
   { name: 'Kerspenna', Section: KerspennaScreen, items: KERSPENNA_ITEMS, taught: true },
   { name: 'Nernst', Section: NernstScreen, items: NERNST_ITEMS, taught: true },
   { name: 'Tæring', Section: TaeringScreen, items: TAERING_ITEMS, taught: true },
+  {
+    name: 'Rafhlöður og efnarafalar',
+    Section: RafhlodurScreen,
+    items: RAFHLODUR_ITEMS,
+    taught: true,
+  },
   { name: 'Bilun', Section: BilunScreen, items: BILUN_ITEMS, taught: false },
 ];
 

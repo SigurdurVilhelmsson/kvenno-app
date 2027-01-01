@@ -12,6 +12,7 @@ import { isLine, KERRITUN_ITEMS } from '../data/kerritun';
 import { KERSPENNA_ITEMS } from '../data/kerspenna';
 import { NERNST_ITEMS } from '../data/nernst';
 import { AFOXARI_ORDER, OXARAR_ITEMS, OXARI_ORDER, ROWS, TAUGHT } from '../data/oxarar';
+import { RAFHLODUR_ITEMS } from '../data/rafhlodur';
 import { PROTECT_ROWS, TAERING_ITEMS } from '../data/taering';
 import { kerritun, SIGNS } from '../engine/ker';
 
@@ -22,6 +23,7 @@ const ALL: readonly PracticeItem[] = [
   ...KERSPENNA_ITEMS,
   ...NERNST_ITEMS,
   ...TAERING_ITEMS,
+  ...RAFHLODUR_ITEMS,
   ...BILUN_ITEMS,
 ];
 const item = (id: string) => ALL.find((i) => i.id === id)!;

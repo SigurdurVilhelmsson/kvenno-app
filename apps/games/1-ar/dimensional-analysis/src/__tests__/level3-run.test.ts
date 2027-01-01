@@ -1,8 +1,7 @@
 /**
  * `buildLevel3Run` — the draw that keeps Level 3 a level.
  *
- * The pool went from sixteen items to forty-one with the February harvest, and
- * the level used to play the pool from end to end. The two properties worth
+ * The pool is larger than a run. The two properties worth
  * pinning are not "it shuffles" but what the shuffling must never cost: a run
  * that silently drops a skill, or a run dressed in one setting.
  */
@@ -14,7 +13,8 @@ import { buildLevel3Run, LEVEL_3_RUN_LENGTH } from '../utils/level3Run';
 
 /** A generator with a fixed sequence, so a failure here is reproducible. */
 function seededRandom(seed: number): () => number {
-  let state = seed >>> 0;
+  // Spread first: xorshift's first numbers from 1, 2, 3 … all lie near 0.
+  let state = Math.imul(seed, 2654435761) >>> 0;
   return () => {
     // xorshift32 — no cryptographic pretensions, just repeatable.
     state ^= state << 13;
@@ -55,13 +55,11 @@ describe('buildLevel3Run', () => {
     }
   });
 
-  it.each(seeds)('seed %i — spreads the run across everyday settings', (seed) => {
+  it.each(seeds)('seed %i — spreads the run across the settings', (seed) => {
     const run = buildLevel3Run(level3Challenges, LEVEL_3_RUN_LENGTH, seededRandom(seed));
-    // Five harvested settings plus `undefined` for the original lab-bench items:
-    // a twelve-item run is long enough to hold one of each, and the point of
-    // harvesting the scenarios was that a run stops looking the same every time.
+    // The pharmacy and the building site, plus `undefined` for the lab items.
     const contexts = new Set(run.map((c) => c.context));
-    expect(contexts.size, [...contexts].join(', ')).toBe(6);
+    expect(contexts.size, [...contexts].join(', ')).toBe(3);
   });
 
   it('draws different runs from different seeds', () => {

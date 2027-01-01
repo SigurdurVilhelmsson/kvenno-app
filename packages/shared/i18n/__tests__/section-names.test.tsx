@@ -147,7 +147,7 @@ describe.each(RENAMED)('the menu of %s', (game) => {
 
   it('numbers its parts from 1 down the menu, each in its number’s colour', () => {
     const cards = cardsOf(render(createElement(App)).container);
-    // Jafnvægisstjóri has two, a demonstration and its practice mode, and no numbered part.
+    // Hliðrun jafnvægis has two, a demonstration and its practice mode, and no numbered part.
     expect(cards.length).toBeGreaterThan(1);
     const numbered = cards.filter(({ title }) => /^\d/.test(title));
     expect(numbered.map(({ title }) => title.match(/^\d+\. (?=\p{L})/u)?.[0])).toEqual(
@@ -159,7 +159,7 @@ describe.each(RENAMED)('the menu of %s', (game) => {
     // Every other card is one of the four kinds: amber, or dashed.
     for (const { title, colour, dashed } of cards) {
       if (/^\d/.test(title)) expect(dashed, title).toBe(false);
-      // Jafnvægisstjóri's practice mode is its one part, so there is nothing to number.
+      // The practice mode of Hliðrun jafnvægis is its one part, so there is nothing to number.
       else if (title === 'Æfingahamur') expect(numbered).toEqual([]);
       else expect(colour === 'amber' || dashed, title).toBe(true);
     }

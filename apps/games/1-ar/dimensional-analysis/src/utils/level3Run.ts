@@ -2,26 +2,24 @@
  * Drawing a Level 3 run out of the challenge pool.
  *
  * Level 3 used to play `level3Challenges` from end to end. That was tolerable
- * at sixteen items; the February harvest brings the pool to forty-one, and a
- * forty-one-problem level is not a level, it is an afternoon. So the pool is
- * now a pool and a run is drawn from it.
+ * at sixteen items and not at the forty-one the February harvest made, so a run
+ * is drawn. Since 2027-01-01 the pool is twenty-seven, on the units the course
+ * uses, and a run is eight.
  *
  * Two properties matter more than the shuffling itself:
  *
  * 1. **Every type appears.** The six challenge types are six different skills —
  *    reading a factor backwards, finding someone else's error, choosing the
- *    short path. A random twelve out of forty-one would sometimes drop one
+ *    short path. Eight at random would often drop one
  *    entirely, so one of each is seeded first.
- * 2. **Contexts spread.** The harvested items are dressed in five everyday
- *    settings, and the whole point of harvesting them was context variation.
- *    Filling the run at random would happily deal five kitchen problems in a
- *    row, so the fill prefers a setting the run has not used yet.
+ * 2. **Contexts spread.** Some items are set in a pharmacy or on a building site. The
+ *    fill prefers a setting the run has not used yet.
  */
 
 import type { Level3Challenge, Level3Context } from '../data/challenges';
 
 /** How many problems one Level 3 run asks for. */
-export const LEVEL_3_RUN_LENGTH = 12;
+export const LEVEL_3_RUN_LENGTH = 8;
 
 const CHALLENGE_TYPES = [
   'reverse',
@@ -72,8 +70,7 @@ export function buildLevel3Run(
   }
 
   // Fill, preferring a setting this run has not shown yet. `undefined` counts
-  // as its own setting: the sixteen original items carry no context, and a run
-  // of nothing but harvested scenarios would be as narrow as the old runs were.
+  // as its own setting: the lab items carry no context.
   const usedContexts = new Set<Level3Context | undefined>(chosen.map((c) => c.context));
   while (chosen.length < runLength && remaining.length > 0) {
     const tookFresh = take((c) => !usedContexts.has(c.context));

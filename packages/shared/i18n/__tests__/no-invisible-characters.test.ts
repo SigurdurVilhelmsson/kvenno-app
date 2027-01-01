@@ -18,13 +18,8 @@ import { describe, it, expect } from 'vitest';
  * but **game and app source was never covered**, which is exactly where the new
  * one landed.
  *
- * Two characters are allowed, both deliberate and both verified:
+ * One character is allowed, deliberate and verified:
  *
- *  - **U+200D zero-width joiner** inside an emoji sequence — the man-cook
- *    emoji in `challenges.ts` is one glyph built from two code points and a
- *    joiner, and removing it would print two unrelated emoji. (Described rather
- *    than written here: pasting the emoji into this file would make the test
- *    fail on itself, which is how the rule was checked.)
  *  - **U+00A0 no-break space** inside `numbers.test.ts`, which tests that
  *    `parseStudentNumber` copes with one. The character under test has to be
  *    present in the test.
@@ -58,7 +53,6 @@ const FORBIDDEN: Record<string, string> = {
  * Keyed by repo-relative path so a copy of the character elsewhere is still caught.
  */
 const ALLOWED: Record<string, string[]> = {
-  'apps/games/1-ar/dimensional-analysis/src/data/challenges.ts': ['\u200d'],
   'packages/shared/utils/__tests__/numbers.test.ts': ['\u00a0'],
 };
 

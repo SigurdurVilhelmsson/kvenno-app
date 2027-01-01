@@ -1,8 +1,8 @@
-# Varmafræði spámaður
+# Gibbs-orka
 
 Year 3, chain position 8 of 8, after Leysnijafnvægi (`src/components/MenuScreen.tsx`): Gaslögmál →
 Jafnvægisfastinn → Hliðrun jafnvægis → Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi →
-**Varmafræði**. It was fifth until 2026-12-22, when the line took the order the course teaches
+**Gibbs-orka**. It was fifth until 2026-12-22, when the line took the order the course teaches
 in. The chain string is enforced across all Y3 games by
 `3-ar/syrufastinn/src/__tests__/chain-string.test.ts`. On the one interface for games since
 2026-12-23: see _On the shared design_ below, which is the place to start.
@@ -78,7 +78,7 @@ follow it. Keppnishamur asks at the problem's own temperature and shows no slide
 ## Layout
 
 ```
-index.html                           <title>Varmafræði spámaður - Kvennaskólinn</title>
+index.html                           <title>Gibbs-orka - Kvennaskólinn</title>
 src/App.tsx                          the switch between the menu and a section, and saved progress
 src/levels.ts                        the three levels' names, ThermoProgress, isBetter
 src/components/MenuScreen.tsx        the menu: the cards, Keppnishamur's buttons, the reading under them

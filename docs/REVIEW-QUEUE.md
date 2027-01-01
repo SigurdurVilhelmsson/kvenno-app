@@ -11491,7 +11491,8 @@ dissolves where the Haber and contact processes stood a third and a second time.
 
 - [ ] Read the new practice's page and eight items, the ions' hints and explanations, and the two new
       problems (ids 24 and 30).
-- [ ] Is `Innri orka: varmi og vinna` one of EFNA2EH05's core parts? It carries no mark now.
+- [x] `Innri orka: varmi og vinna` is one of EFNA2EH05's core parts (Siggi, 2027-01-01) and carries the
+      mark `Aðalatriði` (C116).
 - [ ] The book writes innri orka as U and says E is also used; the class notes write ΔE. The
       practice says both on its page and uses U after that.
 - [ ] On a real phone: draw NO₃⁻ with the double bond at each O.
@@ -11509,6 +11510,33 @@ Mólhugtakið printed four figures from data of three or fewer; it now prints th
 - [ ] The list starts empty: results from before this was deployed are not in it.
 - [ ] On a shared school computer the list holds everybody's results. Is `Eyða listanum` enough?
 - [ ] Print it from a phone and from a laptop, and from Safari.
+
+### C116. The answers to the morning list (2027-01-01)
+
+Siggi answered questions 2 to 10 of the morning list with yes; the lab reports question waits.
+
+- **Two games are renamed.** Jafnvægisstjóri is `Hliðrun jafnvægis` and Varmafræði spámaður is
+  `Gibbs-orka`, on the cards, in the tabs, on the menus and in the Year 3 `Námsleiðin` line. Folders,
+  addresses and saved progress keep their old names.
+- **`Innri orka: varmi og vinna` carries the mark `Aðalatriði`** for EFNA2EH05.
+- **Galvaníker has a seventh part, `7. Rafhlöður og efnarafalar`** (six items): the dry cell, what may
+  be recharged, cells in series, the fuel cell and why a battery goes flat. The voltages are the
+  Icelandic book's.
+- **Helmingunartími has a sixth part, `6. Geislaskammtur`** (seven items): Gy, Sv, rad and rem, RBE,
+  and what lowers a dose.
+- **Einingagreining is shorter.** Part 2 has 10 problems (17 before), part 3 draws 8 of 27 (12 of 41) and Hitastig 6 (8), four of them between °C and K. The kitchen, sport and travel scenarios are
+  gone; nm, µm, µg and cm³ came in.
+- **No change:** the worksheets' words, the first weeks of Year 1, the electives' place on the Year 3
+  page, and the name `áttureglan`.
+
+- [ ] The glossary and the book call ΔG `Gibbs frjáls orka`; the game's name is the shorter
+      `Gibbs-orka`. Read the menu once.
+- [ ] Read the drafted Icelandic of the two new parts: `galvaniker/src/data/rafhlodur.ts` and
+      `helmingunartimi/src/data/skammtur.ts`, with their teaching pages.
+- [ ] Read the new problems of Einingagreining: L2-18 to L2-21 in `src/data/problems.ts` and L3-CHEM-1
+      to L3-CHEM-4 in `src/data/challenges.ts`.
+- [ ] RBE for alfa radiation is the book's 10. Radiation protection uses 20. The tasks print the value
+      they use, so a student is not marked on remembering it.
 
 ## D. Work that needs no ruling
 

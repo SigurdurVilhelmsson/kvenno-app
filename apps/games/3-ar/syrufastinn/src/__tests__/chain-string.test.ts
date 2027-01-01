@@ -42,17 +42,15 @@ const CHAIN_FILES = [
  */
 const EXPECTED =
   'Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis → Sýrufastinn → Stuðpúðar → pH Títrun → ' +
-  'Leysnijafnvægi → Varmafræði';
+  'Leysnijafnvægi → Gibbs-orka';
 
 /**
- * Three nodes of the line are not the hub card's title, on purpose: the line
+ * One node of the line is not the hub card's title, on purpose: the line
  * names the topic where the card names the game (`docs/REVIEW-QUEUE.md` C27
  * holds the open question of whether they should agree).
  */
 const NODE_FOR_CARD: Record<string, string> = {
-  Jafnvægisstjóri: 'Hliðrun jafnvægis',
   Stuðpúðasmíði: 'Stuðpúðar',
-  'Varmafræði spámaður': 'Varmafræði',
 };
 
 /**

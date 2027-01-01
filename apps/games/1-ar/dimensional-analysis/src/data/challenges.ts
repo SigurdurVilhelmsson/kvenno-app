@@ -24,7 +24,7 @@ interface ChallengeOption {
  * spread a run across settings instead of handing a student five kitchen
  * problems in a row; nothing is rendered from it.
  */
-export type Level3Context = 'eldhús' | 'apótek' | 'verkfræði' | 'íþróttir' | 'ferðalög';
+export type Level3Context = 'apótek' | 'verkfræði';
 
 /**
  * The fields every Level 3 challenge carries, whatever its type.
@@ -469,98 +469,8 @@ export const level3Challenges: Level3Challenge[] = [
     explanation: 'Breyttu fyrst 2,5 L í mL: 2500 mL. Síðan er 2500 mL / 250 mL = 10 flöskur.',
   },
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  // RAUNVERULEG SAMHENGI — harvested from namsbokasafn-leikir dc5e614.
-  //
-  // The Year-1 curriculum review's sharpest complaint was that five of seven
-  // games dress every problem in the same lab-bench setting. These 25 put the
-  // same conversions in a kitchen, a pharmacy, a building site, a gym and an
-  // airport, so a student meets dimensional analysis where they will actually
-  // use it.
-  //
-  // Taken as data, not as code, and every one of them re-checked on the way in:
-  // see the harvest note in the game's README for what was wrong with them.
-  // ═══════════════════════════════════════════════════════════════════════════
-
-  // ─── ELDHÚS ────────────────────────────────────────────────────────────────
-  {
-    id: 'L3-COOK-1',
-    type: 'synthesis',
-    context: 'eldhús',
-    prompt:
-      '👨‍🍳 Uppskrift krefst 2 bolla af mjólk en mæliglasið þitt er merkt í mL. Hversu marga mL þarftu? (1 bolli = 240 mL)',
-    startValue: 2,
-    startUnit: 'bollar',
-    startLabel: 'Magn',
-    density: 240,
-    densityUnit: 'mL/bolli',
-    factorLabel: 'Umreiknistuðull',
-    targetUnit: 'mL',
-    expectedAnswer: 480,
-    requiredSteps: ['Margfaldaðu fjölda bolla með 240 mL/bolli'],
-  },
-  {
-    id: 'L3-COOK-2',
-    type: 'synthesis',
-    context: 'eldhús',
-    prompt:
-      '🥧 Í uppskrift þarf 4 oz af smjöri en pakkningin er merkt í grömmum. Hversu mörg g þarftu? (1 oz = 28,35 g)',
-    startValue: 4,
-    startUnit: 'oz',
-    startLabel: 'Magn',
-    density: 28.35,
-    densityUnit: 'g/oz',
-    factorLabel: 'Umreiknistuðull',
-    targetUnit: 'g',
-    expectedAnswer: 113.4,
-    // No significant-figure count: `4 oz` in a recipe carries one, so a declared
-    // 4 asked for more than the givens hold (decisions item 34 (a)).
-    requiredSteps: ['× 28,35 g / 1 oz'],
-  },
-  {
-    id: 'L3-COOK-3',
-    type: 'derivation',
-    context: 'eldhús',
-    prompt:
-      '🍰 Þú þrefaldar uppskrift með 1,5 dL af sykri. Hversu marga mL af sykri þarftu alls? (1 dL = 100 mL)',
-    startValue: 1.5,
-    startUnit: 'dl',
-    targetUnit: 'mL',
-    expectedAnswer: 450,
-    scientificNotation: false,
-    correctMethod: ['3 uppskriftir / 1 uppskrift', '100 mL / 1 dl'],
-    hint: 'Þrefaldaðu fyrst magnið og umbreyttu svo dL í mL, eða öfugt. Svarið er það sama.',
-  },
-  {
-    id: 'L3-COOK-4',
-    type: 'efficiency',
-    context: 'eldhús',
-    prompt: '🥄 Breyttu 3 matskeiðum (msk) í teskeiðar (tsk). (1 msk = 3 tsk)',
-    startValue: 3,
-    startUnit: 'msk',
-    targetUnit: 'tsk',
-    possiblePaths: [
-      { steps: ['3 tsk / 1 msk'], stepCount: 1, efficient: true },
-      { steps: ['15 mL / 1 msk', '1 tsk / 5 mL'], stepCount: 2, efficient: false },
-    ],
-    targetAnswer: 9,
-  },
-  {
-    id: 'L3-COOK-5',
-    type: 'real_world',
-    context: 'eldhús',
-    prompt:
-      '🍕 Í eitt pítsudeig þarf 500 g af hveiti. Þú átt 2 kg poka. Hversu mörg deig geturðu búið til?',
-    startValue: 2,
-    startUnit: 'kg',
-    startLabel: 'Hveiti í pokanum',
-    portionSize: 500,
-    portionUnit: 'g',
-    portionLabel: 'Í hvert deig',
-    expectedAnswer: 4,
-    requireInteger: true,
-    explanation: '2 kg = 2000 g. 2000 g / (500 g/deig) = 4 deig.',
-  },
+  // Harvested from namsbokasafn-leikir dc5e614 (see the game's README). The kitchen, sport and
+  // travel scenarios, in miles, ounces and cups, were dropped on 2027-01-01.
 
   // ─── APÓTEK ────────────────────────────────────────────────────────────────
   {
@@ -658,23 +568,6 @@ export const level3Challenges: Level3Challenge[] = [
     requiredSteps: ['Margfaldaðu rúmmál með eðlismassa (kg = m³ × kg/m³)'],
   },
   {
-    id: 'L3-ENG-2',
-    type: 'real_world',
-    context: 'verkfræði',
-    prompt:
-      '🔩 Skrúfupakki inniheldur 50 skrúfur. Í verkefnið þarf 325 skrúfur. Hversu marga pakka þarftu að kaupa?',
-    startValue: 325,
-    startUnit: 'skrúfur',
-    startLabel: 'Skrúfur alls',
-    portionSize: 50,
-    portionUnit: 'skrúfur',
-    portionLabel: 'Í hverjum pakka',
-    expectedAnswer: 7,
-    requireInteger: true,
-    explanation:
-      '325 / 50 = 6,5 pakkar. Þú getur ekki keypt hálfan pakka, svo það þarf að kaupa 7. Hér er námundað upp.',
-  },
-  {
     id: 'L3-ENG-3',
     type: 'synthesis',
     context: 'verkfræði',
@@ -687,179 +580,70 @@ export const level3Challenges: Level3Challenge[] = [
     significantFigures: 2,
     requiredSteps: ['× 1 kg / 1000 g', '× 1000000 cm³ / 1 m³'],
   },
-  {
-    id: 'L3-ENG-4',
-    type: 'real_world',
-    context: 'verkfræði',
-    prompt:
-      '🧱 Múrsteinn vegur 2,5 kg. Flutningabíll ber 2 tonn. Hversu marga steina getur hann flutt?',
-    startValue: 2,
-    startUnit: 'tonn',
-    startLabel: 'Burðargeta bílsins',
-    portionSize: 2.5,
-    portionUnit: 'kg',
-    portionLabel: 'Massi múrsteins',
-    expectedAnswer: 800,
-    requireInteger: true,
-    explanation: '2 tonn = 2000 kg. 2000 kg / (2,5 kg/stein) = 800 steinar.',
-  },
-  {
-    id: 'L3-ENG-5',
-    type: 'derivation',
-    context: 'verkfræði',
-    prompt: '⚡ Rafmagnsofn hefur aflið 1500 W. Hversu mörg kW eru það?',
-    startValue: 1500,
-    startUnit: 'W',
-    targetUnit: 'kW',
-    expectedAnswer: 1.5,
-    scientificNotation: false,
-    correctMethod: ['1 kW / 1000 W'],
-    hint: 'Forskeytið kíló þýðir þúsund: 1 kW = 1000 W.',
-  },
 
-  // ─── ÍÞRÓTTIR ──────────────────────────────────────────────────────────────
+  // Written for the shorter pool of 2027-01-01, on the units of the course.
   {
-    id: 'L3-SPORT-1',
-    type: 'derivation',
-    context: 'íþróttir',
-    prompt: '🏃 Hlaupari hleypur 10 km á 50 mínútum. Hver er meðalhraðinn í km/klst?',
-    startValue: 10,
-    startUnit: 'km',
-    targetUnit: 'km/klst',
-    expectedAnswer: 12,
-    scientificNotation: false,
-    correctMethod: ['1 / 50 mín', '60 mín / 1 klst'],
-    hint: 'Hraði er vegalengd deilt með tíma. Finndu fyrst hraðann í km/mín og breyttu svo mínútunum í klukkustundir.',
-  },
-  {
-    id: 'L3-SPORT-2',
-    type: 'synthesis',
-    context: 'íþróttir',
-    prompt: '🚴 Hjólreiðamaður hjólar á 25,0 km/klst. Breyttu hraðanum í m/s.',
-    startValue: 25.0,
-    startUnit: 'km/klst',
-    startLabel: 'Hraði',
-    targetUnit: 'm/s',
-    expectedAnswer: 6.94,
-    significantFigures: 3,
-    requiredSteps: ['× 1000 m / 1 km', '× 1 klst / 3600 s'],
-  },
-  {
-    id: 'L3-SPORT-3',
-    type: 'real_world',
-    context: 'íþróttir',
-    prompt:
-      '🏊 Sundlaugin er 25 m löng. Þjálfarinn vill að nemendur syndi 1 km. Hversu margar ferðir þurfa þeir að synda?',
-    startValue: 1,
-    startUnit: 'km',
-    startLabel: 'Vegalengd alls',
-    portionSize: 25,
-    portionUnit: 'm',
-    portionLabel: 'Lengd laugar',
-    expectedAnswer: 40,
-    requireInteger: true,
-    explanation: '1 km = 1000 m. 1000 m / (25 m/ferð) = 40 ferðir.',
-  },
-  {
-    id: 'L3-SPORT-4',
+    id: 'L3-CHEM-1',
     type: 'efficiency',
-    context: 'íþróttir',
-    prompt: '⏱️ Hlaupari hleypur míluna á 4:30 mínútum. Breyttu tímanum í sekúndur.',
-    startValue: 4.5,
-    startUnit: 'mín',
-    targetUnit: 's',
+    prompt: 'Breyttu 0,75 L í cm³. Veldu leiðina sem notar fæsta stuðla.',
+    startValue: 0.75,
+    startUnit: 'L',
+    targetUnit: 'cm³',
     possiblePaths: [
-      { steps: ['60 s / 1 mín'], stepCount: 1, efficient: true },
-      { steps: ['1 klst / 60 mín', '3600 s / 1 klst'], stepCount: 2, efficient: false },
+      { steps: ['1000 cm³ / 1 L'], stepCount: 1, efficient: true },
+      { steps: ['1000 mL / 1 L', '1 cm³ / 1 mL'], stepCount: 2, efficient: false },
     ],
-    targetAnswer: 270,
+    targetAnswer: 750,
   },
   {
-    id: 'L3-SPORT-5',
-    type: 'synthesis',
-    context: 'íþróttir',
+    id: 'L3-CHEM-2',
+    type: 'error_analysis',
     prompt:
-      '🎿 Skíðamaður fer á 45,0 km/klst. Hversu margar mínútur tekur það hann að fara einn km?',
-    startValue: 45.0,
-    startUnit: 'km/klst',
-    startLabel: 'Hraði',
-    targetUnit: 'mín/km',
-    expectedAnswer: 1.33,
-    significantFigures: 3,
-    requiredSteps: ['Snúðu hraðanum við: 1 klst / 45,0 km', '× 60 mín / 1 klst'],
-  },
-
-  // ─── FERÐALÖG ──────────────────────────────────────────────────────────────
-  {
-    id: 'L3-TRAVEL-1',
-    type: 'synthesis',
-    context: 'ferðalög',
-    prompt: '✈️ Flugið tekur 8,5 klst. Hversu margar mínútur eru það?',
-    startValue: 8.5,
-    startUnit: 'klst',
-    startLabel: 'Tími',
-    targetUnit: 'mín',
-    expectedAnswer: 510,
-    significantFigures: 2,
-    requiredSteps: ['× 60 mín / 1 klst'],
+      'Sara reyndi að breyta 0,25 m² í cm². Hún fékk 25 cm². Hvað fór úrskeiðis og hvert er rétta svarið?',
+    incorrectWork: '0,25 m² × (100 cm² / 1 m²) = 25 cm²',
+    correctAnswer: 2500,
+    correctUnit: 'cm²',
+    errorExplanation: 'Sara notaði stuðulinn fyrir lengd. Í 1 m² eru 100 cm × 100 cm = 10000 cm².',
+    correctMethod: ['10000 cm² / 1 m²'],
   },
   {
-    id: 'L3-TRAVEL-2',
-    type: 'synthesis',
-    context: 'ferðalög',
-    prompt: '⛽ Bíll eyðir 7,0 L á hverja 100 km. Ferðin er 350 km. Hversu marga lítra þarftu?',
-    startValue: 350,
-    startUnit: 'km',
-    startLabel: 'Vegalengd',
-    density: 7.0,
-    densityUnit: 'L / 100 km',
-    factorLabel: 'Eyðsla',
-    targetUnit: 'L',
-    expectedAnswer: 24.5,
-    requiredSteps: ['Margfaldaðu vegalengdina með 7,0 L / 100 km'],
-  },
-  {
-    id: 'L3-TRAVEL-3',
-    type: 'efficiency',
-    context: 'ferðalög',
-    prompt: '🌍 Breyttu 100 km í mílur. (1 míla = 1,609 km)',
-    startValue: 100,
-    startUnit: 'km',
-    targetUnit: 'mílur',
-    possiblePaths: [
-      { steps: ['1 míla / 1.609 km'], stepCount: 1, efficient: true },
-      { steps: ['1000 m / 1 km', '1 míla / 1609 m'], stepCount: 2, efficient: false },
-    ],
-    targetAnswer: 62.15,
-  },
-  {
-    id: 'L3-TRAVEL-4',
+    id: 'L3-CHEM-3',
     type: 'derivation',
-    context: 'ferðalög',
-    prompt: '🚂 Lest fer á 200 km/klst. Hversu langt fer hún á 45 mínútum?',
-    startValue: 45,
-    startUnit: 'mín',
-    targetUnit: 'km',
-    expectedAnswer: 150,
+    prompt: 'Atómradíus klórs er 99 pm. Hver er hann í nm?',
+    startValue: 99,
+    startUnit: 'pm',
+    targetUnit: 'nm',
+    expectedAnswer: 0.099,
     scientificNotation: false,
-    correctMethod: ['1 klst / 60 mín', '200 km / 1 klst'],
-    hint: 'Byrjaðu á tímanum, ekki hraðanum: umbreyttu 45 mín í klst og margfaldaðu svo með hraðanum.',
+    correctMethod: ['1 nm / 1000 pm'],
+    hint: 'Nanómetri er stærri en píkómetri: 1 nm = 1000 pm.',
   },
   {
-    id: 'L3-TRAVEL-5',
-    type: 'real_world',
-    context: 'ferðalög',
+    id: 'L3-CHEM-4',
+    type: 'reverse',
     prompt:
-      '🛫 Flugvélar standa í einni röð á 3,5 km langri flugbraut. Hver þeirra er 73 m löng. Hversu margar komast fyrir?',
-    startValue: 3.5,
-    startUnit: 'km',
-    startLabel: 'Lengd flugbrautar',
-    portionSize: 73,
-    portionUnit: 'm',
-    portionLabel: 'Lengd flugvélar',
-    expectedAnswer: 47,
-    requireInteger: true,
-    explanation:
-      '3,5 km = 3500 m. 3500 m / (73 m/flugvél) = 47,9. Hér er námundað niður því hálf flugvél kemst ekki fyrir.',
+      'Nemandi breytti eðlismassa áls úr 2,70 g/cm³ í 2700 kg/m³. Hvaða umreiknistuðla notaði hann?',
+    setup: { start: '2,70 g/cm³', end: '2700 kg/m³', startValue: 2.7, endValue: 2700 },
+    options: [
+      {
+        text: '1 kg / 1000 g, síðan 1000000 cm³ / 1 m³',
+        factors: ['1 kg / 1000 g', '1000000 cm³ / 1 m³'],
+        correct: true,
+        steps: 2,
+      },
+      {
+        text: '1 kg / 1000 g, síðan 100 cm³ / 1 m³',
+        factors: ['1 kg / 1000 g', '100 cm³ / 1 m³'],
+        correct: false,
+        steps: 2,
+      },
+      {
+        text: '1000 g / 1 kg, síðan 1 m³ / 1000000 cm³',
+        factors: ['1000 g / 1 kg', '1 m³ / 1000000 cm³'],
+        correct: false,
+        steps: 2,
+      },
+    ],
+    explanationPrompt: 'Útskýrðu umbreytinguna:',
   },
 ];

@@ -108,6 +108,7 @@ const SECTION_PAGE =
 
 /** The parts to take first in EFNA2EH05, from the list Siggi approved (2026-12-31). */
 const CORE = [
+  'Innri orka: varmi og vinna',
   'Varmamælingar',
   'Frá grömmum í kJ',
   '2. Jöfnur lagðar saman',

@@ -2825,7 +2825,7 @@ const exploreFind = (action: LoopCheck['action']): LoopCheck => ({
   viewports: ['android', 'iphone', 'se', 'landscape'],
 });
 /**
- * Varmafræði spámaður's opening (`3-ar/thermodynamics-predictor`): six processes sorted by
+ * Gibbs-orka's opening (`3-ar/thermodynamics-predictor`): six processes sorted by
  * whether they happen, four particles moved until all six even splits stand in the table, a
  * hundred particles predicted, the ice in three rooms, the cold pack predicted, and the same
  * account times −T for five processes.
@@ -2879,7 +2879,7 @@ const sjalfgengiRule = (name: string): LoopCheck => ({
   midItem: true,
 });
 /**
- * Formerki ΔS in Varmafræði spámaður (`3-ar/thermodynamics-predictor`): the change read from the
+ * Formerki ΔS in Gibbs-orka (`3-ar/thermodynamics-predictor`): the change read from the
  * equation and the sign of ΔS, checked together. The twelve equations and both rows of options
  * stand in a fixed order, so a path answers them right from this list.
  */
@@ -3363,7 +3363,7 @@ const HESS_PUZZLE1_SOLVED: ScreenStep[] = [
   { clickRole: ['button', 'Athuga'] },
 ];
 
-// Varmafræði spámaður. A level shuffles its problems, so nothing here depends on the draw:
+// Gibbs-orka. A level shuffles its problems, so nothing here depends on the draw:
 // no problem has a ΔG° near 99999, so the check is wrong whichever came first.
 const VARMA_WRONG: ScreenStep[] = [
   { fill: ['#thermo-delta-g', '99999'] },
@@ -4640,11 +4640,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      // All eight answered wrong once and left with Næsta: the result screen.
+      // All six answered wrong once and left with Næsta: the result screen.
       name: 'Hitastig — niðurstöður',
       steps: [
         { css: '[data-level-card="temperature"]' },
-        ...Array.from({ length: 7 }, (): ScreenStep[] => [
+        ...Array.from({ length: 5 }, (): ScreenStep[] => [
           { fill: ['#temperature-answer', '0'] },
           { wait: 250 },
           { clickRole: ['button', 'Athuga'] },
@@ -20343,6 +20343,17 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ...itemTwice([{ css: '[role="checkbox"]' }]),
       ],
     },
+    { name: '7. Rafhlöður og efnarafalar — kennsla', steps: [...openPart('rafhlodur')] },
+    {
+      name: '7. Rafhlöður og efnarafalar — sinkið í rafhlöðunni',
+      steps: [...startPart('rafhlodur')],
+      loop: itemLoop([{ clickRole: ['radio', 'Anóða og plúspóll'] }], ITEM_TALL),
+    },
+    {
+      name: '7. Rafhlöður og efnarafalar — fjöldi kera',
+      steps: [...startPart('rafhlodur'), ...pastItems(ITEM_CHOICE, ITEM_CHOICE)],
+      loop: typedItem('1'),
+    },
     {
       name: 'Hvað er að kerinu? — engin saltbrú',
       steps: [...openPart('bilun')],
@@ -20831,6 +20842,23 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ),
       ],
       loop: itemLoop(ITEM_CHOICE, ITEM_TALL),
+    },
+    { name: '6. Geislaskammtur — kennsla', steps: [...openPart('skammtur')] },
+    {
+      name: '6. Geislaskammtur — gray',
+      steps: [...startPart('skammtur'), ...pastItems(ITEM_CHOICE)],
+      loop: typedItem('1'),
+    },
+    {
+      name: '6. Geislaskammtur — alfageislar í lungum',
+      steps: [
+        ...startPart('skammtur'),
+        ...pastItems(ITEM_CHOICE, itemNumbers('1'), ITEM_CHOICE, itemNumbers('1')),
+      ],
+      loop: itemLoop(
+        [{ clickRole: ['radio', 'Súrefnið í lungunum hvarfast við alfaeindirnar'] }],
+        ITEM_TALL
+      ),
     },
     {
       name: '5. Aldur bergs — niðurstöður',

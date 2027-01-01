@@ -25,20 +25,27 @@ export interface TemperatureItem {
   to: Scale;
 }
 
-export const TEMPERATURE_ITEMS: TemperatureItem[] = [
+/** °C and K, the scales of the course: most of a run. */
+export const KELVIN_ITEMS: TemperatureItem[] = [
   { id: 't1', context: 'Venjulegur líkamshiti', value: 37.0, from: 'C', to: 'K' },
-  { id: 't2', context: 'Venjulegur líkamshiti', value: 37.0, from: 'C', to: 'F' },
-  { id: 't3', context: 'Ofnhiti fyrir pítsu', value: 450, from: 'F', to: 'C' },
-  { id: 't4', value: 80.92, from: 'C', to: 'F' },
   { id: 't5', context: 'Suðumark gulls', value: 2966, from: 'C', to: 'K' },
-  { id: 't6', context: 'Kaldasta svæðið í frysti', value: -10, from: 'F', to: 'C' },
-  { id: 't7', context: 'Þurrís', value: -77, from: 'C', to: 'F' },
-  { id: 't8', context: 'Suðumark fljótandi ammóníaks', value: -28.1, from: 'F', to: 'K' },
-  { id: 't9', context: 'Hitabylgja í Evrópu sumarið 1995', value: 45, from: 'C', to: 'F' },
   { id: 't10', context: 'Kaldur vetrardagur í Síberíu', value: 233.15, from: 'K', to: 'C' },
+  { id: 't13', value: 80.92, from: 'C', to: 'K' },
+  { id: 't14', context: 'Þurrís', value: -77, from: 'C', to: 'K' },
+  { id: 't15', context: 'Mjög heitt vatn', value: 54, from: 'C', to: 'K' },
+  { id: 't16', context: 'Suðumark vatns', value: 373.15, from: 'K', to: 'C' },
+];
+
+/** °F, which the book teaches and Icelandic students seldom meet: one each way in a run. */
+export const FAHRENHEIT_ITEMS: TemperatureItem[] = [
+  { id: 't2', context: 'Venjulegur líkamshiti', value: 37.0, from: 'C', to: 'F' },
+  { id: 't9', context: 'Hitabylgja í Evrópu sumarið 1995', value: 45, from: 'C', to: 'F' },
+  { id: 't3', context: 'Ofnhiti fyrir pítsu', value: 450, from: 'F', to: 'C' },
   { id: 't11', context: 'Hámarkshiti á úðabrúsa', value: 130, from: 'F', to: 'C' },
   { id: 't12', value: 50, from: 'F', to: 'K' },
 ];
+
+export const TEMPERATURE_ITEMS: TemperatureItem[] = [...KELVIN_ITEMS, ...FAHRENHEIT_ITEMS];
 
 /** An answer is right within half a degree: 273 for 273,15 passes, a slip does not. */
 export const TEMPERATURE_TOLERANCE = 0.5;

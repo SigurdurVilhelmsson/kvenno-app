@@ -124,7 +124,7 @@ interface Props<
  * A class lab as a run of counted items with predictions that are not counted: the acts at
  * the bench, the question that follows them, the Mæliblað filling in beside it, and the
  * result. A lab screen is this with its own data file, engine and drawings: Blöðrutilraunin
- * and Magnesíumtilraunin in Gaslögmál, Jafnvægistilraunin in Jafnvægisstjóri.
+ * and Magnesíumtilraunin in Gaslögmál, Jafnvægistilraunin in Hliðrun jafnvægis.
  *
  * A question with two options has one try, as the standard sets it: the other option is
  * the answer, so a wrong pick prints the worked answer at once.

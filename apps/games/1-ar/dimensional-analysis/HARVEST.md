@@ -1,5 +1,8 @@
 # Einingagreining — the February harvest, and what was wrong with it
 
+> **Since 2027-01-01 only the pharmacy scenarios and two from the building site are still in the
+> game** (README, "Shorter, on the units of the course").
+
 **Landed:** 2026-08-27 · **Roadmap:** `docs/plans/2026-08-16-games-roadmap.md`, Phase 3, row 1
 **Source:** `namsbokasafn-leikir` at `dc5e614`, `games/1-ar/dimensional-analysis/src/data/challenges.ts`
 

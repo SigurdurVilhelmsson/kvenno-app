@@ -403,13 +403,13 @@ run that has no second try and no last item, so the row is `Athuga`, then `Næst
 no result screen: the points are on screen all the way and the menu keeps the best run. Points,
 clocks and streaks appear nowhere else.
 
-A timed round of a fixed length is the one difference (Jafnvægisstjóri's ten questions): its bar
+A timed round of a fixed length is the one difference (the ten questions in Hliðrun jafnvægis): its bar
 shows the position, its last `Næsta` reads `Sjá niðurstöður`, and it ends in the result screen
 with the round's points on a line under the count. The clock stops while a verdict shows, and
 nothing in a timed mode moves on by itself: a screen that changes without a press is an interface
 of its own. Running out of time is a wrong answer whose reason says so.
 
-**A question the student sets up** (Jafnvægisstjóri's Æfingahamur). Where the student first
+**A question the student sets up** (Æfingahamur in Hliðrun jafnvægis). Where the student first
 chooses what to do to the system, the choices are a grey list under the system. Choosing one
 replaces the list with the question, its answers and `Athuga`, and focus moves to the question. A
 game's button for the next question on the same material (`Prófa annað álag`) is grey, stands
@@ -787,10 +787,10 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `3-ar/ph-titration`          | Aligned: menu, Teiknaðu ferilinn, Nærmynd, three parts (the second a lab bench), Ediksýrutilraunin (class lab). |
 | `3-ar/leysnijafnvaegi`       | Aligned: menu, Hvenær myndast botnfall?, Hve mikið leysist?, Nærmynd, three parts. |
 | `3-ar/lotubundnir-eiginleikar` | Aligned from the start (2026-12-28): menu, Kanna (a search for the number that follows the size of atoms), 1. Virk kjarnhleðsla, 2. Regla Slaters, 3. Línurit frá Li til Ar (points placed, lines told apart), 4. Stærð atóma og jóna, 5. Jónunarorka og rafeindasækni, 6. Málmar, málmleysingjar og oxíð, Óþekkt frumefni (an element found on the periodic table), Ljós frá örvuðum rafeindum (uncounted). |
-| `3-ar/galvaniker` | Aligned from the start (2026-12-28): menu, Kanna (two voltages add up to a third, and the zero may stand anywhere), 1. Kerið, 2. Kerritun (a cell written on one line from pieces), 3. Oxarar og afoxarar, 4. Kerspenna, ΔG° og K, Hvenær stöðvast kerið? (a styrksker diluted until its rule shows, uncounted), 5. Nernst-jafnan, 6. Tæring, Hvað er að kerinu? (seven cells with a fault). |
+| `3-ar/galvaniker` | Aligned from the start (2026-12-28): menu, Kanna (two voltages add up to a third, and the zero may stand anywhere), 1. Kerið, 2. Kerritun (a cell written on one line from pieces), 3. Oxarar og afoxarar, 4. Kerspenna, ΔG° og K, Hvenær stöðvast kerið? (a styrksker diluted until its rule shows, uncounted), 5. Nernst-jafnan, 6. Tæring, 7. Rafhlöður og efnarafalar, Hvað er að kerinu? (seven cells with a fault). |
 | `3-ar/rafgreining` | Aligned from the start (2026-12-28): menu, Kanna (a power supply raised until the electrons turn, then molten salt against salt water), 1. Rafkerið, 2. Vatnslausnir (what reacts, read from a table of E°), Hvað ræður massanum? (a spoon silvered until two ways give the same mass, uncounted), 3. Frá straumi til massa, 4. Rafhúðun og ál. |
 | `3-ar/kjarnahvorf` | Aligned from the start (2026-12-28): menu, Kanna (neutrons added until four elements have a stable nucleus, then two predictions on decay), 1. Kjarnajöfnur, 2. Stöðugir kjarnar, 3. Tegundir sundrunar, Úranröðin (uranium to lead one decay at a time, uncounted), 4. Geislasundrunarraðir, 5. Frumefnabreytingar. |
-| `3-ar/helmingunartimi` | Aligned from the start (2026-12-28): menu, Kanna (chance in one nucleus and order in 400, the same half-life from every start on the curve, then a prediction on old nuclei), 1. Helmingað í huganum, 2. Reiknað með sundrunarstuðli, 3. Virkni og mælingar, 4. Aldur með kolefni-14, Klukkan í berginu (uranium turned to lead until three crystals are dated, uncounted), 5. Aldur bergs. |
+| `3-ar/helmingunartimi` | Aligned from the start (2026-12-28): menu, Kanna (chance in one nucleus and order in 400, the same half-life from every start on the curve, then a prediction on old nuclei), 1. Helmingað í huganum, 2. Reiknað með sundrunarstuðli, 3. Virkni og mælingar, 4. Aldur með kolefni-14, Klukkan í berginu (uranium turned to lead until three crystals are dated, uncounted), 5. Aldur bergs, 6. Geislaskammtur. |
 | `3-ar/kjarnorka` | Aligned from the start (2026-12-28): menu, Kanna (loose particles against three nuclei on a balance, then two predictions on where the mass went), 1. Massarýrð og bindiorka, Bindiorkuferillinn (nuclei measured until the top of the curve is found, uncounted), 2. Bindiorka á hverja kjarnaeind, 3. Klofnun og samruni, 4. Orka úr kjarnahvarfi, Keðjuhvarfið (critical mass, and rods that hold a reactor steady, uncounted), 5. Kjarnaofninn. |
 | `3-ar/thermodynamics-predictor` | Aligned: menu, Gerist það af sjálfu sér? (from entropy to ΔG), Formerki ΔS (the sign read from the moles of gas), ΔG° og hitastig, four parts, Keppnishamur. |
 | `3-ar/lifraen-efnahvorf`     | Aligned: menu, Hvar eru rafeindirnar? (two predictions, a search), Kjarnsækin og rafsækin efni, Sveigðar örvar (arrows the student draws), Kjarnsækin skiptihvörf, SN1 og SN2, Hvörf á bensenhring, Álagningarhvörf, Oxun og afoxun, Stakeindir og fjölliður, and the practice Hvað myndast? (kind, then product). |

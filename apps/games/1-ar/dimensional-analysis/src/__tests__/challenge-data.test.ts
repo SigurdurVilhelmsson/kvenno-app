@@ -74,9 +74,7 @@ describe('significant figures a student can actually write', () => {
 describe('a declared precision the givens can carry — decisions item 34', () => {
   // Under the rule Markverðir stafir teaches, a product carries no more significant
   // figures than its least precise given. L3-12 gave `0,5 mól` and asked for
-  // three; L3-COOK-2 gave `4 oz` and asked for four — both give one. L3-12, a
-  // lab quantity, now gives `0,500 mól` (option (b)); a recipe's ounces are
-  // not a measurement, so COOK-2 declares no count (option (a)).
+  // three, which the given cannot carry. It now gives `0,500 mól`.
   const declared = level3Challenges.filter(
     (c) => c.type === 'synthesis' && c.significantFigures !== undefined
   );
@@ -109,15 +107,13 @@ describe('a declared precision the givens can carry — decisions item 34', () =
     }
   );
 
-  it('L3-12 gives its amount to three figures, and L3-COOK-2 asks for no count', () => {
+  it('L3-12 gives its amount to three figures', () => {
     const l312 = level3Challenges.find((c) => c.id === 'L3-12');
-    const cook2 = level3Challenges.find((c) => c.id === 'L3-COOK-2');
-    if (l312?.type !== 'synthesis' || cook2?.type !== 'synthesis') {
-      throw new Error('L3-12 and L3-COOK-2 are synthesis items');
+    if (l312?.type !== 'synthesis') {
+      throw new Error('L3-12 is a synthesis item');
     }
     expect(l312.prompt).toContain('0,500 mól');
     expect(l312.significantFigures).toBe(3);
-    expect(cook2.significantFigures).toBeUndefined();
   });
 });
 

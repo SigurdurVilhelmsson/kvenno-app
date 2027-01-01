@@ -22,6 +22,7 @@ import { KerritunScreen } from './components/KerritunScreen';
 import { KerspennaScreen } from './components/KerspennaScreen';
 import { NernstScreen } from './components/NernstScreen';
 import { OxararScreen } from './components/OxararScreen';
+import { RafhlodurScreen } from './components/RafhlodurScreen';
 import { StodvastScreen } from './components/StodvastScreen';
 import { TaeringScreen } from './components/TaeringScreen';
 import { BILUN_TITLE } from './data/bilun';
@@ -31,10 +32,12 @@ import { KERRITUN_TITLE } from './data/kerritun';
 import { KERSPENNA_TITLE } from './data/kerspenna';
 import { NERNST_TITLE } from './data/nernst';
 import { OXARAR_TITLE } from './data/oxarar';
+import { RAFHLODUR_TITLE } from './data/rafhlodur';
 import { STODVAST_TITLE } from './data/stodvast';
 import { TAERING_TITLE } from './data/taering';
 
-type Counted = 'kerid' | 'kerritun' | 'oxarar' | 'kerspenna' | 'nernst' | 'taering' | 'bilun';
+type Counted =
+  'kerid' | 'kerritun' | 'oxarar' | 'kerspenna' | 'nernst' | 'taering' | 'rafhlodur' | 'bilun';
 type Uncounted = 'kanna' | 'stodvast';
 type Screen = 'menu' | Uncounted | Counted;
 
@@ -126,6 +129,14 @@ const PARTS: readonly (CountedPart | UncountedPart)[] = [
     title: TAERING_TITLE,
     description: 'Hvers vegna ryðgar járn og hvernig má verja það?',
     Section: TaeringScreen,
+  },
+  {
+    id: 'rafhlodur',
+    tone: 3,
+    icon: '🔌',
+    title: RAFHLODUR_TITLE,
+    description: 'Hvað ræður spennu og endingu, og hvernig er rafhlaða ólík efnarafal?',
+    Section: RafhlodurScreen,
   },
   {
     id: 'bilun',

@@ -242,7 +242,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
         </div>
         <div className="mt-3 text-center text-xs text-warm-500">
           <strong>Námsleiðin:</strong> Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis →
-          Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi → <u>Varmafræði</u>
+          Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi → <u>Gibbs-orka</u>
         </div>
         <div className="mt-2 text-center text-xs text-warm-500">Kafli 16 — Efnafræði 2e</div>
         <MoreGamesLink href="/efnafraedi/3-ar/games/" />

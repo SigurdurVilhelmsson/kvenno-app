@@ -21,6 +21,7 @@ import { HeilirScreen } from './components/HeilirScreen';
 import { KannaScreen } from './components/KannaScreen';
 import { KlukkanScreen } from './components/KlukkanScreen';
 import { KolefniScreen } from './components/KolefniScreen';
+import { SkammturScreen } from './components/SkammturScreen';
 import { StudullScreen } from './components/StudullScreen';
 import { VirkniScreen } from './components/VirkniScreen';
 import { BERG_TITLE } from './data/berg';
@@ -29,9 +30,10 @@ import { KANNA_TITLE } from './data/kanna';
 import { KLUKKAN_TITLE } from './data/klukkan';
 import { KOLEFNI_TITLE } from './data/kolefni';
 import { STUDULL_TITLE } from './data/reiknad';
+import { SKAMMTUR_TITLE } from './data/skammtur';
 import { VIRKNI_TITLE } from './data/virkni';
 
-type Counted = 'heilir' | 'studull' | 'virkni' | 'kolefni' | 'berg';
+type Counted = 'heilir' | 'studull' | 'virkni' | 'kolefni' | 'berg' | 'skammtur';
 type Uncounted = 'kanna' | 'klukkan';
 type Screen = 'menu' | Uncounted | Counted;
 
@@ -114,6 +116,14 @@ const PARTS: readonly (CountedPart | UncountedPart)[] = [
     title: BERG_TITLE,
     description: 'Reiknaðu aldur bergs úr úraninu sem er eftir og blýinu sem hefur myndast.',
     Section: BergScreen,
+  },
+  {
+    id: 'skammtur',
+    tone: 2,
+    icon: '🩻',
+    title: SKAMMTUR_TITLE,
+    description: 'Hve mikla orku tekur líkaminn í sig og hve skaðleg er hún?',
+    Section: SkammturScreen,
   },
 ];
 const isCounted = (part: CountedPart | UncountedPart): part is CountedPart => 'Section' in part;

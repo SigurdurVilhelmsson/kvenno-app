@@ -2,7 +2,7 @@
 
 **Status: complete and registered.** An opening search, a page to try salts on, a Nærmynd and three parts, 197 tests of its
 own, in `build-games.mjs`, on the hub, and seventh in the Y3 `Námsleiðin` chain, after pH Títrun
-and before Varmafræði (it was last, after Stuðpúðar, until the line took the course's order on
+and before Gibbs-orka (it was last, after Stuðpúðar, until the line took the course's order on
 2026-12-22). On the one interface for games since 2026-12-22: see _On the shared design_ below.
 
 The 25th game, and the **last of Phase 5's four confirmed curriculum gaps**. Ka/Kb closed with

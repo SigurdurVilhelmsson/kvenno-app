@@ -341,7 +341,7 @@ before the changes and one after. The questions and the shared rules are in
   `worked-examples.test.tsx`, which reads the lines off the screens and works them out.
 - **No text points back to a game the student has not reached.** Several said "as you saw in Hliðrun
   jafnvægis" or "from Leysnijafnvægi", which both come later. They point on now
-  (`Um það er leikurinn Jafnvægisstjóri`), and a test holds it.
+  (`Um það er leikurinn Hliðrun jafnvægis`), and a test holds it.
 - **The reasons in parts 2 and 3 explain the item**, where many commented on it
   (`Kennslubókardæmið.`, `Sama regla, meiri bókhald.`). One was false: the Haber problem was said to
   be out of reach of pen and paper, and a square root of both sides leaves a quadratic.
