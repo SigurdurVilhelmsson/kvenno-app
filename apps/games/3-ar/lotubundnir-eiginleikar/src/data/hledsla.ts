@@ -1,3 +1,4 @@
+import { inVersions } from '@shared/components';
 import { elementOf } from '@shared/data/periodic-table';
 import { fullText, ionConfig, atomConfig, outerConfig } from '@shared/engine/electrons';
 
@@ -61,43 +62,55 @@ const workedCount = (species: Species) =>
 const COUNT_HINT =
   'Rafeindaskipanin segir hvaða hvolf er yst. Allar rafeindir á hvolfunum innan við það eru kjarnarafeindir.';
 
-function countItem(
-  id: string,
-  prompt: string,
-  species: readonly Species[],
-  after: string
-): NumberItem {
-  const single = species.length === 1;
-  return {
-    id,
-    kind: 'number',
-    prompt,
-    given: species
-      .map((s) => `${speciesText(s)}: ${protons(s)} róteindir, {${configText(s)}}`)
-      .join('\n'),
-    hint: COUNT_HINT,
-    tolerance: 0,
-    fields: species.map((s) => ({
-      label: single ? 'Virk kjarnhleðsla' : `Í ${speciesText(s)}`,
-      prefix: '+',
-      answer: simpleCount(s),
-    })),
-    slip: (entries) => {
-      const wrong = species.findIndex((s, i) => entries[i] !== simpleCount(s));
-      const at = Math.max(wrong, 0);
-      const why = simpleSlip(entries[at], species[at]);
-      return single ? why : `${speciesText(species[at])}: ${why}`;
-    },
-    worked: [...species.map(workedCount), after].join('\n'),
-  };
+interface CountTask {
+  prompt: string;
+  species: readonly Species[];
+  after: string;
 }
+
+const countItem = (id: string, ...tasks: [CountTask, ...CountTask[]]): NumberItem =>
+  inVersions(id, tasks, ({ prompt, species, after }) => {
+    const single = species.length === 1;
+    return {
+      prompt,
+      given: species
+        .map((s) => `${speciesText(s)}: ${protons(s)} róteindir, {${configText(s)}}`)
+        .join('\n'),
+      hint: COUNT_HINT,
+      tolerance: 0,
+      fields: species.map((s) => ({
+        label: single ? 'Virk kjarnhleðsla' : `Í ${speciesText(s)}`,
+        prefix: '+',
+        answer: simpleCount(s),
+      })),
+      slip: (entries) => {
+        const wrong = species.findIndex((s, i) => entries[i] !== simpleCount(s));
+        const at = Math.max(wrong, 0);
+        const why = simpleSlip(entries[at], species[at]);
+        return single ? why : `${speciesText(species[at])}: ${why}`;
+      },
+      worked: [...species.map(workedCount), after].join('\n'),
+    };
+  });
 
 export const HLEDSLA_ITEMS: readonly Item[] = [
   countItem(
     'surefni',
-    'Hver er virka kjarnhleðslan sem gildisrafeind í súrefnisatómi verður fyrir?',
-    [atom('O')],
-    'Gildisrafeindirnar eru á sama hvolfi og eru ekki taldar með þeim sem skerma.'
+    {
+      prompt: 'Hver er virka kjarnhleðslan sem gildisrafeind í súrefnisatómi verður fyrir?',
+      species: [atom('O')],
+      after: 'Gildisrafeindirnar eru á sama hvolfi og eru ekki taldar með þeim sem skerma.',
+    },
+    {
+      prompt: 'Hver er virka kjarnhleðslan sem gildisrafeind í nituratómi verður fyrir?',
+      species: [atom('N')],
+      after: 'Gildisrafeindirnar eru á sama hvolfi og eru ekki taldar með þeim sem skerma.',
+    },
+    {
+      prompt: 'Hver er virka kjarnhleðslan sem gildisrafeind í fosfóratómi verður fyrir?',
+      species: [atom('P')],
+      after: 'Gildisrafeindirnar eru á sama hvolfi og eru ekki taldar með þeim sem skerma.',
+    }
   ),
   {
     id: 'be-o',
@@ -130,9 +143,18 @@ export const HLEDSLA_ITEMS: readonly Item[] = [
   },
   countItem(
     'kalium',
-    'Hver er virka kjarnhleðslan sem gildisrafeind í kalíumatómi verður fyrir?',
-    [atom('K')],
-    'Róteindirnar eru 19, en ysta rafeindin verður aðeins fyrir jafnmiklu togi og frá einni.'
+    {
+      prompt: 'Hver er virka kjarnhleðslan sem gildisrafeind í kalíumatómi verður fyrir?',
+      species: [atom('K')],
+      after:
+        'Róteindirnar eru 19, en ysta rafeindin verður aðeins fyrir jafnmiklu togi og frá einni.',
+    },
+    {
+      prompt: 'Hver er virka kjarnhleðslan sem gildisrafeind í kalsíumatómi verður fyrir?',
+      species: [atom('Ca')],
+      after:
+        'Róteindirnar eru 20, en ystu rafeindirnar verða aðeins fyrir jafnmiklu togi og frá tveimur.',
+    }
   ),
   {
     id: 'na-k',
@@ -160,9 +182,18 @@ export const HLEDSLA_ITEMS: readonly Item[] = [
   },
   countItem(
     'kaliumjon',
-    'Kalíum missir gildisrafeindina og verður K⁺. Hver er virka kjarnhleðslan sem ystu rafeindirnar í jóninni verða fyrir?',
-    [ion('K', 1)],
-    'Nú er þriðja hvolfið yst, svo rafeindirnar þar eru ekki lengur kjarnarafeindir.'
+    {
+      prompt:
+        'Kalíum missir gildisrafeindina og verður K⁺. Hver er virka kjarnhleðslan sem ystu rafeindirnar í jóninni verða fyrir?',
+      species: [ion('K', 1)],
+      after: 'Nú er þriðja hvolfið yst, svo rafeindirnar þar eru ekki lengur kjarnarafeindir.',
+    },
+    {
+      prompt:
+        'Kalsíum missir gildisrafeindirnar tvær og verður Ca²⁺. Hver er virka kjarnhleðslan sem ystu rafeindirnar í jóninni verða fyrir?',
+      species: [ion('Ca', 2)],
+      after: 'Nú er þriðja hvolfið yst, svo rafeindirnar þar eru ekki lengur kjarnarafeindir.',
+    }
   ),
   {
     id: 'onnur-jonun',
@@ -195,9 +226,20 @@ export const HLEDSLA_ITEMS: readonly Item[] = [
   },
   countItem(
     'klorid',
-    'Klór bætir við sig rafeind og verður Cl⁻. Hver er virka kjarnhleðslan sem ystu rafeindirnar í jóninni verða fyrir?',
-    [ion('Cl', -1)],
-    'Nýja rafeindin fór á ysta hvolfið. Kjarnarafeindirnar eru jafnmargar og áður, svo talan er sú sama og í Cl.'
+    {
+      prompt:
+        'Klór bætir við sig rafeind og verður Cl⁻. Hver er virka kjarnhleðslan sem ystu rafeindirnar í jóninni verða fyrir?',
+      species: [ion('Cl', -1)],
+      after:
+        'Nýja rafeindin fór á ysta hvolfið. Kjarnarafeindirnar eru jafnmargar og áður, svo talan er sú sama og í Cl.',
+    },
+    {
+      prompt:
+        'Brennisteinn bætir við sig tveimur rafeindum og verður S²⁻. Hver er virka kjarnhleðslan sem ystu rafeindirnar í jóninni verða fyrir?',
+      species: [ion('S', -2)],
+      after:
+        'Nýju rafeindirnar fóru á ysta hvolfið. Kjarnarafeindirnar eru jafnmargar og áður, svo talan er sú sama og í S.',
+    }
   ),
   {
     id: 'mg-cl',
@@ -230,8 +272,17 @@ export const HLEDSLA_ITEMS: readonly Item[] = [
   },
   countItem(
     'al',
-    'Hver er virk kjarnhleðsla sem ystu rafeindirnar verða fyrir í Al og í Al³⁺?',
-    [atom('Al'), ion('Al', 3)],
-    'Þegar allar gildisrafeindirnar eru farnar er annað hvolfið yst og þar er togið miklu meira.'
+    {
+      prompt: 'Hver er virk kjarnhleðsla sem ystu rafeindirnar verða fyrir í Al og í Al³⁺?',
+      species: [atom('Al'), ion('Al', 3)],
+      after:
+        'Þegar allar gildisrafeindirnar eru farnar er annað hvolfið yst og þar er togið miklu meira.',
+    },
+    {
+      prompt: 'Hver er virk kjarnhleðsla sem ystu rafeindirnar verða fyrir í Mg og í Mg²⁺?',
+      species: [atom('Mg'), ion('Mg', 2)],
+      after:
+        'Þegar allar gildisrafeindirnar eru farnar er annað hvolfið yst og þar er togið miklu meira.',
+    }
   ),
 ];

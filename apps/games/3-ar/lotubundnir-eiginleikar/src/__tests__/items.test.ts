@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { withVersions } from '@shared/components';
 import { formatDecimal } from '@shared/utils';
 
 import { HLEDSLA_ITEMS } from '../data/hledsla';
@@ -25,7 +26,10 @@ const SECTIONS: Record<string, readonly Item[]> = {
   orka: ORKA_ITEMS,
   oxid: OXID_ITEMS,
 };
-const ALL = Object.values(SECTIONS).flat();
+/** Each item with its other versions, which are held to the same rules. */
+const ALL = Object.values(SECTIONS)
+  .flat()
+  .flatMap((item) => [...withVersions(item)]);
 
 /** Every order of a list. */
 const orders = <T>(things: readonly T[]): T[][] =>

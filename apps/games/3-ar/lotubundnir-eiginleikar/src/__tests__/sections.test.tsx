@@ -26,6 +26,8 @@ import { player } from './play';
 
 clockPastNextGuard();
 beforeEach(() => {
+  // A finished section poses its next versions on the next run.
+  localStorage.clear();
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
 });

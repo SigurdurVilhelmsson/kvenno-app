@@ -1,6 +1,7 @@
+import { inVersions } from '@shared/components';
 import { formatDecimal } from '@shared/utils';
 
-import { atom, ion, simpleCount, speciesText } from '../engine/kjarnhledsla';
+import { atom, ion, protons, simpleCount, speciesText, type Species } from '../engine/kjarnhledsla';
 import type { Item } from '../items';
 import { orderItem } from './order';
 import { COVALENT } from './radii';
@@ -37,6 +38,35 @@ export const ICL_MEASURED = 232;
 
 const pm = (value: number) => `{${formatDecimal(value)} pm}`;
 
+/** NIST's rₑ for the three: 2,321 Å, 2,469 Å and 2,136 Å. */
+const MIXED = [
+  {
+    formula: 'ICl',
+    big: 'I',
+    small: 'Cl',
+    names: ['joðs', 'klórs'],
+    measured: ICL_MEASURED,
+  },
+  { formula: 'IBr', big: 'I', small: 'Br', names: ['joðs', 'bróms'], measured: 247 },
+  { formula: 'BrCl', big: 'Br', small: 'Cl', names: ['bróms', 'klórs'], measured: 214 },
+] as const;
+
+/** Two ions of ten electrons each, and what the positive one has lost. */
+const SAME_10 = [
+  {
+    minus: ion('F', -1),
+    plus: ion('Na', 1),
+    lost: 'Í natríumatómi verður gildisrafeindin fyrir +1. Jónin hefur misst þá rafeind, svo annað hvolfið er yst.',
+  },
+  {
+    minus: ion('O', -2),
+    plus: ion('Mg', 2),
+    lost: 'Í magnesíumatómi verða gildisrafeindirnar fyrir +2. Jónin hefur misst þær báðar, svo annað hvolfið er yst.',
+  },
+] as const;
+
+const ionRadius = (species: Species) => ION_RADIUS[speciesText(species) as keyof typeof ION_RADIUS];
+
 const SIZE_ENDS = { first: 'það minnsta', last: 'það stærsta' } as const;
 
 const ATOMS = ['K', 'Cl', 'Na', 'P'] as const;
@@ -49,42 +79,53 @@ const BY_RADIUS = <K extends string>(things: readonly K[], radius: Record<K, num
 const OWN_ATOM = { S: BOOK_RADIUS.S, Al: BOOK_RADIUS.Al, 'S²⁻': 170, 'Al³⁺': 68 } as const;
 const OWN_THINGS = ['S', 'Al³⁺', 'S²⁻', 'Al'] as const;
 
-const F_ION = ion('F', -1);
-const NA_ION = ion('Na', 1);
-
 export const STAERD_ITEMS: readonly Item[] = [
-  {
-    id: 'cl2',
-    kind: 'number',
-    prompt: 'Hver er radíus klóratóms?',
-    given: `Fjarlægðin milli kjarnanna í Cl₂ er ${pm(2 * BOOK_RADIUS.Cl)}.`,
-    hint: 'Kjarnarnir eru hvor í sinni miðju og atómin snertast mitt á milli þeirra.',
-    tolerance: 0,
-    fields: [{ label: 'Radíus', unit: 'pm', answer: BOOK_RADIUS.Cl }],
-    slip: ([typed]) =>
-      typed === 2 * BOOK_RADIUS.Cl
-        ? 'Þetta er öll fjarlægðin milli kjarnanna. Yfir hve mörg atóm nær hún?'
-        : typed === 4 * BOOK_RADIUS.Cl
-          ? 'Fjarlægðin milli kjarnanna er lengri en radíus eins atóms, ekki styttri.'
-          : 'Fjarlægðin milli kjarnanna er radíus annars atómsins og radíus hins samanlagt.',
-    worked: `Atómin eru eins, svo radíusinn er helmingur fjarlægðarinnar: {${2 * BOOK_RADIUS.Cl} / 2 = ${BOOK_RADIUS.Cl} pm}.`,
-  },
-  {
-    id: 'icl',
-    kind: 'number',
-    prompt: 'Hve langt er tengið í ICl, samkvæmt radíusum atómanna?',
-    given: `Radíus joðs er ${pm(BOOK_RADIUS.I)} og radíus klórs ${pm(BOOK_RADIUS.Cl)}.`,
-    hint: 'Lengd tengis er fjarlægðin milli kjarnanna tveggja.',
-    tolerance: 0,
-    fields: [{ label: 'Lengd tengis', unit: 'pm', answer: BOOK_RADIUS.I + BOOK_RADIUS.Cl }],
-    slip: ([typed]) =>
-      typed === BOOK_RADIUS.I - BOOK_RADIUS.Cl
-        ? 'Þetta er munurinn á radíusunum. Kjarnarnir eru hvor sínum megin við snertipunktinn.'
-        : typed === 2 * (BOOK_RADIUS.I + BOOK_RADIUS.Cl)
-          ? 'Þetta er breidd allrar sameindarinnar. Tengið nær aðeins frá kjarna til kjarna.'
-          : 'Tengið nær frá miðju annars atómsins að miðju hins.',
-    worked: `{${BOOK_RADIUS.I} + ${BOOK_RADIUS.Cl} = ${BOOK_RADIUS.I + BOOK_RADIUS.Cl} pm}. Mæld lengd er ${pm(ICL_MEASURED)}.`,
-  },
+  inVersions<{ symbol: 'Cl' | 'Br' | 'F'; whose: string }>(
+    'cl2',
+    [
+      { symbol: 'Cl', whose: 'klóratóms' },
+      { symbol: 'Br', whose: 'brómatóms' },
+      { symbol: 'F', whose: 'flúoratóms' },
+    ],
+    ({ symbol, whose }) => {
+      const radius = BOOK_RADIUS[symbol];
+      return {
+        prompt: `Hver er radíus ${whose}?`,
+        given: `Fjarlægðin milli kjarnanna í ${symbol}₂ er ${pm(2 * radius)}.`,
+        hint: 'Kjarnarnir eru hvor í sinni miðju og atómin snertast mitt á milli þeirra.',
+        tolerance: 0,
+        fields: [{ label: 'Radíus', unit: 'pm', answer: radius }],
+        slip: ([typed]) =>
+          typed === 2 * radius
+            ? 'Þetta er öll fjarlægðin milli kjarnanna. Yfir hve mörg atóm nær hún?'
+            : typed === 4 * radius
+              ? 'Fjarlægðin milli kjarnanna er lengri en radíus eins atóms, ekki styttri.'
+              : 'Fjarlægðin milli kjarnanna er radíus annars atómsins og radíus hins samanlagt.',
+        worked: `Atómin eru eins, svo radíusinn er helmingur fjarlægðarinnar: {${2 * radius} / 2 = ${radius} pm}.`,
+      };
+    }
+  ),
+  inVersions<(typeof MIXED)[number]>(
+    'icl',
+    MIXED,
+    ({ formula, big, small, names: [bigName, smallName], measured }) => {
+      const [r1, r2] = [BOOK_RADIUS[big], BOOK_RADIUS[small]];
+      return {
+        prompt: `Hve langt er tengið í ${formula}, samkvæmt radíusum atómanna?`,
+        given: `Radíus ${bigName} er ${pm(r1)} og radíus ${smallName} ${pm(r2)}.`,
+        hint: 'Lengd tengis er fjarlægðin milli kjarnanna tveggja.',
+        tolerance: 0,
+        fields: [{ label: 'Lengd tengis', unit: 'pm', answer: r1 + r2 }],
+        slip: ([typed]) =>
+          typed === r1 - r2
+            ? 'Þetta er munurinn á radíusunum. Kjarnarnir eru hvor sínum megin við snertipunktinn.'
+            : typed === 2 * (r1 + r2)
+              ? 'Þetta er breidd allrar sameindarinnar. Tengið nær aðeins frá kjarna til kjarna.'
+              : 'Tengið nær frá miðju annars atómsins að miðju hins.',
+        worked: `{${r1} + ${r2} = ${r1 + r2} pm}. Mæld lengd er ${pm(measured)}.`,
+      };
+    }
+  ),
   orderItem({
     ...SIZE_ENDS,
     id: 'atom-rod',
@@ -143,26 +184,27 @@ export const STAERD_ITEMS: readonly Item[] = [
       },
     ],
   },
-  {
-    id: 'f-na',
-    kind: 'number',
-    prompt: 'Hver er virk kjarnhleðsla ystu rafeindanna í F⁻ og í Na⁺?',
-    given: `Báðar jónir hafa rafeindaskipanina {1s² 2s² 2p⁶}. Notaðu einföldu aðferðina.`,
-    hint: 'Kjarnarafeindirnar eru jafnmargar í jónunum tveimur, en róteindirnar ekki.',
-    tolerance: 0,
-    fields: [F_ION, NA_ION].map((species) => ({
-      label: `Í ${speciesText(species)}`,
-      prefix: '+',
-      answer: simpleCount(species),
-    })),
-    slip: ([f, na]) =>
-      na === simpleCount(atom('Na'))
-        ? 'Í natríumatómi verður gildisrafeindin fyrir +1. Jónin hefur misst þá rafeind, svo annað hvolfið er yst.'
-        : f === na
-          ? 'Rafeindirnar eru jafnmargar, en kjarnarnir hafa ekki jafnmargar róteindir.'
-          : 'Dragðu fjölda rafeinda á fyrsta hvolfi frá fjölda róteinda í hvorri jón.',
-    worked: `F⁻: {9 − 2 = 7}. Na⁺: {11 − 2 = 9}. Na⁺ togar fastar í jafnmargar rafeindir og er minni, ${pm(ION_RADIUS['Na⁺'])} á móti ${pm(ION_RADIUS['F⁻'])}.`,
-  },
+  inVersions<(typeof SAME_10)[number]>('f-na', SAME_10, ({ minus, plus, lost }) => {
+    const [minusText, plusText] = [speciesText(minus), speciesText(plus)];
+    return {
+      prompt: `Hver er virk kjarnhleðsla ystu rafeindanna í ${minusText} og í ${plusText}?`,
+      given: `Báðar jónir hafa rafeindaskipanina {1s² 2s² 2p⁶}. Notaðu einföldu aðferðina.`,
+      hint: 'Kjarnarafeindirnar eru jafnmargar í jónunum tveimur, en róteindirnar ekki.',
+      tolerance: 0,
+      fields: [minus, plus].map((species) => ({
+        label: `Í ${speciesText(species)}`,
+        prefix: '+',
+        answer: simpleCount(species),
+      })),
+      slip: ([a, b]) =>
+        b === simpleCount(atom(plus.symbol))
+          ? lost
+          : a === b
+            ? 'Rafeindirnar eru jafnmargar, en kjarnarnir hafa ekki jafnmargar róteindir.'
+            : 'Dragðu fjölda rafeinda á fyrsta hvolfi frá fjölda róteinda í hvorri jón.',
+      worked: `${minusText}: {${protons(minus)} − 2 = ${simpleCount(minus)}}. ${plusText}: {${protons(plus)} − 2 = ${simpleCount(plus)}}. ${plusText} togar fastar í jafnmargar rafeindir og er minni, ${pm(ionRadius(plus))} á móti ${pm(ionRadius(minus))}.`,
+    };
+  }),
   orderItem({
     // Jónir eru kvenkyns: `Ýttu fyrst á þá minnstu`, `sú minnsta á að vera fyrst`.
     first: 'þá minnstu',

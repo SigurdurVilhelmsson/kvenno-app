@@ -1,3 +1,4 @@
+import { inVersions } from '@shared/components';
 import { formatDecimal } from '@shared/utils';
 
 import {
@@ -75,11 +76,30 @@ export function slaterSlip(typed: number, species: Species): string {
   return 'Margfaldaðu hvern fjölda með sinni tölu, leggðu saman og dragðu summuna frá fjölda róteinda.';
 }
 
-const dative: Record<string, string> = {
+/** The atoms of each pair of items, one for each version. All four lists are of atoms the class
+ * meets, and both items of a pair turn together, since the second goes on from the first. */
+const SETS = [
+  ['O', 'N', 'C'],
+  ['Na', 'Mg', 'Al'],
+  ['Si', 'P', 'S'],
+  ['K', 'Ca'],
+] as const;
+
+export const SLATER_ATOMS = SETS.flat();
+type SlaterAtom = (typeof SLATER_ATOMS)[number];
+
+const dative: Record<SlaterAtom, string> = {
   O: 'súrefnisatómi',
+  N: 'nituratómi',
+  C: 'kolefnisatómi',
   Na: 'natríumatómi',
+  Mg: 'magnesíumatómi',
+  Al: 'álatómi',
   Si: 'kísilatómi',
+  P: 'fosfóratómi',
+  S: 'brennisteinsatómi',
   K: 'kalíumatómi',
+  Ca: 'kalsíumatómi',
 };
 
 const PLACES_HINT =
@@ -87,45 +107,46 @@ const PLACES_HINT =
 const VALUE_HINT =
   'Skermunin S fæst með því að margfalda hvern fjölda með sinni tölu og leggja saman. Virka kjarnhleðslan er róteindir − S.';
 
-function atomItems(symbol: string): [NumberItem, NumberItem] {
-  const species = atom(symbol);
-  const counts = screening(species);
-  const s = screenedBy(counts);
+function atomItems(symbols: (typeof SETS)[number]): [NumberItem, NumberItem] {
+  const [first, ...others]: readonly SlaterAtom[] = symbols;
+  const sets: [SlaterAtom, ...SlaterAtom[]] = [first, ...others];
   return [
-    {
-      id: `${symbol}-hvolf`,
-      kind: 'number',
-      prompt: `Hve margar rafeindir skerma eina gildisrafeind í ${dative[symbol]}?`,
-      given: `Rafeindaskipan: {${configText(species)}}`,
-      hint: PLACES_HINT,
-      tolerance: 0,
-      fields: PLACES.map(({ id, name }) => ({
-        label: name,
-        unit: `× ${two(SCREENS[id])}`,
-        answer: counts[id],
-      })),
-      slip: (entries) => placesSlip(entries, species),
-      worked: `Hinar rafeindirnar eru ${counts.same + counts.next + counts.deeper}: ${counts.same} á sama hvolfi, ${counts.next} á næsta fyrir innan og ${counts.deeper} enn innar.`,
-    },
-    {
-      id: `${symbol}-tala`,
-      kind: 'number',
-      prompt: `Hver er virk kjarnhleðsla gildisrafeindar í ${dative[symbol]} eftir reglu Slaters?`,
-      given: `${protons(species)} róteindir og {S = ${sumText(counts)}}`,
-      hint: VALUE_HINT,
-      tolerance: SLATER_TOLERANCE,
-      fields: [{ label: 'Virk kjarnhleðsla', prefix: '+', answer: slater(species) }],
-      slip: ([typed]) => slaterSlip(typed, species),
-      worked: `{S = ${two(s)}} og {${protons(species)} − ${two(s)} = ${two(slater(species))}}. Einfalda aðferðin gefur ${simpleCount(species)}.`,
-    },
+    inVersions(`${first}-hvolf`, sets, (symbol) => {
+      const species = atom(symbol);
+      const counts = screening(species);
+      return {
+        prompt: `Hve margar rafeindir skerma eina gildisrafeind í ${dative[symbol]}?`,
+        given: `Rafeindaskipan: {${configText(species)}}`,
+        hint: PLACES_HINT,
+        tolerance: 0,
+        fields: PLACES.map(({ id, name }) => ({
+          label: name,
+          unit: `× ${two(SCREENS[id])}`,
+          answer: counts[id],
+        })),
+        slip: (entries) => placesSlip(entries, species),
+        worked: `Hinar rafeindirnar eru ${counts.same + counts.next + counts.deeper}: ${counts.same} á sama hvolfi, ${counts.next} á næsta fyrir innan og ${counts.deeper} enn innar.`,
+      };
+    }),
+    inVersions(`${first}-tala`, sets, (symbol) => {
+      const species = atom(symbol);
+      const counts = screening(species);
+      const s = screenedBy(counts);
+      return {
+        prompt: `Hver er virk kjarnhleðsla gildisrafeindar í ${dative[symbol]} eftir reglu Slaters?`,
+        given: `${protons(species)} róteindir og {S = ${sumText(counts)}}`,
+        hint: VALUE_HINT,
+        tolerance: SLATER_TOLERANCE,
+        fields: [{ label: 'Virk kjarnhleðsla', prefix: '+', answer: slater(species) }],
+        slip: ([typed]) => slaterSlip(typed, species),
+        worked: `{S = ${two(s)}} og {${protons(species)} − ${two(s)} = ${two(slater(species))}}. Einfalda aðferðin gefur ${simpleCount(species)}.`,
+      };
+    }),
   ];
 }
 
 export const SLATER_ITEMS: readonly Item[] = [
-  ...atomItems('O'),
-  ...atomItems('Na'),
-  ...atomItems('Si'),
-  ...atomItems('K'),
+  ...SETS.flatMap(atomItems),
   {
     id: 'takmork',
     kind: 'choice',
@@ -151,5 +172,3 @@ export const SLATER_ITEMS: readonly Item[] = [
     ],
   },
 ];
-
-export const SLATER_ATOMS = ['O', 'Na', 'Si', 'K'] as const;
