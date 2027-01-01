@@ -8,6 +8,7 @@ const NAMES: Record<string, string> = {
   '/efnafraedi/1-ar': 'Efnafræði, 1. ár',
   '/efnafraedi/2-ar': 'Efnafræði, 2. ár',
   '/efnafraedi/3-ar': 'Efnafræði, 3. ár',
+  '/efnafraedi/nidurstodur': 'Mínar niðurstöður',
   '/efnafraedi/val': 'Valgreinar í efnafræði',
   '/efnafraedi/f-bekkir': 'Efnafræði fyrir félags- og hugvísindabraut',
 };

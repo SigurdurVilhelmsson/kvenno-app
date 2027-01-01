@@ -16,6 +16,7 @@ import { ChemistryHub } from './pages/ChemistryHub';
 import { ComingSoon } from './pages/ComingSoon';
 import { GamesHub } from './pages/GamesHub';
 import { Home } from './pages/Home';
+import { MyResults } from './pages/MyResults';
 import { NotFound } from './pages/NotFound';
 
 export function App() {
@@ -45,6 +46,7 @@ export function App() {
             <Route path="/efnafraedi/1-ar/games" element={<GamesHub year="1-ar" />} />
             <Route path="/efnafraedi/2-ar/games" element={<GamesHub year="2-ar" />} />
             <Route path="/efnafraedi/3-ar/games" element={<GamesHub year="3-ar" />} />
+            <Route path="/efnafraedi/nidurstodur" element={<MyResults />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Container>

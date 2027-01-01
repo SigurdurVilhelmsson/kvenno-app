@@ -15,7 +15,6 @@ import { useEscapeKey } from '@shared/hooks';
 import {
   countForm,
   formatDecimal,
-  formatScientific,
   revealSpan,
   shuffleArray,
   useArmedSince,
@@ -44,6 +43,7 @@ import {
   distinctSlips,
   type Slip,
 } from '../utils/slips';
+import { threeFigures } from '../utils/threeFigures';
 import { AnswerField, ToolButton } from './AnswerField';
 import { PeriodicTable } from './PeriodicTable';
 import { WorkedText } from './WorkedText';
@@ -106,18 +106,9 @@ function sigfig(n: number, f: number): number {
   return Math.round(n * mag) / mag;
 }
 
-/**
- * A result as a student reads it: four significant figures, Icelandic decimal
- * comma, and Avogadro-scale values as `1,204 × 10²⁴` — which
- * `parseScientificAnswer` reads back, superscripts and all.
- */
-function fmt(n: number): string {
-  return Math.abs(n) >= 1e6 ? formatScientific(n, 4) : formatDecimal(sigfig(n, 4));
-}
-
 /** The answer as the verdict prints it, with its unit. */
 export function answerLabel(problem: Problem): string {
-  return `${fmt(problem.correctAnswer)} ${problem.unit}`;
+  return `${threeFigures(problem.correctAnswer)} ${problem.unit}`;
 }
 
 /**
@@ -218,7 +209,7 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
         },
       ]),
       questionText: `Hversu mörg mól eru í ${formatDecimal(m)} g af ${label}?`,
-      solutionSteps: `Mólmassi ${c.formula}: ${fmtMolarMass(M)} g/mól\n${formatDecimal(m)} g × (1 mól / ${fmtMolarMass(M)} g) = ${fmt(ans)} mól\nEiningin g styttist út og mól verður eftir.`,
+      solutionSteps: `Mólmassi ${c.formula}: ${fmtMolarMass(M)} g/mól\n${formatDecimal(m)} g × (1 mól / ${fmtMolarMass(M)} g) = ${threeFigures(ans)} mól\nEiningin g styttist út og mól verður eftir.`,
     };
   }
   if (type === 'moles_to_mass') {
@@ -241,7 +232,7 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
         },
       ]),
       questionText: `Hve mörg grömm eru ${formatDecimal(n)} mól af ${label}?`,
-      solutionSteps: `Mólmassi ${c.formula}: ${fmtMolarMass(M)} g/mól\n${formatDecimal(n)} mól × (${fmtMolarMass(M)} g / 1 mól) = ${fmt(ans)} g\nEiningin mól styttist út og g verður eftir.`,
+      solutionSteps: `Mólmassi ${c.formula}: ${fmtMolarMass(M)} g/mól\n${formatDecimal(n)} mól × (${fmtMolarMass(M)} g / 1 mól) = ${threeFigures(ans)} g\nEiningin mól styttist út og g verður eftir.`,
     };
   }
   if (type === 'moles_to_particles') {
@@ -265,7 +256,7 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
         },
       ]),
       questionText: `Hversu margar ${particles} eru í ${formatDecimal(n)} ${countForm(n, 'móli', 'mólum')} af ${label}?`,
-      solutionSteps: `${formatDecimal(n)} mól × (6,022 × 10²³ ${particles} / 1 mól) = ${fmt(ans)} ${particles}\nEiningin mól styttist út.`,
+      solutionSteps: `${formatDecimal(n)} mól × (6,022 × 10²³ ${particles} / 1 mól) = ${threeFigures(ans)} ${particles}\nEiningin mól styttist út.`,
     };
   }
   if (type === 'moles_to_element_atoms') {
@@ -306,7 +297,7 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
       ]),
       questionText: `Hversu mörg ${atomWord(element.symbol)} (${element.symbol}) eru í ${formatDecimal(n)} ${countForm(n, 'móli', 'mólum')} af ${label}?`,
       // Each `mól` says what it is a mole of, so that the two that cancel can be told apart.
-      solutionSteps: `Í hverri ${c.ionic ? 'formúlueiningu' : 'sameind'} af ${c.formula} eru ${element.count} ${element.symbol}-atóm.\n${formatDecimal(n)} mól ${c.formula} × (${element.count} mól ${element.symbol} / 1 mól ${c.formula}) × (6,022 × 10²³ atóm / 1 mól ${element.symbol}) = ${fmt(ans)} atóm\nEiningarnar mól ${c.formula} og mól ${element.symbol} styttast út.`,
+      solutionSteps: `Í hverri ${c.ionic ? 'formúlueiningu' : 'sameind'} af ${c.formula} eru ${element.count} ${element.symbol}-atóm.\n${formatDecimal(n)} mól ${c.formula} × (${element.count} mól ${element.symbol} / 1 mól ${c.formula}) × (6,022 × 10²³ atóm / 1 mól ${element.symbol}) = ${threeFigures(ans)} atóm\nEiningarnar mól ${c.formula} og mól ${element.symbol} styttast út.`,
     };
   }
 
@@ -336,7 +327,7 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
           },
         ]),
         questionText: `Hve margir lítrar eru ${formatDecimal(n)} mól af ${label} við ${STP_LABEL}?`,
-        solutionSteps: `${formatDecimal(n)} mól × (${formatDecimal(STANDARD_MOLAR_VOLUME)} L / 1 mól) = ${fmt(ans)} L\nEiningin mól styttist út. Stuðullinn 22,4 L/mól gildir aðeins um gas.`,
+        solutionSteps: `${formatDecimal(n)} mól × (${formatDecimal(STANDARD_MOLAR_VOLUME)} L / 1 mól) = ${threeFigures(ans)} L\nEiningin mól styttist út. Stuðullinn 22,4 L/mól gildir aðeins um gas.`,
       };
     }
 
@@ -359,7 +350,7 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
         },
       ]),
       questionText: `Hversu mörg mól eru í ${formatDecimal(volume)} L af ${label} við ${STP_LABEL}?`,
-      solutionSteps: `${formatDecimal(volume)} L × (1 mól / ${formatDecimal(STANDARD_MOLAR_VOLUME)} L) = ${fmt(ans)} mól\nEiningin L styttist út. Stuðullinn 22,4 L/mól gildir aðeins um gas.`,
+      solutionSteps: `${formatDecimal(volume)} L × (1 mól / ${formatDecimal(STANDARD_MOLAR_VOLUME)} L) = ${threeFigures(ans)} mól\nEiningin L styttist út. Stuðullinn 22,4 L/mól gildir aðeins um gas.`,
     };
   }
 
@@ -384,7 +375,7 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
       },
     ]),
     questionText: `Hversu mörg mól eru ${formatDecimal(coeff)} × 10²³ sameindir?`,
-    solutionSteps: `${formatDecimal(coeff)} × 10²³ sameindir × (1 mól / 6,022 × 10²³ sameindir) = ${fmt(ans)} mól\nEiningin sameindir styttist út.`,
+    solutionSteps: `${formatDecimal(coeff)} × 10²³ sameindir × (1 mól / 6,022 × 10²³ sameindir) = ${threeFigures(ans)} mól\nEiningin sameindir styttist út.`,
   };
 }
 
@@ -527,6 +518,9 @@ export function Level2({ title, onBack, onComplete, initialProgress }: Level2Pro
                   <li>fjöldi móla × {formatDecimal(STANDARD_MOLAR_VOLUME)} L/mól = rúmmál gass</li>
                 </ul>
               </InfoBox>
+              <p className="text-sm text-warm-700">
+                Svörin eru gefin með þremur markverðum stöfum.
+              </p>
               <InfoBox kind="watch">
                 <p>
                   Síðasta jafnan gildir aðeins um gas og aðeins við STP. Það eru staðalaðstæður: 0

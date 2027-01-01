@@ -11496,6 +11496,20 @@ dissolves where the Haber and contact processes stood a third and a second time.
       practice says both on its page and uses U after that.
 - [ ] On a real phone: draw NO₃⁻ with the double bond at each O.
 
+### C115. A page of results, and three figures in Mólhugtakið (2027-01-01)
+
+Numbers 11 and 17 of the independent review. `/efnafraedi/nidurstodur`, `Mínar niðurstöður`, linked at
+the foot of the chemistry page, lists the best result of every section finished in this browser, to
+show, print or save as a PDF. Every `ResultScreen` notes its result (`packages/shared/utils/results.ts`).
+Nothing is sent or stored on a server, and a name typed on the page is printed and not kept. Part 2 of
+Mólhugtakið printed four figures from data of three or fewer; it now prints three and says so.
+
+- [ ] Read the page's drafted text (`apps/landing/src/pages/MyResults.tsx`) and the line under the
+      three equations in part 2 of Mólhugtakið.
+- [ ] The list starts empty: results from before this was deployed are not in it.
+- [ ] On a shared school computer the list holds everybody's results. Is `Eyða listanum` enough?
+- [ ] Print it from a phone and from a laptop, and from Safari.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)
