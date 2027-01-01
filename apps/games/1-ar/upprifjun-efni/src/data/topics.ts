@@ -109,31 +109,31 @@ const ACCURACY = topic(
   'accuracy',
   pick({
     id: 'naekvaemni-vog',
-    prompt: '50,0 g lóð er vigtað þrisvar: 48,1 g, 48,0 g og 48,1 g. Hvernig eru mælingarnar?',
+    prompt: '50,0 g lóð er vigtað þrisvar: 48,1 g, 48,0 g og 48,1 g. Hvað einkennir mælingarnar?',
     hint: 'Hittni segir hve nálægt réttu gildi mælingin er. Nákvæmni segir hve svipaðar mælingarnar eru.',
     right: [
-      'Nákvæmar en ekki hittnar',
+      'Nákvæmni en ekki hittni',
       'Mælingarnar eru næstum eins, en allar um 2 g undir réttu gildi. Vogin er líklega vitlaust stillt.',
     ],
     wrong: [
-      ['Hittnar en ekki nákvæmar', 'Berðu tölurnar saman við 50,0 g. Eru þær nálægt því?'],
-      ['Bæði hittnar og nákvæmar', 'Mælingarnar eru líkar hver annarri. En eru þær réttar?'],
-      ['Hvorki hittnar né nákvæmar', 'Hve mikið munar á hæstu og lægstu mælingunni?'],
+      ['Hittni en ekki nákvæmni', 'Berðu tölurnar saman við 50,0 g. Eru þær nálægt því?'],
+      ['Bæði hittni og nákvæmni', 'Mælingarnar eru líkar hver annarri. En eru þær réttar?'],
+      ['Hvorki hittni né nákvæmni', 'Hve mikið munar á hæstu og lægstu mælingunni?'],
     ],
   }),
   pick({
     id: 'naekvaemni-hiti',
     prompt:
-      'Suðumark vatns mælist 97 °C, 103 °C og 100 °C. Rétt gildi er 100 °C. Hvernig eru mælingarnar saman?',
+      'Suðumark vatns mælist 97 °C, 103 °C og 100 °C. Rétt gildi er 100 °C. Hvað einkennir mælingarnar saman?',
     hint: 'Skoðaðu meðaltalið og dreifinguna hvort í sínu lagi.',
     right: [
-      'Hittnar en ekki nákvæmar',
+      'Hittni en ekki nákvæmni',
       'Meðaltalið er 100 °C, sem er rétt gildi, en mælingarnar eru dreifðar.',
     ],
     wrong: [
-      ['Nákvæmar en ekki hittnar', 'Hvert er meðaltalið? Og eru mælingarnar líkar?'],
-      ['Bæði hittnar og nákvæmar', 'Hve mikið munar á hæstu og lægstu mælingunni?'],
-      ['Hvorki hittnar né nákvæmar', 'Reiknaðu meðaltalið og berðu það saman við rétt gildi.'],
+      ['Nákvæmni en ekki hittni', 'Hvert er meðaltalið? Og eru mælingarnar líkar?'],
+      ['Bæði hittni og nákvæmni', 'Hve mikið munar á hæstu og lægstu mælingunni?'],
+      ['Hvorki hittni né nákvæmni', 'Reiknaðu meðaltalið og berðu það saman við rétt gildi.'],
     ],
   }),
   pick({

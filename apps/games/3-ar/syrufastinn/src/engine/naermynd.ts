@@ -1,7 +1,7 @@
 import type { GlyphText, ParticleCounts } from '@shared/components/ParticleBeaker';
 
-import { solveWeakAcid } from './ka';
 import { WEAK_ACIDS, type WeakAcid } from '../data/acids';
+import { solveWeakAcid } from './ka';
 
 /**
  * The chemistry behind this game's Nærmynd: the same weak acid at three

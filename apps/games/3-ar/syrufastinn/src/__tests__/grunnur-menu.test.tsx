@@ -87,7 +87,9 @@ describe('the menu card of Sýrur, basar og pH', () => {
       'kanna',
       'naermynd',
       'skilja',
+      'rodun',
       'aefa',
+      'upphaf',
       'beita',
     ]);
   });

@@ -6,6 +6,7 @@ import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { RodunScreen, UpphafScreen } from './components/Aefingar';
 import { ApplyScreen } from './components/ApplyScreen';
 import { ExploreScreen } from './components/ExploreScreen';
 import { GrunnurScreen } from './components/GrunnurScreen';
@@ -14,13 +15,32 @@ import { PracticeScreen } from './components/PracticeScreen';
 import { UnderstandScreen } from './components/UnderstandScreen';
 import { GRUNNUR_SUBTITLE, GRUNNUR_TITLE } from './data/grunnur';
 import { PRACTICE_PROBLEMS } from './data/problems';
+import { RODUN_CARD, RODUN_TITLE } from './data/rodun';
+import { UPPHAF_CARD, UPPHAF_TITLE } from './data/upphafsstyrkur';
 import './styles.css';
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS = ['menu', 'naermynd', 'grunnur', 'kanna', 'skilja', 'aefa', 'beita'] as const;
+const SCREENS = [
+  'menu',
+  'naermynd',
+  'grunnur',
+  'kanna',
+  'skilja',
+  'rodun',
+  'aefa',
+  'upphaf',
+  'beita',
+] as const;
 type Screen = (typeof SCREENS)[number];
 /** The sections that end in a count: the practice before the phases, and two of the phases. */
-type Counted = 'grunnur' | 'aefa' | 'beita';
+type Counted = 'grunnur' | 'rodun' | 'aefa' | 'upphaf' | 'beita';
+const COUNTED: readonly Screen[] = [
+  'grunnur',
+  'rodun',
+  'aefa',
+  'upphaf',
+  'beita',
+] satisfies Counted[];
 
 interface Progress {
   completed: Screen[];
@@ -29,6 +49,14 @@ interface Progress {
 }
 
 const NUMBER_WORDS = ['Núll', 'Eitt', 'Tvö', 'Þrjú', 'Fjögur', 'Fimm', 'Sex', 'Sjö', 'Átta', 'Níu'];
+
+/** The practice that follows a part (2027-01-01): what the course's tests ask of it. */
+const PRACTICE_AFTER: Partial<
+  Record<Screen, { id: 'rodun' | 'upphaf'; icon: string; title: string; subtitle: string }>
+> = {
+  skilja: { id: 'rodun', icon: '📶', title: RODUN_TITLE, subtitle: RODUN_CARD },
+  aefa: { id: 'upphaf', icon: '⏪', title: UPPHAF_TITLE, subtitle: UPPHAF_CARD },
+};
 
 const PHASES: {
   id: Screen;
@@ -104,12 +132,26 @@ function App() {
 
   /** What a phase's menu card says: a count where the phase has one, `Lokið` where it has not. */
   const resultOf = (phase: Screen): string | null => {
-    const counted =
-      phase === 'grunnur' || phase === 'aefa' || phase === 'beita'
-        ? progress.results?.[phase]
-        : undefined;
+    const counted = COUNTED.includes(phase) ? progress.results?.[phase as Counted] : undefined;
     if (counted) return `${counted.correct} af ${counted.total} rétt`;
     return completed.includes(phase) ? 'Lokið' : null;
+  };
+
+  const practiceCard = (after: Screen) => {
+    const practice = PRACTICE_AFTER[after];
+    if (!practice) return null;
+    const { id, icon, title, subtitle } = practice;
+    return (
+      <MenuCard
+        tone="aefing"
+        icon={icon}
+        title={title}
+        subtitle={subtitle}
+        result={resultOf(id)}
+        data-phase-card={id}
+        onClick={() => openSection(id)}
+      />
+    );
   };
 
   const backToMenu = useCallback(() => setScreen('menu'), [setScreen]);
@@ -212,6 +254,7 @@ function App() {
                         onClick={() => openSection('naermynd')}
                       />
                     )}
+                    {practiceCard(phase.id)}
                   </Fragment>
                 ))}
               </div>
@@ -318,6 +361,20 @@ function App() {
         {screen === 'skilja' && (
           <UnderstandScreen
             onComplete={() => markCompleted('skilja', 'aefa')}
+            onBack={backToMenu}
+          />
+        )}
+
+        {screen === 'rodun' && (
+          <RodunScreen
+            onComplete={(correct, total) => recordResult('rodun', correct, total)}
+            onBack={backToMenu}
+          />
+        )}
+
+        {screen === 'upphaf' && (
+          <UpphafScreen
+            onComplete={(correct, total) => recordResult('upphaf', correct, total)}
             onBack={backToMenu}
           />
         )}

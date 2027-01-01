@@ -16,18 +16,29 @@ import { useScreenTop } from '@shared/utils';
 import { AefaScreen } from './components/AefaScreen';
 import { BeitaScreen } from './components/BeitaScreen';
 import { BotnfallScreen } from './components/BotnfallScreen';
+import { GrammScreen } from './components/GrammScreen';
 import { KannaScreen } from './components/KannaScreen';
 import { NaermyndScreen } from './components/NaermyndScreen';
 import { SkiljaScreen } from './components/SkiljaScreen';
 import { TITLE as BOTNFALL_TITLE } from './data/botnfall';
+import { GRAMM_CARD, GRAMM_TITLE } from './data/gramm';
 import './styles.css';
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS = ['menu', 'botnfall', 'naermynd', 'kanna', 'skilja', 'aefa', 'beita'] as const;
+const SCREENS = [
+  'menu',
+  'botnfall',
+  'naermynd',
+  'kanna',
+  'skilja',
+  'aefa',
+  'gramm',
+  'beita',
+] as const;
 type Screen = (typeof SCREENS)[number];
 
 /** The two phases that end in a count. */
-type Counted = 'aefa' | 'beita';
+type Counted = 'aefa' | 'gramm' | 'beita';
 
 interface Progress {
   completed: Screen[];
@@ -118,7 +129,10 @@ function App() {
 
   /** What a phase's menu card says: a count where the phase has one, `Lokið` where it has not. */
   const resultOf = (phase: Screen): string | null => {
-    const counted = phase === 'aefa' || phase === 'beita' ? progress.results?.[phase] : undefined;
+    const counted =
+      phase === 'aefa' || phase === 'gramm' || phase === 'beita'
+        ? progress.results?.[phase]
+        : undefined;
     if (counted) return `${counted.correct} af ${counted.total} rétt`;
     return completed.includes(phase) ? 'Lokið' : null;
   };
@@ -223,6 +237,18 @@ function App() {
                         title="Nærmynd"
                         subtitle="Sjáðu jónirnar sjálfar: í mettaðri lausn, þegar tveimur lausnum er blandað og í Mohr-títrun, þar sem klóríð er mælt."
                         onClick={() => setScreen('naermynd')}
+                      />
+                    )}
+                    {/* Part 2's practice (2027-01-01): the forms the course's tests use. */}
+                    {phase.id === 'aefa' && (
+                      <MenuCard
+                        tone="aefing"
+                        icon="⚖️"
+                        title={GRAMM_TITLE}
+                        subtitle={GRAMM_CARD}
+                        result={resultOf('gramm')}
+                        data-phase-card="gramm"
+                        onClick={() => setScreen('gramm')}
                       />
                     )}
                   </Fragment>
@@ -347,6 +373,13 @@ function App() {
         {screen === 'aefa' && (
           <AefaScreen
             onComplete={(correct, total) => recordResult('aefa', correct, total)}
+            onBack={backToMenu}
+          />
+        )}
+
+        {screen === 'gramm' && (
+          <GrammScreen
+            onComplete={(correct, total) => recordResult('gramm', correct, total)}
             onBack={backToMenu}
           />
         )}
