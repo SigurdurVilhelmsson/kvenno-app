@@ -4640,11 +4640,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      // All eight answered wrong once and left with Næsta: the result screen.
+      // All six answered wrong once and left with Næsta: the result screen.
       name: 'Hitastig — niðurstöður',
       steps: [
         { css: '[data-level-card="temperature"]' },
-        ...Array.from({ length: 7 }, (): ScreenStep[] => [
+        ...Array.from({ length: 5 }, (): ScreenStep[] => [
           { fill: ['#temperature-answer', '0'] },
           { wait: 250 },
           { clickRole: ['button', 'Athuga'] },

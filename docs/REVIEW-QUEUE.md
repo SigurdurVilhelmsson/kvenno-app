@@ -11524,6 +11524,8 @@ Siggi answered questions 2 to 10 of the morning list with yes; the lab reports q
   Icelandic book's.
 - **Helmingunartími has a sixth part, `6. Geislaskammtur`** (seven items): Gy, Sv, rad and rem, RBE,
   and what lowers a dose.
+- **Einingagreining is shorter.** Part 2 has 10 problems (17 before), part 3 draws 8 of 27 (12 of 41) and Hitastig 6 (8), four of them between °C and K. The kitchen, sport and travel scenarios are
+  gone; nm, µm, µg and cm³ came in.
 - **No change:** the worksheets' words, the first weeks of Year 1, the electives' place on the Year 3
   page, and the name `áttureglan`.
 
@@ -11531,6 +11533,8 @@ Siggi answered questions 2 to 10 of the morning list with yes; the lab reports q
       `Gibbs-orka`. Read the menu once.
 - [ ] Read the drafted Icelandic of the two new parts: `galvaniker/src/data/rafhlodur.ts` and
       `helmingunartimi/src/data/skammtur.ts`, with their teaching pages.
+- [ ] Read the new problems of Einingagreining: L2-18 to L2-21 in `src/data/problems.ts` and L3-CHEM-1
+      to L3-CHEM-4 in `src/data/challenges.ts`.
 - [ ] RBE for alfa radiation is the book's 10. Radiation protection uses 20. The tasks print the value
       they use, so a student is not marked on remembering it.
 

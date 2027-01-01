@@ -533,6 +533,12 @@ Plan file: `logical-wandering-llama.md` — the Y1/Y2/Y3 iterative review cycle.
 **Year 2:** hess-law, kinetics, lewis-structures, vsepr-geometry, intermolecular-forces, organic-nomenclature, redox-reactions, rafeindabygging, upprifjun-orka
 **Year 3:** ph-titration, gas-law-challenge, jafnvaegisfasti, equilibrium-shifter, syrufastinn, thermodynamics-predictor, buffer-recipe-creator, leysnijafnvaegi, and for the elective EFNA3RL05 lotubundnir-eiginleikar, galvaniker, rafgreining, kjarnahvorf, helmingunartimi, kjarnorka; and for the elective EFNA3LÍ05 lifraen-efnahvorf, hendni, sykrur, fituefni, protein
 
+**2027-01-01, Siggi's answers to the morning list** (`docs/REVIEW-QUEUE.md` C116): `equilibrium-shifter`
+is now `Hliðrun jafnvægis` (was Jafnvægisstjóri) and `thermodynamics-predictor` `Gibbs-orka` (was
+Varmafræði spámaður); folders and addresses are unchanged. `3-ar/galvaniker` has a part on batteries
+and fuel cells, `3-ar/helmingunartimi` one on radiation dose, and `1-ar/dimensional-analysis` is
+shorter, on the units of the course. Notes below that give its counts, or a game its old name, are from before.
+
 **Two of them are mixed reviews (2026-12-30), one for each spring course:** `1-ar/upprifjun-mol`
 (EFNA2MH03) and `2-ar/upprifjun-orka` (EFNA2EH05), each with a set for the practice exam and one for
 the final. `ReviewSection` in `packages/shared/components/Sections/` asks one item of every topic in a

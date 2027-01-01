@@ -19,17 +19,17 @@ switcher out.
 An opening, three numbered parts and six other sections, none gated (Siggi's ruling, 2026-08-29; `__tests__/no-level-gating.test.ts` scans the
 source for any level being opened or locked). There is no timed mode.
 
-| Part | Menu name                | What it asks                                                                                                                                                                                                        |
-| ---- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | Umreiknistuðlar          | 6 hands-on challenges, no arithmetic: equivalence (1000 mL = 1 L), building a factor, cancelling mL → L, factor orientation km → m, chains mg → kg and klst → s. Each waits until it is solved                      |
-| 2    | Stuðlar í keðju          | All 17 problems of `data/problems.ts` in order (5 one-step, then 7 medium and 5 advanced of one or two steps): build the chain from shuffled factors and distractors, by drag or a button list, then type the value |
-| –    | Markverðir stafir        | The four counting rules worked, then 6 counting items (buttons 1–5), 5 roundings typed as digits and an optional power of ten, and 5 arithmetic items (buttons 0–4) on the × and + rules                            |
-| 3    | Lengri dæmi og villuleit | 12 items drawn from a pool of 41 (`utils/level3Run.ts`), each with an optional written explanation: 15 synthesis, 10 real-world, 6 derivation, 5 efficiency, 3 error analysis, 2 reverse                            |
+| Part | Menu name                | What it asks                                                                                                                                                                                                    |
+| ---- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Umreiknistuðlar          | 6 hands-on challenges, no arithmetic: equivalence (1000 mL = 1 L), building a factor, cancelling mL → L, factor orientation km → m, chains mg → kg and klst → s. Each waits until it is solved                  |
+| 2    | Stuðlar í keðju          | All 10 problems of `data/problems.ts` in order (3 one-step, then medium and advanced of one or two steps): build the chain from shuffled factors and distractors, by drag or a button list, then type the value |
+| –    | Markverðir stafir        | The four counting rules worked, then 6 counting items (buttons 1–5), 5 roundings typed as digits and an optional power of ten, and 5 arithmetic items (buttons 0–4) on the × and + rules                        |
+| 3    | Lengri dæmi og villuleit | 8 items drawn from a pool of 27 (`utils/level3Run.ts`), each with an optional written explanation: 9 synthesis, 5 real-world, 4 error analysis, 3 derivation, 3 efficiency, 3 reverse                           |
 
 **Grading.** Typed values are `type="text"` with `inputMode="decimal"` (`DECIMAL_INPUT_PROPS`) and
 read with `parseStudentNumber`, re-exported from `src/utils/grading.ts`. Parts 2 and 3 grade on a
 **1 % relative tolerance** (`RELATIVE_TOLERANCE` and `isAnswerCorrect` in `grading.ts`); part 3's
-real-world items, all ten of which set `requireInteger`, take the exact whole number. Part 2 grades
+real-world items, all five of which set `requireInteger`, take the exact whole number. Part 2 grades
 the chain as a multiset of factors, so the right factors in any order are right. Markverðir stafir's roundings
 are graded exactly, never within a tolerance, and on value **and** figure count (`checkWritten` in
 `Level0SigFigs.tsx`). Part 3's one scientific-notation item (L3-6, the speed of light) takes Markverðir stafir's
@@ -41,6 +41,15 @@ not compared). Part 1 cannot end wrong and ends `Lokið`. Progress is under the 
 `dimensional-analysis-progress` (`useGameProgress` in `App.tsx`): `completed` for part 1 and for
 levels finished before counts were kept, whose cards read `Lokið`, `kvardarCompleted` for the
 opening, and a `…Correct`/`…Total` pair for Markverðir stafir and parts 2 and 3, the three practices and the bench.
+
+## Shorter, on the units of the course (2027-01-01)
+
+Siggi's yes to shortening the game. Part 2 went from 17 problems to 10 and part 3 from 12 of 41 to
+8 of 27; Hitastig went from eight items to six. The kitchen, sport and travel scenarios, in miles,
+ounces and cups, are gone. In their place are nm, µm, µg, cm³ and g/cm³. Part 3 keeps the pharmacy
+items and two on density, and all six kinds of item still come up in every run. Tveir kvarðar keeps
+its inches, since the factor is what the student finds there. History notes below give the counts
+as they stood.
 
 ## The one interface (2026-12-22)
 
@@ -62,10 +71,10 @@ right value did not change, with the one exception named under part 3. What did:
   which kind of digit to look at again; the rule it broke and the answer come with the second.
 - **Part 1** keeps its six hands-on challenges, each solved before the next, so it ends `Lokið`.
   Its result screen lists what the level taught. Hints open with `Vísbending`.
-- **Part 2** is a counted run of the 17 problems. The chain and the number stay on screen, locked,
+- **Part 2** is a counted run of the 10 problems. The chain and the number stay on screen, locked,
   under the verdict. The second wrong try prints the chain: `Rétt svar: 500 mg × (1 g / 1000 mg) =
 0,5 g.` The 80 % mastery sentence is gone.
-- **Part 3** is a counted run of 12. The composite score (answer, method, explanation length,
+- **Part 3** is a counted run of 8. The composite score (answer, method, explanation length,
   efficiency) and its mastery line are gone, and with them `scoreExplanation` and
   `calculateCompositeScore`: an item is right or it is not. **An efficiency item now counts only
   with the shortest path chosen and the right number**; before, the number alone carried most of
@@ -242,10 +251,10 @@ solved (`level1-run.test.tsx`). The auto-hint counts wrong tries only (decision 
 L2-17 (m³ → cm³) follow book ch01/m68683: the factor is the length factor squared or cubed
 (`10000 cm² / 1 m²`, `1000000 cm³ / 1 m³`). Each carries its own `distractors`, the unsquared
 factor among them, which `generateDistractors` offers first, so the slip the problem is about is
-always on the tray. Both are medium, so part 2 has 17 problems.
+always on the tray. Both are medium.
 
 **Hitastig, a practice beside the levels (2026-11-15, year-1 plan item 14).** Converting between
-°C, K and °F, from book ch01/m68683: twelve numbers the book itself converts, eight per run
+°C, K and °F, from book ch01/m68683: twelve numbers the book itself converts or states, six per run: four between °C and K, one to °F and one from it
 (`src/data/temperature.ts`, `src/components/Temperature.tsx`). Temperature is the chapter's one
 conversion that is not a factor (°C and °F do not share a zero, y = mx + b), so it is not a chain
 and not a level: the menu shows it as a dashed `Æfing` card, with the latest run as `N af M rétt`
@@ -302,13 +311,13 @@ src/components/UnitBlock.tsx         UnitBlock, ConversionFactorBlock, Equivalen
 src/components/UnitCancellationVisualizer.tsx  part 2's cancelling picture
 src/components/BalanceScale.tsx, UnitTile.tsx  imported nowhere
 src/data/sigfig-items.ts             Markverðir stafir rules and items, answers derived
-src/data/problems.ts                 the 17 part 2 problems
-src/data/challenges.ts               the 41-item part 3 pool
+src/data/problems.ts                 the 10 part 2 problems
+src/data/challenges.ts               the 27-item part 3 pool
 src/data/conversionFactors.ts        imported only by unitConversion.ts and the barrel
 src/data/index.ts, utils/index.ts    barrels nothing imports
 src/utils/sigfigs.ts                 counting, rounding, readWritten, toggleSign
 src/utils/grading.ts                 1 % tolerance, applyFactorPath, the thousands-dot note
-src/utils/level3Run.ts               drawing a run of 12
+src/utils/level3Run.ts               drawing a run of 8
 src/utils/scoring.ts                 the figure counter under its old name, nothing else
 src/utils/unitConversion.ts          imported only by utils.test.ts
 src/__tests__/                       41 test files; Markverðir stafir: sigfigs, sigfig-items, stig0-r5-play;

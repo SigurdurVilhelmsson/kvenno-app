@@ -114,8 +114,8 @@ describe('Level 2 — numbers print with a decimal comma', () => {
   );
 
   it('prints the start value the way the student is asked to write it', () => {
-    renderProblem(level2Problems.findIndex((p) => p.startValue === 2.5));
-    expect(screen.getByText('2,5')).toBeTruthy();
+    renderProblem(level2Problems.findIndex((p) => p.startValue === 12.5));
+    expect(screen.getByText('12,5')).toBeTruthy();
   });
 });
 
@@ -145,9 +145,9 @@ describe('Level 2 — the reason names only what the chain shows', () => {
   });
 
   it('does not blame inversion on a chain that inverts nothing', () => {
-    // L2-6 (km → cm) with its first step right and a mass factor second: wrong,
+    // L2-20 (cm³ → L) with its first step right and a mass factor second: wrong,
     // but no factor is upside down, so the feedback may not say one is.
-    const index = level2Problems.findIndex((p) => p.id === 'L2-6');
+    const index = level2Problems.findIndex((p) => p.id === 'L2-20');
     const { onIncorrect } = renderProblem(index);
     choose([level2Problems[index].correctPath[0], '1000 g / 1 kg']);
     submit(formatDecimal(expected(index)));

@@ -18,9 +18,10 @@ import {
 } from '@shared/utils';
 
 import {
+  FAHRENHEIT_ITEMS,
+  KELVIN_ITEMS,
   SCALE_SYMBOL,
   TEMPERATURE_EQUATIONS,
-  TEMPERATURE_ITEMS,
   answerOf,
   judgeTemperature,
   stepsFor,
@@ -30,15 +31,20 @@ import {
 
 const TITLE = 'Hitastig';
 
-/** Items per run, drawn from the book's twelve. */
-export const TEMPERATURE_RUN = 8;
+/** Items per run: four between °C and K, one to °F and one from it. */
+export const TEMPERATURE_RUN = 6;
 
 interface Props {
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
-const drawRun = () => shuffleArray(TEMPERATURE_ITEMS).slice(0, TEMPERATURE_RUN);
+const drawRun = () =>
+  shuffleArray([
+    ...shuffleArray(KELVIN_ITEMS).slice(0, TEMPERATURE_RUN - 2),
+    shuffleArray(FAHRENHEIT_ITEMS.filter((i) => i.to === 'F'))[0],
+    shuffleArray(FAHRENHEIT_ITEMS.filter((i) => i.from === 'F'))[0],
+  ]);
 
 /**
  * "Hitastig": converting between °C, K and °F (year-1 plan item 14, book

@@ -95,7 +95,7 @@ describe('the real Level 2 problem set', () => {
   });
 
   it('has an answer for every problem, none of them zero or unreadable', () => {
-    expect(withAnswers.length).toBe(17);
+    expect(withAnswers.length).toBe(10);
     for (const [id, , answer] of withAnswers) {
       expect(Number.isFinite(answer), id).toBe(true);
       expect(answer, id).not.toBe(0);
@@ -105,6 +105,6 @@ describe('the real Level 2 problem set', () => {
   it('reproduces two answers computed by hand', () => {
     const byId = (id: string) => withAnswers.find(([i]) => i === id)![2];
     expect(byId('L2-1')).toBeCloseTo(0.5, 10); // 500 mg -> g
-    expect(byId('L2-7')).toBeCloseTo(0.005, 10); // 5000 mg -> kg
+    expect(byId('L2-20')).toBeCloseTo(0.35, 10); // 350 cm³ -> mL -> L
   });
 });

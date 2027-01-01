@@ -228,8 +228,8 @@ describe('the choices are shuffled, and graded in the order shown', () => {
 
   it('an efficiency item: the efficient path is not always first, and choosing it is credited', () => {
     pinRandom();
-    const item = byId('L3-COOK-4');
-    if (item.type !== 'efficiency') throw new Error('L3-COOK-4 is not an efficiency item');
+    const item = byId('L3-CHEM-1');
+    if (item.type !== 'efficiency') throw new Error('L3-CHEM-1 is not an efficiency item');
     expect(item.possiblePaths[0].efficient, 'the data still lists it first').toBe(true);
 
     const { view, explain, submitButton, verdict } = play(item);
@@ -239,7 +239,7 @@ describe('the choices are shuffled, and graded in the order shown', () => {
 
     const chosen = shown.findIndex((b) => b.textContent?.includes(efficient.steps[0]));
     fireEvent.click(shown[chosen]);
-    fireEvent.change(view.getByLabelText('Svarið þitt:'), { target: { value: '9' } });
+    fireEvent.change(view.getByLabelText('Svarið þitt:'), { target: { value: '750' } });
     explain();
     fireEvent.click(submitButton());
     // The feedback's list is the same order as the buttons, and marks the
