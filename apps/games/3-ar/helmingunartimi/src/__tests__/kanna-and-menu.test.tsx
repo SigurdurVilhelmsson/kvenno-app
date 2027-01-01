@@ -38,7 +38,7 @@ import {
 import { ageOfRock, shareLeft } from '../engine/sundrun';
 
 setUpPlay();
-checkMenu(App, 7);
+checkMenu(App, 8);
 afterEach(() => vi.restoreAllMocks());
 
 const saved = () => JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? 'null') as Progress | null;
@@ -189,7 +189,7 @@ describe('the menu', () => {
     play(1);
     expect(card()).toContain(`${total - 1} af ${total} rétt`);
     expect(saved()?.results.berg).toEqual({ correct: total - 1, total });
-    expect(game.text()).toContain('1 af 5 hlutum lokið');
+    expect(game.text()).toContain('1 af 6 hlutum lokið');
   });
 
   it('has the crystal right before the part it prepares for', () => {

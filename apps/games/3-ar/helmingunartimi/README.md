@@ -20,21 +20,25 @@ Rafeindabygging → Lotubundnir eiginleikar → Oxun og afoxun → Galvaníker �
 | 4. Aldur með kolefni-14        | The age of wood, bone and linen, and what carbon-14 cannot date. 8 items.                                                                                                                                                                                       |
 | Klukkan í berginu              | Lets time pass over a crystal of uranium until it is like each of three found ones, then predicts what lead that was there from the start does to the age. Not counted.                                                                                         |
 | 5. Aldur bergs                 | The age of a rock from what is left and what has formed, in moles and in grams. 7 items.                                                                                                                                                                        |
+| 6. Geislaskammtur              | From the energy a tissue takes up (Gy) to the harm it does (Sv), the old units, and what makes the dose smaller. 7 items.                                                                                                                                       |
 
 ## Where the numbers come from
 
-| Data                                               | Source                                                                                                                                                                         |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Half-lives (`src/engine/sundrun.ts`)               | The Icelandic book, appendix `m68871`; flúor-18 from `m68854`                                                                                                                  |
-| Teknetíum-99m, 6,0 klst.                           | IAEA Live Chart of Nuclides, read 2026-12-28. The book's appendix prints 8,01 klst., in the English original too, which is an error                                            |
-| Radon is low in Icelandic houses                   | [Geislavarnir ríkisins, GR 14:01](https://rafhladan.is/bitstream/handle/10802/32079/GR-1401Styrkur-radons-i-husum-a-Islandi.pdf?sequence=1): the mean is 13 Bq/m³              |
-| The oldest rock in Iceland, about 16 million years | Moorbath, Sigurdsson and Goodwin, "K-Ar ages of the oldest exposed rocks in Iceland", 1968, [doi 10.1016/0012-821x(68)90035-6](<https://doi.org/10.1016/0012-821x(68)90035-6>) |
+| Data                                                                                              | Source                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Half-lives (`src/engine/sundrun.ts`)                                                              | The Icelandic book, appendix `m68871`; flúor-18 from `m68854`                                                                                                                  |
+| Teknetíum-99m, 6,0 klst.                                                                          | IAEA Live Chart of Nuclides, read 2026-12-28. The book's appendix prints 8,01 klst., in the English original too, which is an error                                            |
+| Radon is low in Icelandic houses                                                                  | [Geislavarnir ríkisins, GR 14:01](https://rafhladan.is/bitstream/handle/10802/32079/GR-1401Styrkur-radons-i-husum-a-Islandi.pdf?sequence=1): the mean is 13 Bq/m³              |
+| The oldest rock in Iceland, about 16 million years                                                | Moorbath, Sigurdsson and Goodwin, "K-Ar ages of the oldest exposed rocks in Iceland", 1968, [doi 10.1016/0012-821x(68)90035-6](<https://doi.org/10.1016/0012-821x(68)90035-6>) |
+| Gy, Sv, rad, rem and RBE (10 for alfa, 2 for neutrons, 1 for beta and gamma), and 620 mrem a year | The Icelandic book, `m68858`                                                                                                                                                   |
 
 **Every key is worked out by `src/engine/sundrun.ts` from the half-life,** and the samples in the tasks
 are made up for the game.
 
 ## Choices
 
+- **The RBE values are the book's.** Radiation protection uses 20 for alfa, so every task prints the value
+  it is to be solved with.
 - **Chance first.** The sample in Kanna is drawn by lot each time, so two students see two samples and
   the same half-life. Its pictures are marked `data-live`.
 - **The letter k,** as in Brown, the class's tests and Hvarfhraði. The Icelandic book writes λ and

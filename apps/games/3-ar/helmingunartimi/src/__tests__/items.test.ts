@@ -9,6 +9,7 @@ import { BERG_ITEMS } from '../data/berg';
 import { HEILIR_ITEMS, SQUARES } from '../data/heilir';
 import { KOLEFNI_ITEMS } from '../data/kolefni';
 import { STUDULL_ITEMS } from '../data/reiknad';
+import { SKAMMTUR_ITEMS } from '../data/skammtur';
 import { VIRKNI_ITEMS } from '../data/virkni';
 import {
   ageOfRock,
@@ -29,6 +30,7 @@ const ALL: readonly PracticeItem[] = [
   ...VIRKNI_ITEMS,
   ...KOLEFNI_ITEMS,
   ...BERG_ITEMS,
+  ...SKAMMTUR_ITEMS,
 ];
 const item = (id: string) => ALL.find((i) => i.id === id)!;
 const number = (id: string) => item(id) as NumberItem;

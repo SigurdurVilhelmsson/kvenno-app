@@ -13,7 +13,7 @@ import { DILUTE, EMPTY, HALFWAY, METALS, ruleSeen, STODVAST_SUMMARY } from '../d
 import { ecell2 } from '../engine/ker';
 
 setUpPlay();
-checkMenu(App, 9);
+checkMenu(App, 10);
 
 const saved = () => JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? 'null') as Progress | null;
 const open = () => {
@@ -115,7 +115,7 @@ describe('the menu', () => {
     expect(card()).toContain(`${total - 1} af ${total} rétt`);
     expect(saved()?.results.bilun).toEqual({ correct: total - 1, total });
     // A practice has its own result and is not one of the numbered parts.
-    expect(game.container.textContent).toContain('0 af 6 hlutum lokið');
+    expect(game.container.textContent).toContain('0 af 7 hlutum lokið');
   });
 
   it('has the search right before the part it prepares for', () => {

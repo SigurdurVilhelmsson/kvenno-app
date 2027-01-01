@@ -20343,6 +20343,17 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ...itemTwice([{ css: '[role="checkbox"]' }]),
       ],
     },
+    { name: '7. Rafhlöður og efnarafalar — kennsla', steps: [...openPart('rafhlodur')] },
+    {
+      name: '7. Rafhlöður og efnarafalar — sinkið í rafhlöðunni',
+      steps: [...startPart('rafhlodur')],
+      loop: itemLoop([{ clickRole: ['radio', 'Anóða og plúspóll'] }], ITEM_TALL),
+    },
+    {
+      name: '7. Rafhlöður og efnarafalar — fjöldi kera',
+      steps: [...startPart('rafhlodur'), ...pastItems(ITEM_CHOICE, ITEM_CHOICE)],
+      loop: typedItem('1'),
+    },
     {
       name: 'Hvað er að kerinu? — engin saltbrú',
       steps: [...openPart('bilun')],
@@ -20831,6 +20842,23 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ),
       ],
       loop: itemLoop(ITEM_CHOICE, ITEM_TALL),
+    },
+    { name: '6. Geislaskammtur — kennsla', steps: [...openPart('skammtur')] },
+    {
+      name: '6. Geislaskammtur — gray',
+      steps: [...startPart('skammtur'), ...pastItems(ITEM_CHOICE)],
+      loop: typedItem('1'),
+    },
+    {
+      name: '6. Geislaskammtur — alfageislar í lungum',
+      steps: [
+        ...startPart('skammtur'),
+        ...pastItems(ITEM_CHOICE, itemNumbers('1'), ITEM_CHOICE, itemNumbers('1')),
+      ],
+      loop: itemLoop(
+        [{ clickRole: ['radio', 'Súrefnið í lungunum hvarfast við alfaeindirnar'] }],
+        ITEM_TALL
+      ),
     },
     {
       name: '5. Aldur bergs — niðurstöður',

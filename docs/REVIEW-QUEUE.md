@@ -11519,11 +11519,20 @@ Siggi answered questions 2 to 10 of the morning list with yes; the lab reports q
   `Gibbs-orka`, on the cards, in the tabs, on the menus and in the Year 3 `Námsleiðin` line. Folders,
   addresses and saved progress keep their old names.
 - **`Innri orka: varmi og vinna` carries the mark `Aðalatriði`** for EFNA2EH05.
+- **Galvaníker has a seventh part, `7. Rafhlöður og efnarafalar`** (six items): the dry cell, what may
+  be recharged, cells in series, the fuel cell and why a battery goes flat. The voltages are the
+  Icelandic book's.
+- **Helmingunartími has a sixth part, `6. Geislaskammtur`** (seven items): Gy, Sv, rad and rem, RBE,
+  and what lowers a dose.
 - **No change:** the worksheets' words, the first weeks of Year 1, the electives' place on the Year 3
   page, and the name `áttureglan`.
 
 - [ ] The glossary and the book call ΔG `Gibbs frjáls orka`; the game's name is the shorter
       `Gibbs-orka`. Read the menu once.
+- [ ] Read the drafted Icelandic of the two new parts: `galvaniker/src/data/rafhlodur.ts` and
+      `helmingunartimi/src/data/skammtur.ts`, with their teaching pages.
+- [ ] RBE for alfa radiation is the book's 10. Radiation protection uses 20. The tasks print the value
+      they use, so a student is not marked on remembering it.
 
 ## D. Work that needs no ruling
 

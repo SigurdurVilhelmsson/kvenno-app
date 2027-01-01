@@ -10,25 +10,27 @@ Rafeindabygging → Lotubundnir eiginleikar → Oxun og afoxun → **Galvaníker
 
 ## What is on the menu
 
-| Card                   | What the student does                                                                                                                                                                         |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Kanna                  | Predicts a third voltage from two, looks for where the zero of a table could stand until it is clear that it may stand anywhere, and predicts which electrode loses mass. Not counted.        |
-| 1. Kerið               | Which electrode is the anóða, and where the electrons and the ions of the salt bridge go. 8 items.                                                                                            |
-| 2. Kerritun            | Writes a whole cell on one line from pieces, and reads one. 8 items.                                                                                                                          |
-| 3. Oxarar og afoxarar  | Ranks both kinds from a table of E°, and says which substances react. 8 items.                                                                                                                |
-| 4. Kerspenna, ΔG° og K | The largest part: voltage, energy and equilibrium constant, forwards and backwards. 9 items.                                                                                                  |
-| Hvenær stöðvast kerið? | Predicts the voltage of a cell half used up, dilutes one side of a styrksker until the rule shows, and says what is left in an empty cell. Opens the way to the Nernst equation. Not counted. |
-| 5. Nernst-jafnan       | The voltage at any concentration, and a concentration or a pH from a voltage. 9 items.                                                                                                        |
-| 6. Tæring              | Rust as a cell nobody built, and what protects iron. 6 items.                                                                                                                                 |
-| Hvað er að kerinu?     | Seven cells whose meter does not show what was worked out. The student finds the fault. For after the lab class.                                                                              |
+| Card                        | What the student does                                                                                                                                                                         |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kanna                       | Predicts a third voltage from two, looks for where the zero of a table could stand until it is clear that it may stand anywhere, and predicts which electrode loses mass. Not counted.        |
+| 1. Kerið                    | Which electrode is the anóða, and where the electrons and the ions of the salt bridge go. 8 items.                                                                                            |
+| 2. Kerritun                 | Writes a whole cell on one line from pieces, and reads one. 8 items.                                                                                                                          |
+| 3. Oxarar og afoxarar       | Ranks both kinds from a table of E°, and says which substances react. 8 items.                                                                                                                |
+| 4. Kerspenna, ΔG° og K      | The largest part: voltage, energy and equilibrium constant, forwards and backwards. 9 items.                                                                                                  |
+| Hvenær stöðvast kerið?      | Predicts the voltage of a cell half used up, dilutes one side of a styrksker until the rule shows, and says what is left in an empty cell. Opens the way to the Nernst equation. Not counted. |
+| 5. Nernst-jafnan            | The voltage at any concentration, and a concentration or a pH from a voltage. 9 items.                                                                                                        |
+| 6. Tæring                   | Rust as a cell nobody built, and what protects iron. 6 items.                                                                                                                                 |
+| 7. Rafhlöður og efnarafalar | Anode and cathode of a battery, what its size and the number of cells decide, charging, and how a fuel cell differs. 6 items.                                                                 |
+| Hvað er að kerinu?          | Seven cells whose meter does not show what was worked out. The student finds the fault. For after the lab class.                                                                              |
 
 ## Where the numbers come from
 
-| Data                                               | Source                                                                                        |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| E° (`@shared/data/electrode-potentials`)           | The Icelandic book, viðauki L (`m68870`), the table Kerspenna in `2-ar/redox-reactions` reads |
-| Voltage, ΔG°, K and Nernst (`@shared/engine/cell`) | F = 96 485 C/mól, 25 °C and 0,0592 V, as the book uses them                                   |
-| Rust and how iron is protected                     | The Icelandic book, `m68826`                                                                  |
+| Data                                                           | Source                                                                                        |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| E° (`@shared/data/electrode-potentials`)                       | The Icelandic book, viðauki L (`m68870`), the table Kerspenna in `2-ar/redox-reactions` reads |
+| Voltage, ΔG°, K and Nernst (`@shared/engine/cell`)             | F = 96 485 C/mól, 25 °C and 0,0592 V, as the book uses them                                   |
+| Batteries and the fuel cell, their voltages and half-reactions | The Icelandic book, `m68825`                                                                  |
+| Rust and how iron is protected                                 | The Icelandic book, `m68826`                                                                  |
 
 **A student works from the two decimals printed beside the task,** so every key does too (`E` in
 `engine/ker.ts`), and `ker.test.ts` holds the two ways to the same voltage for every pair used.
@@ -47,7 +49,8 @@ hundredths for some couples. So every task prints the values it is to be solved 
 - **K may be 15 % off and ΔG° 1 %.** A K read from two decimals of a voltage cannot be held closer.
 - **The Nernst equation stands with the common logarithm and 0,0592 V,** as in Brown and the book's
   examples. The form with ln is not shown.
-- **Batteries are not in the game,** since the course plan gives them no calculation.
+- **Batteries have one short part** (Siggi, 2027-01-01), last of the numbered ones. The course plan gives
+  them no calculation, so four of its six items are about what happens in the cell.
 - **The class's own tests and Brown's exercises are not in the game,** neither the questions nor the
   numbers. They showed what kinds of task to train.
 
