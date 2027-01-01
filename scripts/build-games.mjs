@@ -36,6 +36,7 @@ const games = [
   ['1-ar', 'lausnir', 'lausnir'],
   ['1-ar', 'einingakedjan', 'einingakedjan'],
   ['1-ar', 'upprifjun-mol', 'upprifjun-mol'],
+  ['1-ar', 'upprifjun-efni', 'upprifjun-efni'],
 
   // Year 2 games
   ['2-ar', 'hess-law', 'hess-law'],

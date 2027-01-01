@@ -125,6 +125,6 @@ const configTask = (id: string, main: number, metal: number): PaperTask => {
 const SKIPAN: readonly PaperTask[] = [
   configTask('skipan-1', 33, 28),
   configTask('skipan-2', 35, 23),
-  configTask('skipan-3', 52, 40),
+  configTask('skipan-3', 50, 40),
 ];
 export const PAPER_TASKS_YEAR_1: readonly PaperSlot[] = [SKIPAN, SVIGRUM, JONIR];

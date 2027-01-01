@@ -84,6 +84,11 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
             slug: 'rafeindabygging',
             year: '2-ar',
           },
+          {
+            title: 'Upprifjun í EFNA2AT02',
+            description: 'Blönduð dæmi fyrir tímaverkefnin og lokaprófið',
+            slug: 'upprifjun-efni',
+          },
         ],
       },
       {

@@ -192,7 +192,7 @@ const mistakeTask = (given: {
   const sup = power === 2 ? '²' : '³';
   /** A space in a number of five figures or more, as the game writes them. */
   const spaced = (n: number) =>
-    n < 10_000 ? String(n) : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+    n < 10_000 ? String(n) : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   return {
     id: given.id,
     heading: 'Finndu villuna',
@@ -207,7 +207,8 @@ const mistakeTask = (given: {
     ],
     solution: [
       `a) Aðeins eitt m styttist út. Eftir er {${power === 2 ? 'm · cm' : 'm² · cm'}}, sem er ekki ${to}.`,
-      `b) Hlutfallið þarf að vera í ${power === 2 ? 'öðru' : 'þriðja'} veldi: {${value.text} ${from}} {× (100 cm / 1 m)${sup}} {= ${value.text} ${from}} {× (${spaced(factor)} ${to} / 1 ${from})} {= ${spaced(right)} ${to}}`,
+      `b) Hlutfallið þarf að vera í ${power === 2 ? 'öðru' : 'þriðja'} veldi, bæði talan og einingin: {100${sup} = ${spaced(factor)}}.`,
+      `{${value.text} ${from}} {× (${spaced(factor)} ${to} / 1 ${from})} {= ${spaced(right)} ${to}}`,
       `c) ${given.shape}`,
     ],
     checks: [
