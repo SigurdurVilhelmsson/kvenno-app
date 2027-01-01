@@ -2,9 +2,9 @@
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { describe, it, expect, afterEach } from 'vitest';
 
-import { clockPastNextGuard } from './level-play';
 import { Level3 } from '../components/Level3';
 import { toggleSign } from '../utils/sign';
+import { clockPastNextGuard } from './level-play';
 
 // Level 3's answer field raises the decimal keypad (`inputMode="decimal"`), which on an
 // iPhone has no minus key — and five of its six answers are negative, so without the `±`
