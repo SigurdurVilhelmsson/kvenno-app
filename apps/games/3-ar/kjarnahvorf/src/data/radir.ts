@@ -1,4 +1,4 @@
-import type { NumberItem, PracticeItem } from '@shared/components';
+import { inVersions, type NumberItem, type PracticeItem } from '@shared/components';
 import { nuclide, stepsBetween, written, type NuclideLike } from '@shared/engine/nuclei';
 
 /**
@@ -10,13 +10,19 @@ export const RADIR_TITLE = '4. Geislasundrunarraðir';
 /** The worked example before the practice: the series the book says has died out on Earth. */
 export const EXAMPLE = { from: nuclide('Np-237'), to: nuclide('Tl-205') } as const;
 
-function countItem(id: string, from: NuclideLike, to: NuclideLike, words: string): NumberItem {
+function series({
+  from,
+  to,
+  words,
+}: {
+  from: NuclideLike;
+  to: NuclideLike;
+  words: string;
+}): Omit<NumberItem, 'id' | 'kind' | 'versions'> {
   const [start, end] = [nuclide(from), nuclide(to)];
   const { alfa, beta } = stepsBetween(start, end)!;
   const lost = start.a - end.a;
   return {
-    id,
-    kind: 'number',
     prompt: words,
     given: `{${written(start)} → … → ${written(end)}}`,
     tolerance: 0,
@@ -38,11 +44,28 @@ function countItem(id: string, from: NuclideLike, to: NuclideLike, words: string
 }
 
 export const RADIR_ITEMS: readonly PracticeItem[] = [
-  countItem(
+  inVersions(
     'thorium',
-    'Th-232',
-    'Pb-208',
-    'Þóríumröðin endar á blýi-208. Hve margar sundranir af hvorri gerð eru í henni?'
+    [
+      {
+        from: 'Th-232',
+        to: 'Pb-208',
+        words: 'Þóríumröðin endar á blýi-208. Hve margar sundranir af hvorri gerð eru í henni?',
+      },
+      {
+        from: 'U-238',
+        to: 'Pb-206',
+        words:
+          'Röðin frá úrani-238 endar á blýi-206. Hve margar sundranir af hvorri gerð eru í henni?',
+      },
+      {
+        from: 'Cm-244',
+        to: 'Pb-208',
+        words:
+          'Röðin frá kúríum-244 endar á blýi-208. Hve margar sundranir af hvorri gerð eru í henni?',
+      },
+    ],
+    series
   ),
   {
     id: 'thrjar',
@@ -73,11 +96,29 @@ export const RADIR_ITEMS: readonly PracticeItem[] = [
       },
     ],
   },
-  countItem(
+  inVersions(
     'radonrod',
-    'Rn-222',
-    'Pb-206',
-    'Radon-222 úr bergi verður að lokum að blýi-206. Hve margar sundranir af hvorri gerð þarf til þess?'
+    [
+      {
+        from: 'Rn-222',
+        to: 'Pb-206',
+        words:
+          'Radon-222 úr bergi verður að lokum að blýi-206. Hve margar sundranir af hvorri gerð þarf til þess?',
+      },
+      {
+        from: 'Ra-226',
+        to: 'Pb-206',
+        words:
+          'Radíum-226 úr bergi verður að lokum að blýi-206. Hve margar sundranir af hvorri gerð þarf til þess?',
+      },
+      {
+        from: 'Rn-220',
+        to: 'Pb-208',
+        words:
+          'Radon-220 úr bergi verður að lokum að blýi-208. Hve margar sundranir af hvorri gerð þarf til þess?',
+      },
+    ],
+    series
   ),
   {
     id: 'endir',

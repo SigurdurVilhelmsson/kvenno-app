@@ -9,16 +9,16 @@ import {
 import { STODUGLEIKI_ITEMS, STODUGLEIKI_TITLE } from '../data/stodugleiki';
 import { KjarnaKort, WHOLE } from './KjarnaKort';
 
-const PICTURES: ItemPictures = {
-  lesa: () => (
-    <KjarnaKort
-      {...WHOLE}
-      // Low enough that a phone shows the question, the chart and the field over its keyboard.
-      height={222}
-      label="Stöðugleikabeltið. Það fylgir línunni upp að 20 róteindum og sveigir svo frá henni. Við 40 róteindir eru nifteindirnar um 50 og við 80 róteindir um 120."
-    />
-  ),
-};
+/** The belt, for every version of the task read off it. */
+const belt = () => (
+  <KjarnaKort
+    {...WHOLE}
+    // Low enough that a phone shows the question, the chart and the field over its keyboard.
+    height={222}
+    label="Stöðugleikabeltið. Það fylgir línunni upp að 20 róteindum og sveigir svo frá henni. Við 40 róteindir eru nifteindirnar um 50 og við 80 róteindir um 120."
+  />
+);
+const PICTURES: ItemPictures = { lesa: belt, 'lesa-2': belt, 'lesa-3': belt };
 
 /** 2. Stöðugir kjarnar: the ratio, even numbers and magic numbers. */
 export function StodugleikiScreen(props: SectionProps) {

@@ -1,4 +1,4 @@
-import type { PracticeItem } from '@shared/components';
+import { inVersions, type PracticeItem } from '@shared/components';
 import { nuclide, PARTICLES, written, type Particle } from '@shared/engine/nuclei';
 
 /**
@@ -10,9 +10,6 @@ export const BREYTINGAR_TITLE = '5. Frumefnabreytingar';
 const sign = (particle: Particle) => PARTICLES[particle].symbol;
 const short = (target: string, inOut: string, product: string) =>
   `{${written(target)}(${inOut})${written(product)}}`;
-
-const P30 = nuclide('P-30');
-const BK = nuclide('Bk-243');
 
 export const BREYTINGAR_ITEMS: readonly PracticeItem[] = [
   {
@@ -45,27 +42,57 @@ export const BREYTINGAR_ITEMS: readonly PracticeItem[] = [
       },
     ],
   },
-  {
-    id: 'fosfor',
-    kind: 'number',
-    prompt: 'Alfaeind er skotið á ál-27 og nifteind losnar. Hvaða kjarni verður til?',
-    given: `{${written('Al-27')} + ${sign('alfa')} → ? + ${sign('nifteind')}}`,
-    tolerance: 0,
-    fields: [
-      { label: 'Massatala', answer: P30.a },
-      { label: 'Sætistala', answer: P30.z },
+  inVersions(
+    'fosfor',
+    [
+      {
+        target: 'Al-27',
+        from: 'ál-27',
+        genitive: 'álsins',
+        product: 'P-30',
+        end: 'fosfór-30',
+        more: 'fyrsti geislavirki kjarninn sem menn bjuggu til',
+      },
+      {
+        target: 'Be-9',
+        from: 'beryllíum-9',
+        genitive: 'beryllíumsins',
+        product: 'C-12',
+        end: 'kolefni-12',
+        more: 'og nifteindin fannst fyrst í þessu hvarfi',
+      },
+      {
+        target: 'B-10',
+        from: 'bór-10',
+        genitive: 'bórsins',
+        product: 'N-13',
+        end: 'nitur-13',
+        more: 'sem er geislavirkt',
+      },
     ],
-    slip: ([a, z]) => {
-      if (a === 31)
-        return 'Þetta er massatala álsins og alfaeindarinnar saman. Hvað tekur nifteindin með sér?';
-      if (a === P30.a)
-        return 'Massatalan stemmir. Hvaða hleðslu ber alfaeindin og hvaða hleðslu ber nifteindin?';
-      if (z === P30.z)
-        return 'Sætistalan stemmir. Leggðu saman efri tölurnar vinstra megin og dragðu nifteindina frá.';
-      return 'Leggðu saman efri tölurnar vinstra megin og svo þær neðri. Hvað er eftir þegar nifteindin er farin?';
-    },
-    worked: `Massatalan er {27 + 4 − 1} og sætistalan {13 + 2 − 0}. Þetta er fosfór-30, {${written(P30)}}, fyrsti geislavirki kjarninn sem menn bjuggu til.`,
-  },
+    ({ target, from, genitive, product, end, more }) => {
+      const [start, made] = [nuclide(target), nuclide(product)];
+      return {
+        prompt: `Alfaeind er skotið á ${from} og nifteind losnar. Hvaða kjarni verður til?`,
+        given: `{${written(start)} + ${sign('alfa')} → ? + ${sign('nifteind')}}`,
+        tolerance: 0,
+        fields: [
+          { label: 'Massatala', answer: made.a },
+          { label: 'Sætistala', answer: made.z },
+        ],
+        slip: ([a, z]) => {
+          if (a === made.a + 1)
+            return `Þetta er massatala ${genitive} og alfaeindarinnar saman. Hvað tekur nifteindin með sér?`;
+          if (a === made.a)
+            return 'Massatalan stemmir. Hvaða hleðslu ber alfaeindin og hvaða hleðslu ber nifteindin?';
+          if (z === made.z)
+            return 'Sætistalan stemmir. Leggðu saman efri tölurnar vinstra megin og dragðu nifteindina frá.';
+          return 'Leggðu saman efri tölurnar vinstra megin og svo þær neðri. Hvað er eftir þegar nifteindin er farin?';
+        },
+        worked: `Massatalan er {${start.a} + 4 − 1} og sætistalan {${start.z} + 2 − 0}. Þetta er ${end}, {${written(made)}}, ${more}.`,
+      };
+    }
+  ),
   {
     id: 'styttra',
     kind: 'choice',
@@ -95,29 +122,56 @@ export const BREYTINGAR_ITEMS: readonly PracticeItem[] = [
       },
     ],
   },
-  {
-    id: 'berkelium',
-    kind: 'number',
-    prompt: 'Frumefnið berkelíum var fyrst búið til í þessu hvarfi. Hvaða samsæta varð til?',
-    given: `{${written('Am-241')}(α,2n)?}`,
-    hint: 'Skrifaðu hvarfið í lengri mynd. Alfaeind fer inn og tvær nifteindir koma út.',
-    tolerance: 0,
-    fields: [
-      { label: 'Massatala', answer: BK.a },
-      { label: 'Sætistala', answer: BK.z },
+  inVersions(
+    'berkelium',
+    [
+      {
+        name: 'berkelíum',
+        target: 'Am-241',
+        out: 2,
+        product: 'Bk-243',
+        after: 'borginni Berkeley',
+      },
+      {
+        name: 'kaliforníum',
+        target: 'Cm-242',
+        out: 1,
+        product: 'Cf-245',
+        after: 'Kaliforníu',
+      },
+      {
+        name: 'mendelevíum',
+        target: 'Es-253',
+        out: 1,
+        product: 'Md-256',
+        after: 'Dmítríj Mendelejev',
+      },
     ],
-    slip: ([a, z]) => {
-      if (a === BK.a + 1)
-        return 'Hér er aðeins ein nifteind dregin frá. Hvað segir talan 2 í sviganum?';
-      if (a === BK.a + 2) return 'Alfaeindin er komin inn. Hvað kemur út aftur?';
-      if (a === BK.a)
-        return 'Massatalan stemmir. Hve margar róteindir bætast við með alfaeindinni?';
-      if (z === BK.z)
-        return 'Sætistalan stemmir. Hve margar kjarnaeindir fara inn og hve margar út?';
-      return 'Alfaeindin bætir við massatöluna og hleðsluna. Dragðu svo það frá sem kemur út.';
-    },
-    worked: `Massatalan er {241 + 4 − 2} og sætistalan {95 + 2}: {${written(BK)}}. Frumefnið heitir eftir borginni Berkeley.`,
-  },
+    ({ name, target, out, product, after }) => {
+      const [start, made] = [nuclide(target), nuclide(product)];
+      return {
+        prompt: `Frumefnið ${name} var fyrst búið til í þessu hvarfi. Hvaða samsæta varð til?`,
+        given: `{${written(start)}(α,${out === 1 ? '' : out}n)?}`,
+        hint: `Skrifaðu hvarfið í lengri mynd. Alfaeind fer inn og ${out === 2 ? 'tvær nifteindir koma' : 'ein nifteind kemur'} út.`,
+        tolerance: 0,
+        fields: [
+          { label: 'Massatala', answer: made.a },
+          { label: 'Sætistala', answer: made.z },
+        ],
+        slip: ([a, z]) => {
+          if (out === 2 && a === made.a + 1)
+            return 'Hér er aðeins ein nifteind dregin frá. Hvað segir talan 2 í sviganum?';
+          if (a === made.a + out) return 'Alfaeindin er komin inn. Hvað kemur út aftur?';
+          if (a === made.a)
+            return 'Massatalan stemmir. Hve margar róteindir bætast við með alfaeindinni?';
+          if (z === made.z)
+            return 'Sætistalan stemmir. Hve margar kjarnaeindir fara inn og hve margar út?';
+          return 'Alfaeindin bætir við massatöluna og hleðsluna. Dragðu svo það frá sem kemur út.';
+        },
+        worked: `Massatalan er {${start.a} + 4 − ${out}} og sætistalan {${start.z} + 2}: {${written(made)}}. Frumefnið heitir eftir ${after}.`,
+      };
+    }
+  ),
   {
     id: 'hradi',
     kind: 'choice',

@@ -1,4 +1,4 @@
-import type { PracticeItem } from '@shared/components';
+import { inVersions, type PracticeItem } from '@shared/components';
 import { neutrons, nuclide, ratio, written } from '@shared/engine/nuclei';
 import { formatDecimal } from '@shared/utils';
 
@@ -9,11 +9,19 @@ import { formatDecimal } from '@shared/utils';
  */
 export const STODUGLEIKI_TITLE = '2. Stöðugir kjarnar';
 
-const CS = nuclide('Cs-133');
-
-/** The element whose neutrons are read off the chart, and the stable range there. */
-export const READ_Z = 60;
-const READ_ANSWER = 85;
+type Reading = {
+  z: number;
+  answer: number;
+  range: readonly [number, number];
+  name: string;
+  share: string;
+};
+/** The element whose neutrons are read off the chart, one for each version, with the stable range. */
+export const READ: readonly [Reading, ...Reading[]] = [
+  { z: 60, answer: 85, range: [82, 90], name: 'neódýmíumkjarnar', share: '1,4' },
+  { z: 50, answer: 69, range: [62, 74], name: 'tinkjarnar', share: '1,4' },
+  { z: 70, answer: 102, range: [98, 106], name: 'ytterbíumkjarnar', share: '1,5' },
+];
 
 export const STODUGLEIKI_ITEMS: readonly PracticeItem[] = [
   {
@@ -44,39 +52,46 @@ export const STODUGLEIKI_ITEMS: readonly PracticeItem[] = [
       },
     ],
   },
-  {
-    id: 'lesa',
-    kind: 'number',
-    prompt: 'Hve margar nifteindir þarf kjarni með 60 róteindir til að vera stöðugur?',
+  inVersions('lesa', READ, ({ z, answer, range, name, share }) => ({
+    prompt: `Hve margar nifteindir þarf kjarni með ${z} róteindir til að vera stöðugur?`,
     given: 'Lestu af kortinu. Á strikalínunni er fjöldinn jafn.',
     tolerance: 7,
-    fields: [{ label: 'Nifteindir', answer: READ_ANSWER, digits: 0 }],
+    fields: [{ label: 'Nifteindir', answer, digits: 0 }],
     slip: ([typed]) => {
-      if (Math.abs(typed - READ_Z) <= 6)
-        return 'Þetta er á línunni. Liggur beltið á henni við 60 róteindir?';
-      if (Math.abs(typed - READ_Z - READ_ANSWER) <= 10)
+      if (Math.abs(typed - z) <= 6)
+        return `Þetta er á línunni. Liggur beltið á henni við ${z} róteindir?`;
+      if (Math.abs(typed - z - answer) <= 10)
         return 'Þetta er nær massatölunni. Hve margar af þeim eindum eru róteindir?';
-      return 'Farðu upp frá 60 á lárétta ásnum að miðju beltisins og þaðan til vinstri að lóðrétta ásnum.';
+      return `Farðu upp frá ${z} á lárétta ásnum að miðju beltisins og þaðan til vinstri að lóðrétta ásnum.`;
     },
-    worked:
-      'Stöðugir neódýmíumkjarnar hafa 82 til 90 nifteindir, svo hlutfallið n/p er þar um 1,4.',
-  },
-  {
-    id: 'hlutfall',
-    kind: 'number',
-    prompt: 'Hvert er hlutfallið n/p í sesíum-133?',
-    given: `Þetta er eini stöðugi sesíumkjarninn, {${written(CS)}}.`,
-    tolerance: 0.01,
-    fields: [{ label: 'n/p', answer: ratio(CS), digits: 2 }],
-    slip: ([typed]) => {
-      if (Math.abs(typed - CS.a / CS.z) < 0.011)
-        return 'Hér er massatölunni deilt með sætistölunni. Teldu fyrst nifteindirnar einar.';
-      if (Math.abs(typed - 1 / ratio(CS)) < 0.011)
-        return 'Hlutfallið snýr öfugt. Nifteindirnar eiga að vera í teljaranum.';
-      return 'Finndu fyrst fjölda nifteinda og deildu honum svo með fjölda róteinda.';
-    },
-    worked: `Nifteindirnar eru {133 − 55 = ${neutrons(CS)}} og {${neutrons(CS)} / 55 = ${formatDecimal(ratio(CS), 2)}}.`,
-  },
+    worked: `Stöðugir ${name} hafa ${range[0]} til ${range[1]} nifteindir, svo hlutfallið n/p er þar um ${share}.`,
+  })),
+  inVersions(
+    'hlutfall',
+    [
+      { id: 'Cs-133', dative: 'sesíum-133', only: 'sesíumkjarninn' },
+      { id: 'I-127', dative: 'joði-127', only: 'joðkjarninn' },
+      { id: 'Mn-55', dative: 'mangani-55', only: 'mangankjarninn' },
+    ],
+    ({ id, dative, only }) => {
+      const kjarni = nuclide(id);
+      const share = ratio(kjarni);
+      return {
+        prompt: `Hvert er hlutfallið n/p í ${dative}?`,
+        given: `Þetta er eini stöðugi ${only}, {${written(kjarni)}}.`,
+        tolerance: 0.01,
+        fields: [{ label: 'n/p', answer: share, digits: 2 }],
+        slip: ([typed]) => {
+          if (Math.abs(typed - kjarni.a / kjarni.z) < 0.011)
+            return 'Hér er massatölunni deilt með sætistölunni. Teldu fyrst nifteindirnar einar.';
+          if (Math.abs(typed - 1 / share) < 0.011)
+            return 'Hlutfallið snýr öfugt. Nifteindirnar eiga að vera í teljaranum.';
+          return 'Finndu fyrst fjölda nifteinda og deildu honum svo með fjölda róteinda.';
+        },
+        worked: `Nifteindirnar eru {${kjarni.a} − ${kjarni.z} = ${neutrons(kjarni)}} og {${neutrons(kjarni)} / ${kjarni.z} = ${formatDecimal(share, 2)}}.`,
+      };
+    }
+  ),
   {
     id: 'tvitofrandi',
     kind: 'several',

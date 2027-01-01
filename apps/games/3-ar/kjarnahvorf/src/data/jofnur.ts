@@ -1,5 +1,6 @@
-import type { NumberItem, PracticeItem } from '@shared/components';
+import { inVersions, type PracticeItem } from '@shared/components';
 import {
+  after,
   decayEquation,
   neutrons,
   nuclide,
@@ -17,39 +18,33 @@ export const JOFNUR_TITLE = '1. Kjarnajöfnur';
 
 const sign = (particle: Particle) => PARTICLES[particle].symbol;
 
-/** The nucleus the student looks for backwards, and what it leaves. */
-const PARENT = nuclide('Po-214');
-const DAUGHTER = nuclide('Pb-210');
-
-const JOD = nuclide('I-131');
-
-const parentSlip: NumberItem['slip'] = ([a, z]) => {
-  if (a === DAUGHTER.a - 4 && z === DAUGHTER.z - 2)
-    return 'Hér er alfaeindin dregin frá blýinu. Var upphaflegi kjarninn þyngri eða léttari en það?';
-  if (a === PARENT.a)
-    return 'Massatalan stemmir. Alfaeindin ber líka hleðslu, svo athugaðu summu neðri talnanna.';
-  if (z === PARENT.z) return 'Sætistalan stemmir. Hve margar kjarnaeindir fóru með alfaeindinni?';
-  return 'Leggðu saman efri tölurnar hægra megin við örina og svo þær neðri.';
-};
-
 export const JOFNUR_ITEMS: readonly PracticeItem[] = [
-  {
-    id: 'jod',
-    kind: 'number',
-    prompt: 'Hve margar nifteindir eru í þessum kjarna?',
-    given: `Joð-131, {${written(JOD)}}, er notað gegn sjúkdómum í skjaldkirtli.`,
-    tolerance: 0,
-    fields: [{ label: 'Nifteindir', answer: neutrons(JOD) }],
-    slip: ([typed]) => {
-      if (typed === JOD.a)
-        return 'Þetta er massatalan. Hún telur bæði róteindir og nifteindir í kjarnanum.';
-      if (typed === JOD.z) return 'Þetta er sætistalan. Hvora eindina telur hún?';
-      if (typed === JOD.a + JOD.z)
-        return 'Hér eru tölurnar lagðar saman. Róteindirnar eru þegar taldar með í massatölunni.';
-      return 'Efri talan er fjöldi allra kjarnaeinda og sú neðri fjöldi róteinda. Hvað er þá eftir?';
-    },
-    worked: `Massatalan er fjöldi allra kjarnaeinda, svo nifteindirnar eru {${JOD.a} − ${JOD.z} = ${neutrons(JOD)}}.`,
-  },
+  inVersions(
+    'jod',
+    [
+      { id: 'I-131', name: 'Joð-131', use: 'er notað gegn sjúkdómum í skjaldkirtli' },
+      { id: 'Co-60', name: 'Kóbalt-60', use: 'hefur verið notað í geislameðferð við krabbameini' },
+      { id: 'Am-241', name: 'Ameríkíum-241', use: 'er í sumum reykskynjurum' },
+    ],
+    ({ id, name, use }) => {
+      const kjarni = nuclide(id);
+      return {
+        prompt: 'Hve margar nifteindir eru í þessum kjarna?',
+        given: `${name}, {${written(kjarni)}}, ${use}.`,
+        tolerance: 0,
+        fields: [{ label: 'Nifteindir', answer: neutrons(kjarni) }],
+        slip: ([typed]) => {
+          if (typed === kjarni.a)
+            return 'Þetta er massatalan. Hún telur bæði róteindir og nifteindir í kjarnanum.';
+          if (typed === kjarni.z) return 'Þetta er sætistalan. Hvora eindina telur hún?';
+          if (typed === kjarni.a + kjarni.z)
+            return 'Hér eru tölurnar lagðar saman. Róteindirnar eru þegar taldar með í massatölunni.';
+          return 'Efri talan er fjöldi allra kjarnaeinda og sú neðri fjöldi róteinda. Hvað er þá eftir?';
+        },
+        worked: `Massatalan er fjöldi allra kjarnaeinda, svo nifteindirnar eru {${kjarni.a} − ${kjarni.z} = ${neutrons(kjarni)}}.`,
+      };
+    }
+  ),
   {
     id: 'radon',
     kind: 'choice',
@@ -138,19 +133,37 @@ export const JOFNUR_ITEMS: readonly PracticeItem[] = [
       },
     ],
   },
-  {
-    id: 'modir',
-    kind: 'number',
-    prompt: 'Kjarni sundrast með alfasundrun og eftir verður blý-210. Hver var hann?',
-    given: `{? → ${written(DAUGHTER)} + ${sign('alfa')}}`,
-    tolerance: 0,
-    fields: [
-      { label: 'Massatala', answer: PARENT.a },
-      { label: 'Sætistala', answer: PARENT.z },
+  inVersions(
+    'modir',
+    [
+      { from: 'Po-214', left: 'blý-210', element: 'póloníum' },
+      { from: 'U-238', left: 'þóríum-234', element: 'úran' },
+      { from: 'Ra-226', left: 'radon-222', element: 'radíum' },
     ],
-    slip: parentSlip,
-    worked: `Summurnar eru {210 + 4} og {82 + 2}. Frumefni 84 er póloníum, svo þetta var {${written(PARENT)}}.`,
-  },
+    ({ from, left, element }) => {
+      const parent = nuclide(from);
+      const daughter = after(parent, 'alfa');
+      return {
+        prompt: `Kjarni sundrast með alfasundrun og eftir verður ${left}. Hver var hann?`,
+        given: `{? → ${written(daughter)} + ${sign('alfa')}}`,
+        tolerance: 0,
+        fields: [
+          { label: 'Massatala', answer: parent.a },
+          { label: 'Sætistala', answer: parent.z },
+        ],
+        slip: ([a, z]) => {
+          if (a === daughter.a - 4 && z === daughter.z - 2)
+            return `Hér er alfaeindin dregin frá ${element === 'póloníum' ? 'blýinu' : element === 'úran' ? 'þóríuminu' : 'radoninu'}. Var upphaflegi kjarninn þyngri eða léttari en það?`;
+          if (a === parent.a)
+            return 'Massatalan stemmir. Alfaeindin ber líka hleðslu, svo athugaðu summu neðri talnanna.';
+          if (z === parent.z)
+            return 'Sætistalan stemmir. Hve margar kjarnaeindir fóru með alfaeindinni?';
+          return 'Leggðu saman efri tölurnar hægra megin við örina og svo þær neðri.';
+        },
+        worked: `Summurnar eru {${daughter.a} + 4} og {${daughter.z} + 2}. Frumefni ${parent.z} er ${element}, svo þetta var {${written(parent)}}.`,
+      };
+    }
+  ),
   {
     id: 'hremming',
     kind: 'choice',
