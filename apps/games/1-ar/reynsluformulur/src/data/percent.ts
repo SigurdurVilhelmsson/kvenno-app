@@ -36,12 +36,15 @@ export interface PercentItem {
   context: string;
 }
 
-const SOURCES: {
+interface PercentSource {
   id: string;
   name: string;
   counts: { element: ElementSymbol; subscript: number }[];
   context: string;
-}[] = [
+}
+
+/** The book's own three, which the first run poses. */
+const SOURCES: PercentSource[] = [
   {
     id: 'ammoniak',
     name: 'Ammóníak',
@@ -73,7 +76,40 @@ const SOURCES: {
   },
 ];
 
-export const PERCENT_ITEMS: PercentItem[] = SOURCES.map((s) => {
+/** The next run's three: the same kinds of formula, so the same steps with other numbers. */
+const SECOND_SOURCES: PercentSource[] = [
+  {
+    id: 'metan',
+    name: 'Metan',
+    counts: [
+      { element: 'C', subscript: 1 },
+      { element: 'H', subscript: 4 },
+    ],
+    context:
+      'Fjögur af hverjum fimm atómum eru vetni, en það er samt aðeins um fjórðungur massans. Vetnisatóm eru mjög létt.',
+  },
+  {
+    id: 'aloxid',
+    name: 'Áloxíð',
+    counts: [
+      { element: 'Al', subscript: 2 },
+      { element: 'O', subscript: 3 },
+    ],
+    context: 'Rúmur helmingur massans er ál. Ál er unnið úr áloxíði.',
+  },
+  {
+    id: 'cvitamin',
+    name: 'C-vítamín',
+    counts: [
+      { element: 'C', subscript: 6 },
+      { element: 'H', subscript: 8 },
+      { element: 'O', subscript: 6 },
+    ],
+    context: 'Prósenturnar eiga alltaf að leggjast saman í 100 %. Það er gott að athuga í lokin.',
+  },
+];
+
+const percentItem = (s: PercentSource): PercentItem => {
   const masses = s.counts.map((c) => ({
     ...c,
     atomicMass: ATOMIC_MASSES[c.element],
@@ -88,4 +124,9 @@ export const PERCENT_ITEMS: PercentItem[] = SOURCES.map((s) => {
     molarMass,
     context: s.context,
   };
-});
+};
+
+export const PERCENT_ITEMS: PercentItem[] = SOURCES.map(percentItem);
+
+/** One set for each run, and round again. */
+export const PERCENT_ROUNDS: PercentItem[][] = [PERCENT_ITEMS, SECOND_SOURCES.map(percentItem)];

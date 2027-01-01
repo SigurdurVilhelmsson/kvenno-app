@@ -8,6 +8,8 @@ import {
   ResultScreen,
   SectionBar,
   useRunRecord,
+  useVersions,
+  versionAt,
 } from '@shared/components';
 import { useKept } from '@shared/hooks';
 import {
@@ -21,7 +23,8 @@ import {
   isEnterPress,
 } from '@shared/utils';
 
-import { AEFA_ITEMS, PERCENT_TABLES } from './aefaItems';
+import { AEFA_ITEMS, AEFA_ROUNDS, PERCENT_TABLES } from './aefaItems';
+import { OTHER_COMPOUNDS_NOTE } from './beitaItems';
 import { MolarMasses } from './MolarMasses';
 
 /**
@@ -86,7 +89,9 @@ export function AefaScreen({ onComplete, onBack }: Props) {
   // move the fields under the student's finger.
   const [passed, setPassed] = useKept<string | null>('AefaScreen.passed', null);
   const [retries, setRetries] = useKept('AefaScreen.retries', 0);
-  const notes = useRunRecord(total, { question: (i) => AEFA_ITEMS[i].name });
+  const { round, renew } = useVersions('aefa', answered);
+  const items = versionAt(AEFA_ROUNDS, round);
+  const notes = useRunRecord(total, { question: (i) => items[i].name });
   const { correctCount } = notes;
   const [done, setDone] = useKept('AefaScreen.done', false);
 
@@ -99,7 +104,7 @@ export function AefaScreen({ onComplete, onBack }: Props) {
   const afterRetry = useArmedSince(400);
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
-  const item = AEFA_ITEMS[index];
+  const item = items[index];
   const column = item.columns[columnIndex];
   const lastColumn = columnIndex + 1 === item.columns.length;
   const showValues = wrongTries >= 2;
@@ -171,7 +176,9 @@ export function AefaScreen({ onComplete, onBack }: Props) {
 
   const again = () => {
     setDone(false);
-    openItem(notes.restart().index);
+    const start = notes.restart();
+    if (start.fresh) renew();
+    openItem(start.index);
   };
 
   // Enter in a field moves on to the next one, and in the last one checks the
@@ -192,7 +199,9 @@ export function AefaScreen({ onComplete, onBack }: Props) {
         total={total}
         onMenu={onBack}
         onAgain={again}
-      />
+      >
+        <p className="mt-4 text-sm text-warm-700">{OTHER_COMPOUNDS_NOTE}</p>
+      </ResultScreen>
     );
   }
 

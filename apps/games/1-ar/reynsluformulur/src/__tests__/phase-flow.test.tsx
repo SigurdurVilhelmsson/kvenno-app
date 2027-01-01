@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
 import { AEFA_ITEMS } from '../components/aefaItems';
-import { BEITA_TAUGHT } from '../components/beitaItems';
+import { BEITA_TAUGHT, BEITA_TAUGHT_ROUNDS } from '../components/beitaItems';
 import { clockPastNextGuard } from './next-guard-clock';
 import { answerBeita, playBeita, playCrucible, playTable, playTables, press } from './play';
 
@@ -101,13 +101,14 @@ describe('the counted phases end in N af M rétt, on the screen and on the card'
     press(container, 'Til baka í valmynd');
     expect(card(container, 'beita').textContent).toContain(`${total} af ${total} rétt`);
 
-    // A worse run afterwards does not take the result away.
+    // The next run has other compounds, and a worse one does not take the result away.
+    const second = BEITA_TAUGHT_ROUNDS[1];
     open(container, 'beita');
     press(container, 'Byrja');
-    answerBeita(container, BEITA_TAUGHT[0], { n: '99' });
+    answerBeita(container, second[0], { n: '99' });
     press(container, 'Næsta');
-    playBeita(container, 1, total - 1);
-    answerBeita(container, BEITA_TAUGHT[total - 1]);
+    playBeita(container, 1, total - 1, second);
+    answerBeita(container, second[total - 1]);
     press(container, 'Sjá niðurstöður');
     expect(container.querySelector('[data-result]')!.textContent).toBe(
       `${total - 1} af ${total} rétt`

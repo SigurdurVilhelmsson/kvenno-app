@@ -2,7 +2,7 @@
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AEFA_ITEMS, PERCENT_TABLES } from '../components/aefaItems';
+import { AEFA_ITEMS, AEFA_ROUNDS, PERCENT_TABLES } from '../components/aefaItems';
 import { AefaScreen } from '../components/AefaScreen';
 import { clockPastNextGuard } from './next-guard-clock';
 import { fillColumn, playTable, playTables, press } from './play';
@@ -24,6 +24,7 @@ import { fillColumn, playTable, playTables, press } from './play';
 
 clockPastNextGuard();
 beforeEach(() => {
+  localStorage.clear();
   window.scrollBy = vi.fn() as unknown as typeof window.scrollBy;
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
@@ -126,10 +127,10 @@ describe('Part 2: the run', () => {
     expect(ui.getByRole('heading', { name: '2. Reikna reynsluformúlu' })).toBeTruthy();
     expect(ui.getByText(`${TOTAL - 2} af ${TOTAL} rétt`)).toBeTruthy();
 
-    // Æfa aftur starts the run again from the first compound.
+    // Æfa aftur starts the run again from the first compound, of the other set.
     press(container, 'Æfa aftur');
     expect(ui.getByLabelText(`1 af ${TOTAL}`)).toBeTruthy();
-    expect(container.textContent).toContain(AEFA_ITEMS[0].name);
+    expect(container.textContent).toContain(AEFA_ROUNDS[1][0].name);
   });
 
   it('says where the student is, compound by compound', () => {

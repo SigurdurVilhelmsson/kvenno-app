@@ -169,6 +169,117 @@ export const COMPOUNDS: Compound[] = [
   },
 ];
 
+/**
+ * The next run's compounds, one for each of the nine and alike in what it asks: a formula that
+ * reduces, two that share one, a ratio to double. Kanna keeps the nine above.
+ */
+const SECOND_COMPOUNDS: Compound[] = [
+  {
+    id: 'asetylen',
+    name: 'Asetýlen',
+    counts: [
+      { element: 'C', subscript: 2 },
+      { element: 'H', subscript: 2 },
+    ],
+    difficulty: 'ledd',
+    context: 'Asetýlen er notað við logsuðu.',
+    found:
+      'Sameindin sjálf er C₂H₂. Reynsluformúlan sýnir aðeins hlutfallið, eitt C á móti einu H.',
+  },
+  {
+    id: 'kaliumklorid',
+    name: 'Kalíumklóríð',
+    counts: [
+      { element: 'K', subscript: 1 },
+      { element: 'Cl', subscript: 1 },
+    ],
+    difficulty: 'ledd',
+    context: 'Kalíumklóríð er notað í áburð.',
+  },
+  {
+    id: 'eten',
+    name: 'Eten',
+    counts: [
+      { element: 'C', subscript: 2 },
+      { element: 'H', subscript: 4 },
+    ],
+    difficulty: 'ledd',
+    context: 'Eten er notað til að búa til plast.',
+    found:
+      'Sameindin sjálf er C₂H₄. Própen, C₃H₆, hefur sömu reynsluformúlu. Ólík efni geta haft sömu reynsluformúlu.',
+  },
+  {
+    id: 'aseton',
+    name: 'Asetón',
+    counts: [
+      { element: 'C', subscript: 3 },
+      { element: 'H', subscript: 6 },
+      { element: 'O', subscript: 1 },
+    ],
+    difficulty: 'mid',
+    context: 'Asetón er notað til að ná af naglalakki.',
+    found:
+      'Sameindaformúla asetóns er líka C₃H₆O. Hér eru reynsluformúlan og sameindaformúlan eins.',
+  },
+  {
+    id: 'krom3oxid',
+    name: 'Króm(III)oxíð',
+    counts: [
+      { element: 'Cr', subscript: 2 },
+      { element: 'O', subscript: 3 },
+    ],
+    difficulty: 'mid',
+    context: 'Króm(III)oxíð er notað sem grænt litarefni.',
+  },
+  {
+    id: 'alsulfat',
+    name: 'Álsúlfat',
+    counts: [
+      { element: 'Al', subscript: 2 },
+      { element: 'S', subscript: 3 },
+      { element: 'O', subscript: 12 },
+    ],
+    difficulty: 'mid',
+    written: 'Al₂(SO₄)₃',
+    context: 'Álsúlfat er notað til að hreinsa vatn.',
+    found: 'Efnið er úr jónunum Al³⁺ og SO₄²⁻, svo formúlan er oftast skrifuð Al₂(SO₄)₃.',
+  },
+  {
+    id: 'natriumthiosulfat',
+    name: 'Natríumþíósúlfat',
+    counts: [
+      { element: 'Na', subscript: 2 },
+      { element: 'S', subscript: 2 },
+      { element: 'O', subscript: 3 },
+    ],
+    difficulty: 'thung',
+    context: 'Natríumþíósúlfat er notað við framköllun ljósmynda.',
+  },
+  {
+    id: 'kalsiumfosfat',
+    name: 'Kalsíumfosfat',
+    counts: [
+      { element: 'Ca', subscript: 3 },
+      { element: 'P', subscript: 2 },
+      { element: 'O', subscript: 8 },
+    ],
+    difficulty: 'thung',
+    written: 'Ca₃(PO₄)₂',
+    context: 'Kalsíumfosfat er salt úr jónunum Ca²⁺ og PO₄³⁻.',
+    found: 'Efnið er úr jónunum Ca²⁺ og PO₄³⁻, svo formúlan er oftast skrifuð Ca₃(PO₄)₂.',
+  },
+  {
+    id: 'brennisteinsdioxid',
+    name: 'Brennisteinsdíoxíð',
+    counts: [
+      { element: 'S', subscript: 1 },
+      { element: 'O', subscript: 2 },
+    ],
+    difficulty: 'ledd',
+    context: 'Brennisteinsdíoxíð kemur upp í eldgosum.',
+  },
+];
+
 export interface EmpiricalProblem {
   id: string;
   name: string;
@@ -186,7 +297,7 @@ export interface EmpiricalProblem {
   multiplier: number;
 }
 
-export const PROBLEMS: EmpiricalProblem[] = COMPOUNDS.map((c) => {
+const fromFormula = (c: Compound): EmpiricalProblem => {
   const pct = percentComposition(c.counts);
   const asRecord = Object.fromEntries(
     pct.map((p) => [p.element, Number(p.percent.toFixed(2))])
@@ -202,40 +313,52 @@ export const PROBLEMS: EmpiricalProblem[] = COMPOUNDS.map((c) => {
     answer: derived.formula,
     multiplier: derived.multiplier,
   };
-});
+};
 
 /**
- * Problems given as measured masses rather than percentages. The book's second example
+ * A problem given as measured masses rather than percentages. The book's second example
  * (ch03/m68702): a sample holding 5,31 g Cl and 8,40 g O. These are the book's data, not
  * derived from a formula, so a test holds the derived answer to the book's Cl₂O₇.
  */
-const GRAM_SOURCES: {
+interface GramSource {
   id: string;
   name: string;
   masses: { element: ElementSymbol; grams: number }[];
   difficulty: Compound['difficulty'];
   context: string;
-}[] = [
-  {
-    id: 'diklorheptaoxid',
-    name: 'Díklórheptaoxíð',
-    masses: [
-      { element: 'Cl', grams: 5.31 },
-      { element: 'O', grams: 8.4 },
-    ],
-    difficulty: 'thung',
-    context: 'Hér voru massarnir mældir í grömmum, svo ekki þurfti að hugsa sér 100 g sýni.',
-  },
-];
+}
 
-for (const g of GRAM_SOURCES) {
+const GRAM_SOURCE: GramSource = {
+  id: 'diklorheptaoxid',
+  name: 'Díklórheptaoxíð',
+  masses: [
+    { element: 'Cl', grams: 5.31 },
+    { element: 'O', grams: 8.4 },
+  ],
+  difficulty: 'thung',
+  context: 'Hér voru massarnir mældir í grömmum, svo ekki þurfti að hugsa sér 100 g sýni.',
+};
+
+/** The next run's, made up so that the masses give a whole-number formula once doubled. */
+const SECOND_GRAM_SOURCE: GramSource = {
+  id: 'diniturpentaoxid',
+  name: 'Díniturpentaoxíð',
+  masses: [
+    { element: 'N', grams: 4.2 },
+    { element: 'O', grams: 12 },
+  ],
+  difficulty: 'thung',
+  context: GRAM_SOURCE.context,
+};
+
+const fromGrams = (g: GramSource): EmpiricalProblem => {
   const derived = deriveEmpirical(
     Object.fromEntries(g.masses.map((m) => [m.element, m.grams])) as Partial<
       Record<ElementSymbol, number>
     >,
     { grams: true }
   );
-  PROBLEMS.push({
+  return {
     id: g.id,
     name: g.name,
     context: g.context,
@@ -244,8 +367,16 @@ for (const g of GRAM_SOURCES) {
     percentages: g.masses.map((m) => ({ element: m.element, percent: m.grams })),
     answer: derived.formula,
     multiplier: derived.multiplier,
-  });
-}
+  };
+};
+
+export const PROBLEMS: EmpiricalProblem[] = [...COMPOUNDS.map(fromFormula), fromGrams(GRAM_SOURCE)];
+
+/** One set for each run, and round again. */
+export const PROBLEM_ROUNDS: EmpiricalProblem[][] = [
+  PROBLEMS,
+  [...SECOND_COMPOUNDS.map(fromFormula), fromGrams(SECOND_GRAM_SOURCE)],
+];
 
 /** Problems whose ratios need multiplying up — the 1,5 trap, which is the lesson. */
 export const NEEDS_MULTIPLIER = PROBLEMS.filter((p) => p.multiplier > 1);
@@ -277,12 +408,14 @@ const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
  * empirical formula as formaldehyde, so the empirical formula alone cannot tell
  * you which compound you are holding.
  */
-const MOLECULAR_SOURCES: {
+interface MolecularSource {
   id: string;
   name: string;
   counts: { element: ElementSymbol; subscript: number }[];
   context: string;
-}[] = [
+}
+
+const MOLECULAR_SOURCES: MolecularSource[] = [
   {
     id: 'vetnisperoxid-sameind',
     name: 'Vetnisperoxíð',
@@ -326,7 +459,52 @@ const MOLECULAR_SOURCES: {
   },
 ];
 
-export const MOLECULAR_PROBLEMS: MolecularProblem[] = MOLECULAR_SOURCES.map((s) => {
+/** The next run's four. Acetic acid and glucose share CH₂O, butene and ethene CH₂. */
+const SECOND_MOLECULAR_SOURCES: MolecularSource[] = [
+  {
+    id: 'diniturtetraoxid',
+    name: 'Díniturtetraoxíð',
+    counts: [
+      { element: 'N', subscript: 2 },
+      { element: 'O', subscript: 4 },
+    ],
+    context: 'Þetta er díniturtetraoxíð.',
+  },
+  {
+    id: 'ediksyra',
+    name: 'Ediksýra',
+    counts: [
+      { element: 'C', subscript: 2 },
+      { element: 'H', subscript: 4 },
+      { element: 'O', subscript: 2 },
+    ],
+    context:
+      'Þetta er ediksýra. Glúkósi, C₆H₁₂O₆, hefur sömu reynsluformúlu, og það er mólmassinn sem greinir efnin að.',
+  },
+  {
+    id: 'buten',
+    name: 'Búten',
+    counts: [
+      { element: 'C', subscript: 4 },
+      { element: 'H', subscript: 8 },
+    ],
+    context:
+      'Þetta er búten. Eten, C₂H₄, hefur sömu reynsluformúlu, og það er mólmassinn sem greinir efnin að.',
+  },
+  {
+    id: 'koffin',
+    name: 'Koffín',
+    counts: [
+      { element: 'C', subscript: 8 },
+      { element: 'H', subscript: 10 },
+      { element: 'N', subscript: 4 },
+      { element: 'O', subscript: 2 },
+    ],
+    context: 'Þetta er koffín, efnið í kaffi.',
+  },
+];
+
+const molecularProblem = (s: MolecularSource): MolecularProblem => {
   const divisor = s.counts.map((c) => c.subscript).reduce((a, b) => gcd(a, b));
   const empirical = s.counts.map((c) => ({ element: c.element, subscript: c.subscript / divisor }));
   const molarMass = Number(
@@ -343,4 +521,12 @@ export const MOLECULAR_PROBLEMS: MolecularProblem[] = MOLECULAR_SOURCES.map((s) 
     n: solved.n,
     empiricalMass: solved.empiricalMass,
   };
-});
+};
+
+export const MOLECULAR_PROBLEMS: MolecularProblem[] = MOLECULAR_SOURCES.map(molecularProblem);
+
+/** One set for each run, and round again. */
+export const MOLECULAR_ROUNDS: MolecularProblem[][] = [
+  MOLECULAR_PROBLEMS,
+  SECOND_MOLECULAR_SOURCES.map(molecularProblem),
+];

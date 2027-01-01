@@ -24,6 +24,7 @@ import { fillColumn, press } from './play';
 
 clockPastNextGuard();
 beforeEach(() => {
+  localStorage.clear();
   window.scrollBy = vi.fn() as unknown as typeof window.scrollBy;
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
