@@ -37,6 +37,8 @@ const PICTURES: Record<string, { Drawing: ComponentType; flat?: boolean }> = {
   'vsepr-geometry': { Drawing: year2.Tetrahedron, flat: true },
   'intermolecular-forces': { Drawing: year2.WaterBonds, flat: true },
   'upprifjun-orka': { Drawing: year2.Review, flat: true },
+  'upprifjun-rafefni': { Drawing: year2.Review, flat: true },
+  'upprifjun-lifraen': { Drawing: year2.Review, flat: true },
   'gas-law-challenge': { Drawing: year3.Piston },
   jafnvaegisfasti: { Drawing: year3.Fraction, flat: true },
   'equilibrium-shifter': { Drawing: year3.Shifted },

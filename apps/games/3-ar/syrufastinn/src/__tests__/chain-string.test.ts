@@ -88,6 +88,23 @@ const ELECTIVES = [
   { code: 'EFNA3LÍ05', files: ORGANIC_FILES, line: ORGANIC },
 ];
 
+/**
+ * Each elective's mixed review (2027-01-01) stands last under its heading. It is no step of the
+ * line, so the games do not name it; its own menu writes `Upprifjun` after the line.
+ */
+const REVIEWS = [
+  {
+    code: 'EFNA3RL05',
+    file: 'apps/games/3-ar/upprifjun-rafefni/src/App.tsx',
+    line: ELECTIVE,
+  },
+  {
+    code: 'EFNA3LÍ05',
+    file: 'apps/games/3-ar/upprifjun-lifraen/src/App.tsx',
+    line: ORGANIC,
+  },
+];
+
 const hub = readFileSync(join(repoRoot, 'apps/landing/src/pages/GamesHub.tsx'), 'utf8');
 const titlesIn = (source: string) =>
   [...source.matchAll(/title:\s*'([^']+)',\s*\n\s*description:/g)].map((m) => m[1]);
@@ -155,14 +172,22 @@ describe('the Y3 Námsleiðin chain', () => {
   });
 
   it.each(ELECTIVES)('lists the games of $code in the order of its line', ({ code, line }) => {
-    expect(courseTitles(code).join(' → ')).toBe(line);
+    expect(courseTitles(code).join(' → ')).toBe(`${line} → Upprifjun í ${code}`);
+  });
+
+  it.each(REVIEWS)('$file ends the line of its elective', ({ file, line }) => {
+    expect(chainOf(file)).toBe(`${line} → Upprifjun`);
   });
 
   it('covers every game the build script emits for 3-ar', () => {
     // So a future game cannot be added to the build and quietly skip the chain.
     const build = readFileSync(join(repoRoot, 'scripts/build-games.mjs'), 'utf8');
     const emitted = [...build.matchAll(/\['3-ar', '([a-z-]+)'/g)].map((m) => m[1]);
-    const files = [...CHAIN_FILES, ...ELECTIVES.flatMap((elective) => elective.files)];
+    const files = [
+      ...CHAIN_FILES,
+      ...ELECTIVES.flatMap((elective) => elective.files),
+      ...REVIEWS.map(({ file }) => file),
+    ];
     expect(emitted.length).toBe(files.length);
     for (const game of emitted) {
       expect(

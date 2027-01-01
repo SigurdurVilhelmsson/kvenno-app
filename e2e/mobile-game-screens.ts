@@ -3881,14 +3881,9 @@ const REVIEW_ANSWER: ScreenStep[] = [
   // An equation has up to four fields. On an option these presses change nothing.
   ...[1, 2, 3].flatMap((): ScreenStep[] => [{ press: 'Tab' }, { press: '9' }]),
 ];
-const reviewScreens = (mid: number, final: number): GameScreen[] => [
+const reviewSets = (...sets: readonly (readonly [id: string, total: number])[]): GameScreen[] => [
   { name: 'Valmynd', steps: [{ wait: 300 }] },
-  ...(
-    [
-      ['aefingaprof', mid],
-      ['lokaprof', final],
-    ] as const
-  ).flatMap(([id, total]): GameScreen[] => [
+  ...sets.flatMap(([id, total]): GameScreen[] => [
     {
       name: id,
       steps: sectionOpen(id),
@@ -3900,6 +3895,8 @@ const reviewScreens = (mid: number, final: number): GameScreen[] => [
     },
   ]),
 ];
+const reviewScreens = (mid: number, final: number) =>
+  reviewSets(['aefingaprof', mid], ['lokaprof', final]);
 /**
  * Hendni (`3-ar/hendni`): Kanna, where a molecule's mirror image is turned until it lies on the
  * molecule or never does, and three counted sections.
@@ -8389,6 +8386,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
   ],
   '1-ar/upprifjun-mol': reviewScreens(9, 12),
   '2-ar/upprifjun-orka': reviewScreens(12, 12),
+  '3-ar/upprifjun-rafefni': reviewSets(['eiginleikar', 8], ['rafefnafraedi', 10], ['kjarnar', 10]),
+  '3-ar/upprifjun-lifraen': reviewSets(['lifraen', 12], ['lifefni', 12]),
   '1-ar/einingakedjan': [
     {
       name: 'Valmynd',

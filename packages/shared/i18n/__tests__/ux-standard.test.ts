@@ -82,6 +82,8 @@ const ALIGNED = [
   '3-ar/sykrur',
   '3-ar/fituefni',
   '3-ar/protein',
+  '3-ar/upprifjun-rafefni',
+  '3-ar/upprifjun-lifraen',
 ];
 
 /** Screens that follow it inside a game that does not yet, by path under `apps/games`. */
@@ -189,8 +191,13 @@ describe('an aligned game uses the one word for each job', () => {
 const sharedSections = join(repoRoot, 'packages', 'shared', 'components', 'Sections');
 const read = (file: string) => withoutComments(readFileSync(file, 'utf8'));
 
-/** The two mixed reviews: a menu and the shared `ReviewSection`, with no screen of their own. */
-const REVIEWS = ['1-ar/upprifjun-mol', '2-ar/upprifjun-orka'];
+/** The mixed reviews, one a course: a menu and the shared `ReviewSection`, with no screen of their own. */
+const REVIEWS = [
+  '1-ar/upprifjun-mol',
+  '2-ar/upprifjun-orka',
+  '3-ar/upprifjun-rafefni',
+  '3-ar/upprifjun-lifraen',
+];
 const WITH_SCREENS = ALIGNED.filter((game) => !REVIEWS.includes(game));
 
 describe('an aligned game is built from the shared parts', () => {

@@ -50,7 +50,7 @@ describe('C2 states its verdict in well-formed notation', () => {
       fireEvent.click(ui.getByRole('button', { name }));
       expect(ui.getByText('Sama einingin bæði uppi og niðri')).toBeTruthy();
       const verdict = ui.getByText('= 1');
-      expect(verdict.className).toMatch(/text-red-600/);
+      expect(verdict.className).toMatch(/text-red-700/);
       expect(ui.queryByText('≠ 1')).toBeNull();
       expect(ui.queryByText('= 1 ✓')).toBeNull();
     }
