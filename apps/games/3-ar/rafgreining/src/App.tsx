@@ -11,10 +11,12 @@ import {
   resultLabel,
 } from '@shared/components';
 import type { MenuCardTone, SectionProps, UncountedProps } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { KannaScreen } from './components/KannaScreen';
 import { MassiScreen } from './components/MassiScreen';
 import { RafhudunScreen } from './components/RafhudunScreen';
@@ -30,7 +32,7 @@ import { VATNSLAUSNIR_TITLE } from './data/vatnslausnir';
 
 type Counted = 'rafkerid' | 'vatnslausnir' | 'straumur' | 'rafhudun';
 type Uncounted = 'kanna' | 'massi';
-type Screen = 'menu' | Uncounted | Counted;
+type Screen = 'menu' | 'blad' | Uncounted | Counted;
 
 /** What the game remembers: the two uncounted parts, and the best run of each counted one. */
 export interface Progress {
@@ -109,7 +111,7 @@ const isCounted = (part: CountedPart | UncountedPart): part is CountedPart => 'S
 const COUNTED = PARTS.filter(isCounted);
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS: readonly Screen[] = ['menu', ...PARTS.map(({ id }) => id)];
+const SCREENS: readonly Screen[] = ['menu', 'blad', ...PARTS.map(({ id }) => id)];
 
 /** The parts to take first in EFNA3RL05, from the list Siggi approved (2026-12-31). */
 const CORE = ['1. Rafkerið', '3. Frá straumi til massa'];
@@ -137,6 +139,7 @@ function App() {
 
   const toMenu = () => setScreen('menu');
 
+  if (screen === 'blad') return <BladScreen onBack={toMenu} />;
   if (screen !== 'menu') {
     const part = PARTS.find(({ id }) => id === screen)!;
     return (
@@ -193,6 +196,7 @@ function App() {
                   />
                 );
               })}
+              <PaperCard onClick={() => setScreen('blad')} />
             </div>
           </CoreParts>
 

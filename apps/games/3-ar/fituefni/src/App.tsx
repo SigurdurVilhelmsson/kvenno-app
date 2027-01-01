@@ -1,4 +1,5 @@
 import { CoreParts, ErrorBoundary, Header, MoreGamesLink } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import {
   KannaCard,
   SectionCards,
@@ -8,6 +9,7 @@ import {
 } from '@shared/components/Sections';
 
 import { AefingScreen } from './components/AefingScreen';
+import { BladScreen } from './components/BladScreen';
 import { FitusyrurScreen } from './components/FitusyrurScreen';
 import { FlokkarScreen } from './components/FlokkarScreen';
 import { KannaScreen } from './components/KannaScreen';
@@ -70,7 +72,7 @@ const SECTIONS: readonly SectionCard[] = [
 const CORE = ['1. Fitusýrur', '2. Þríglýseríð', '4. Sápa'];
 
 function App() {
-  const sections = useSections(PROGRESS_KEY, SECTIONS, KannaScreen);
+  const sections = useSections(PROGRESS_KEY, SECTIONS, KannaScreen, BladScreen);
   if (sections.open) return sections.open;
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-100">
@@ -90,6 +92,7 @@ function App() {
                 description="Smjör er fast en olía fljótandi. Finndu hvað í keðjunum veldur muninum."
               />
               <SectionCards of={sections} />
+              <PaperCard onClick={() => sections.setScreen('blad')} />
             </div>
           </CoreParts>
 

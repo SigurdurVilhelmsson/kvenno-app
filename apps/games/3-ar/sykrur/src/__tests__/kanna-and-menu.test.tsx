@@ -138,6 +138,7 @@ describe('the menu', () => {
       'tvisykrur',
       'fjolsykrur',
       'aefing',
+      'blad',
     ]);
     for (const { id, text } of cards) {
       game.card(id);

@@ -29,7 +29,7 @@ import {
 import { RAFHUDUN_ITEMS } from '../data/rafhudun';
 
 setUpPlay();
-checkMenu(App, 6);
+checkMenu(App, 7);
 
 const saved = () => JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? 'null') as Progress | null;
 const open = () => {

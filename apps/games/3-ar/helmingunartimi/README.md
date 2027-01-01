@@ -67,6 +67,13 @@ and gives nothing away in a first verdict, and holds the half-lives to each othe
 nuclides. `sections.test.tsx` and `kanna-and-menu.test.tsx` play every part through its buttons, the
 sample in Kanna with the lot fixed.
 
+## Leystu á blaði (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: what is left after a time, an age by carbon-14, and a decay curve drawn. Nothing is counted, so it ends `Lokið`. The screen
+is shared (`@shared/components/PaperTasks`), and none of it comes from a class test.
+`paper-tasks.test.tsx` plays the section and works out every sum again.
+
 ## Open
 
 `docs/REVIEW-QUEUE.md` C99: the wording, which Claude drafted, and the choices above.

@@ -798,6 +798,8 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `3-ar/sykrur`                | Aligned: menu, Keðjan lokast (a chain closed by the student), Sykrur í keðju, Sykrur í hring (rings built from the chain), Tvísykrur, Fjölsykrur (a chain lengthened with either bond), and the practice Lestu sykruna. |
 | `3-ar/fituefni`              | Aligned: menu, Hvað bráðnar fyrst? (two predictions, a search on melting points), Fitusýrur (a drawing read in three rows), Þríglýseríð (bonds marked, a fat taken apart), Flokkar fituefna, Sápa (typed amounts for the soap lab), and the practice Lestu fituefnið. |
 | `3-ar/protein`               | Aligned: menu, Keðja í vatni (a chain folded bead by bead, two predictions), Amínósýrur (a part of the drawing marked), Hleðsla og pH (a search on charge), Peptíð (bonds marked, a peptide read in three rows), Umbrot og afmyndun, and the practice Frá amínósýru til próteins. |
+| `3-ar/upprifjun-rafefni`     | Aligned from the start (2027-01-01): three mixed practices, one for each chapter test of EFNA3RL05. |
+| `3-ar/upprifjun-lifraen`     | Aligned from the start (2027-01-01): two mixed practices, one for each chapter test of EFNA3LÍ05. |
 
 A game with no row has not been moved: a year-3 game among them carries the shared menu cards
 (`MenuCard`, 2026-11-17) and nothing more. The table has a row per game and no count of the rest,

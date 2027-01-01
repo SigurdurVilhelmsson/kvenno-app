@@ -16,10 +16,10 @@ kvenno-app/
 │   ├── landing/          # Front page + chemistry page and year pages (React SPA)
 │   ├── islenskubraut/    # Icelandic language teaching cards (React SPA, /islenskubraut/)
 │   ├── lab-reports/      # Lab report review: what is met and what is missing (React SPA, paused)
-│   └── games/            # 39 chemistry games (single-file HTML, except the 3 Three.js ones)
+│   └── games/            # 41 chemistry games (single-file HTML, except the 3 Three.js ones)
 │       ├── 1-ar/         # 11 games for year 1
 │       ├── 2-ar/         # 9 games for year 2
-│       └── 3-ar/         # 19 games for year 3
+│       └── 3-ar/         # 21 games for year 3
 ├── packages/
 │   └── shared/           # Shared components, hooks, utils, types, i18n
 ├── server/               # Express backend (Claude AI proxy + PDF generation)
@@ -532,7 +532,7 @@ Plan file: `logical-wandering-llama.md` — the Y1/Y2/Y3 iterative review cycle.
 
 **Year 1:** dimensional-analysis, lotukerfid, nafnakerfid, molmassi, reynsluformulur, stilla-efnajofnur, utfellingarhvorf, takmarkandi, lausnir, einingakedjan, upprifjun-mol
 **Year 2:** hess-law, kinetics, lewis-structures, vsepr-geometry, intermolecular-forces, organic-nomenclature, redox-reactions, rafeindabygging, upprifjun-orka
-**Year 3:** ph-titration, gas-law-challenge, jafnvaegisfasti, equilibrium-shifter, syrufastinn, thermodynamics-predictor, buffer-recipe-creator, leysnijafnvaegi, and for the elective EFNA3RL05 lotubundnir-eiginleikar, galvaniker, rafgreining, kjarnahvorf, helmingunartimi, kjarnorka; and for the elective EFNA3LÍ05 lifraen-efnahvorf, hendni, sykrur, fituefni, protein
+**Year 3:** ph-titration, gas-law-challenge, jafnvaegisfasti, equilibrium-shifter, syrufastinn, thermodynamics-predictor, buffer-recipe-creator, leysnijafnvaegi, and for the elective EFNA3RL05 lotubundnir-eiginleikar, galvaniker, rafgreining, kjarnahvorf, helmingunartimi, kjarnorka; and for the elective EFNA3LÍ05 lifraen-efnahvorf, hendni, sykrur, fituefni, protein; and the electives' reviews upprifjun-rafefni, upprifjun-lifraen
 
 **2027-01-01, Siggi's answers to the morning list** (`docs/REVIEW-QUEUE.md` C116): `equilibrium-shifter`
 is now `Hliðrun jafnvægis` (was Jafnvægisstjóri) and `thermodynamics-predictor` `Gibbs-orka` (was
@@ -546,6 +546,9 @@ the final. `ReviewSection` in `packages/shared/components/Sections/` asks one it
 new order and links what was missed to the section that practises it. A review stands last on the
 hub and is no step of the `Námsleiðin` line; the two `chain-string.test.ts` hold that. The class's tests
 set the kinds of task only: no question or number is copied from them.
+Since 2027-01-01 the two electives have one each, `3-ar/upprifjun-rafefni` (EFNA3RL05, a set for each of its
+three chapter tests) and `3-ar/upprifjun-lifraen` (EFNA3LÍ05, two sets). `Leystu á blaði` stands in all
+eleven elective games too. `useSections` takes that screen as its fourth argument.
 
 ### Curriculum chains
 

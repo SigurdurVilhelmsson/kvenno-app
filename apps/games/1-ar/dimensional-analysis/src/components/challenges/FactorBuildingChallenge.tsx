@@ -124,7 +124,7 @@ export function FactorBuildingChallenge({ onComplete, onAttempt }: FactorBuildin
             box's own `1 L / 1 L = 1,0`. */}
         {numerator && denominator && (
           <div
-            className={`mt-4 sm:mt-6 text-xl sm:text-2xl font-bold ${isCorrect ? 'text-green-700' : 'text-red-600'}`}
+            className={`mt-4 sm:mt-6 text-xl sm:text-2xl font-bold ${isCorrect ? 'text-green-700' : 'text-red-700'}`}
           >
             {isCorrect
               ? '= 1 ✓'
@@ -142,7 +142,7 @@ export function FactorBuildingChallenge({ onComplete, onAttempt }: FactorBuildin
           className="p-4 bg-red-50 rounded-lg border border-red-200 text-center phone:order-last"
         >
           <p className="text-red-800 font-semibold mb-1">Sama einingin bæði uppi og niðri</p>
-          <p className="text-red-600 text-sm">
+          <p className="text-red-700 text-sm">
             {blockLabel(numerator)} / {blockLabel(denominator)} ={' '}
             {numerator && denominator ? formatDecimal(numerator.value / denominator.value, 1) : '?'}
           </p>
@@ -160,7 +160,7 @@ export function FactorBuildingChallenge({ onComplete, onAttempt }: FactorBuildin
           className="p-4 bg-red-50 rounded-lg border border-red-200 text-center phone:order-last"
         >
           <p className="text-red-800 font-semibold mb-1">Ekki sama rúmmálið!</p>
-          <p className="text-red-600 text-sm">
+          <p className="text-red-700 text-sm">
             {blockLabel(numerator)} ≠ {blockLabel(denominator)}
           </p>
           <p className="text-red-700 text-xs mt-2">

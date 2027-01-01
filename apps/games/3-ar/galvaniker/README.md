@@ -75,6 +75,13 @@ kerritun. `items.test.ts` checks that every item has one answer, takes it, turns
 half of it, and gives nothing away in a first verdict. `sections.test.tsx` and
 `kanna-and-menu.test.tsx` play every part through its buttons.
 
+## Leystu á blaði (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: a galvaníker drawn and labelled, from its voltage to K, and what a scratch does to a protective metal. Nothing is counted, so it ends `Lokið`. The screen
+is shared (`@shared/components/PaperTasks`), and none of it comes from a class test.
+`paper-tasks.test.tsx` plays the section and works out every sum again.
+
 ## Open
 
 `docs/REVIEW-QUEUE.md` C96: the wording, which Claude drafted, and the choices above.

@@ -152,6 +152,7 @@ describe('the menu', () => {
       'redox',
       'stakeindir',
       'blandad',
+      'blad',
     ]);
     for (const { id, text } of cards) {
       game.card(id);

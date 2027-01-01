@@ -46,7 +46,7 @@ import {
 import { OFN_ITEMS } from '../data/ofn';
 
 setUpPlay();
-checkMenu(App, 8);
+checkMenu(App, 9);
 
 const saved = () => JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? 'null') as Progress | null;
 const open = () => {

@@ -11541,6 +11541,23 @@ Siggi answered questions 2 to 10 of the morning list with yes; the lab reports q
 - [ ] RBE for alfa radiation is the book's 10. Radiation protection uses 20. The tasks print the value
       they use, so a student is not marked on remembering it.
 
+### C117. Paper tasks and mixed review for the two electives (2027-01-01)
+
+Siggi, 2027-01-01: "Check 27 and leystu á blaði and mixed review now".
+
+- **Faint small text (27)** went with the button colours on 2026-12-30. An axe scan of every recorded
+  screen of the five games found two red texts still slightly light; they are `text-red-700` now.
+- **`Leystu á blaði` stands in all eleven elective games**, three tasks in each, most calculations in two
+  or three versions. Siggi has them in two reading PDFs.
+- **Two mixed reviews:** `3-ar/upprifjun-rafefni` (EFNA3RL05, a set for each of its three chapter tests, 28
+  topics) and `3-ar/upprifjun-lifraen` (EFNA3LÍ05, two sets, 24 topics), last under each course on the
+  Year 3 page. Three items to a topic.
+
+- [ ] Siggi reads the two PDFs: enough working in the model answers, and the Icelandic.
+- [ ] Read the reviews' questions once: `src/data/topics.ts` in each, or play each set three times.
+- [ ] Which topics a set holds and their share were judged from the chapter tests Siggi sent. He may want
+      others: batteries, the radiation dose and light from excited electrons are in none.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

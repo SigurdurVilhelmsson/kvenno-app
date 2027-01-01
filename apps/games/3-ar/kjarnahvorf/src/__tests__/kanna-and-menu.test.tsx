@@ -32,7 +32,7 @@ import {
 } from '../data/uranrodin';
 
 setUpPlay();
-checkMenu(App, 7);
+checkMenu(App, 8);
 
 const saved = () => JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? 'null') as Progress | null;
 const open = () => {

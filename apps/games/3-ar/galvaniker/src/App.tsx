@@ -11,11 +11,13 @@ import {
   resultLabel,
 } from '@shared/components';
 import type { MenuCardTone, SectionProps, UncountedProps } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { BilunScreen } from './components/BilunScreen';
+import { BladScreen } from './components/BladScreen';
 import { KannaScreen } from './components/KannaScreen';
 import { KeridScreen } from './components/KeridScreen';
 import { KerritunScreen } from './components/KerritunScreen';
@@ -39,7 +41,7 @@ import { TAERING_TITLE } from './data/taering';
 type Counted =
   'kerid' | 'kerritun' | 'oxarar' | 'kerspenna' | 'nernst' | 'taering' | 'rafhlodur' | 'bilun';
 type Uncounted = 'kanna' | 'stodvast';
-type Screen = 'menu' | Uncounted | Counted;
+type Screen = 'menu' | 'blad' | Uncounted | Counted;
 
 /** What the game remembers: the two uncounted parts, and the best run of each counted one. */
 export interface Progress {
@@ -152,7 +154,7 @@ const isCounted = (part: CountedPart | UncountedPart): part is CountedPart => 'S
 const NUMBERED = PARTS.filter(isCounted).filter(({ tone }) => tone !== 'aefing');
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS: readonly Screen[] = ['menu', ...PARTS.map(({ id }) => id)];
+const SCREENS: readonly Screen[] = ['menu', 'blad', ...PARTS.map(({ id }) => id)];
 
 /** The parts to take first in EFNA3RL05, from the list Siggi approved (2026-12-31). */
 const CORE = ['1. Kerið', '2. Kerritun', '4. Kerspenna, ΔG° og K', '5. Nernst-jafnan'];
@@ -180,6 +182,7 @@ function App() {
 
   const toMenu = () => setScreen('menu');
 
+  if (screen === 'blad') return <BladScreen onBack={toMenu} />;
   if (screen !== 'menu') {
     const part = PARTS.find(({ id }) => id === screen)!;
     return (
@@ -236,6 +239,7 @@ function App() {
                   />
                 );
               })}
+              <PaperCard onClick={() => setScreen('blad')} />
             </div>
           </CoreParts>
 

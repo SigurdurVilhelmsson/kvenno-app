@@ -296,6 +296,11 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
             description: 'Finndu hvaðan orkan í kjörnum kemur og hvernig kjarnaofni er stýrt',
             slug: 'kjarnorka',
           },
+          {
+            title: 'Upprifjun í EFNA3RL05',
+            description: 'Blönduð dæmi fyrir kaflaprófin þrjú',
+            slug: 'upprifjun-rafefni',
+          },
         ],
       },
       // The elective of both terms. It begins on the second-year Lífræn nafnagift and
@@ -341,6 +346,11 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
             title: 'Prótein',
             description: 'Hvernig leggst keðja úr amínósýrum saman og hvenær raknar hún sundur?',
             slug: 'protein',
+          },
+          {
+            title: 'Upprifjun í EFNA3LÍ05',
+            description: 'Blönduð dæmi fyrir prófin tvö',
+            slug: 'upprifjun-lifraen',
           },
         ],
       },

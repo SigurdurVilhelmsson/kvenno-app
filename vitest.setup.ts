@@ -31,6 +31,11 @@ if (typeof window !== 'undefined' && window.history) {
     if (!window.history) return;
     window.history.replaceState(null, '', window.location.pathname);
     window.sessionStorage.clear();
+    // A section keeps which questions it posed last (`useVersions`), and the next test would be
+    // given the other set.
+    for (const key of Object.keys(window.localStorage)) {
+      if (key.startsWith('kvenno-utgafur:')) window.localStorage.removeItem(key);
+    }
     window.history.back = () => {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
       window.dispatchEvent(new PopStateEvent('popstate'));

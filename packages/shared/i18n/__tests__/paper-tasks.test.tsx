@@ -30,6 +30,17 @@ const GAMES = [
   '2-ar/lewis-structures',
   '2-ar/vsepr-geometry',
   '2-ar/intermolecular-forces',
+  '3-ar/lotubundnir-eiginleikar',
+  '3-ar/galvaniker',
+  '3-ar/rafgreining',
+  '3-ar/kjarnahvorf',
+  '3-ar/helmingunartimi',
+  '3-ar/kjarnorka',
+  '3-ar/lifraen-efnahvorf',
+  '3-ar/hendni',
+  '3-ar/sykrur',
+  '3-ar/fituefni',
+  '3-ar/protein',
 ];
 const src = (game: string) => join(__dirname, '../../../../apps/games', game, 'src');
 const slotsOf = async (game: string) =>
@@ -64,7 +75,13 @@ const withPowers = (text: string) =>
 
 /** Every `a × b / c = d` of a line, its units and formulas taken out first. */
 function sumsIn(line: string): { sum: string; worked: number; printed: string }[] {
-  const bare = withPowers(line.replace(/[{}]/g, ''))
+  const bare = withPowers(
+    line
+      .replace(/[{}]/g, '')
+      // The electives multiply with a dot, and write large numbers as 96 485.
+      .replace(/ · /g, ' × ')
+      .replace(/(\d) (?=\d{3}(?!\d))/g, '$1')
+  )
     .replace(
       new RegExp(
         `(${NUMBER}) (?!mól\\b\\s*$)[^\\d\\s×/+−=→:;.][^\\s]*(?: [A-ZÞa-zþ][^\\s×/+−=→]*)*`,
@@ -128,6 +145,9 @@ describe('Leystu á blaði', () => {
     expect(new Set(tasks.map(({ id }) => id)).size).toBe(tasks.length);
     // A version is another task to solve, not the same one again.
     expect(new Set(tasks.map(({ solution }) => solution.join())).size).toBe(tasks.length);
+    // A value that could not be worked out prints as a word, which no sum below would see. NaN₃
+    // and NaNO₃ are salts.
+    expect(JSON.stringify(tasks)).not.toMatch(/\bNaN(?![₂₃O])|undefined|Infinity/);
     for (const { checks, solution } of tasks) {
       expect(solution.length).toBeGreaterThan(0);
       expect(checks.length).toBeGreaterThanOrEqual(3);

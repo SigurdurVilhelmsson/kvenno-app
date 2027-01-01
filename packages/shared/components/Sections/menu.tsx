@@ -28,15 +28,18 @@ const NOTHING_DONE: SectionsProgress = { kanna: false, results: {} };
 /**
  * A game's screens: the menu, its Kanna and its counted sections, with what is kept between
  * visits. `open` is the section on screen, or null while the menu is. A review has no Kanna.
+ * `Blad` is Leystu á blaði, which has a page of its own and remembers nothing for the menu.
  */
 export function useSections(
   progressKey: string,
   sections: readonly SectionCard[],
-  Kanna?: (props: { onBack: () => void; onComplete: () => void }) => ReactNode
+  Kanna?: (props: { onBack: () => void; onComplete: () => void }) => ReactNode,
+  Blad?: (props: { onBack: () => void }) => ReactNode
 ) {
   const [screen, setScreen] = useScreen<string>('menu', [
     'menu',
     ...(Kanna ? ['kanna'] : []),
+    ...(Blad ? ['blad'] : []),
     ...sections.map(({ id }) => id),
   ]);
   const { progress, updateProgress, resetProgress } = useGameProgress<SectionsProgress>(
@@ -59,6 +62,7 @@ export function useSections(
 
   const toMenu = () => setScreen('menu');
   const section = sections.find(({ id }) => id === screen);
+  const sheet = screen === 'blad' && Blad && <Blad onBack={toMenu} />;
   const open = screen !== 'menu' && (
     <main className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-100 px-3 py-4 sm:p-4 phone:pt-2">
       {section ? (
@@ -82,7 +86,15 @@ export function useSections(
       )}
     </main>
   );
-  return { open: open || null, sections, setScreen, kanna, results, started, resetProgress };
+  return {
+    open: sheet || open || null,
+    sections,
+    setScreen,
+    kanna,
+    results,
+    started,
+    resetProgress,
+  };
 }
 
 export type Sections = ReturnType<typeof useSections>;

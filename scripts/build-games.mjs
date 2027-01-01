@@ -63,11 +63,13 @@ const games = [
   ['3-ar', 'kjarnahvorf', 'kjarnahvorf'],
   ['3-ar', 'helmingunartimi', 'helmingunartimi'],
   ['3-ar', 'kjarnorka', 'kjarnorka'],
+  ['3-ar', 'upprifjun-rafefni', 'upprifjun-rafefni'],
   ['3-ar', 'lifraen-efnahvorf', 'lifraen-efnahvorf'],
   ['3-ar', 'hendni', 'hendni'],
   ['3-ar', 'sykrur', 'sykrur'],
   ['3-ar', 'fituefni', 'fituefni'],
   ['3-ar', 'protein', 'protein'],
+  ['3-ar', 'upprifjun-lifraen', 'upprifjun-lifraen'],
 ];
 
 const args = process.argv.slice(2);
