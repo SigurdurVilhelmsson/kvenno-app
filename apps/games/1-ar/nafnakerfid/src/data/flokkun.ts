@@ -9,7 +9,22 @@ import { parseFormula } from '@shared/utils/formula';
 export const FLOKKUN_TITLE = 'Jónaefni eða sameindaefni?';
 
 /** The metals in the items. Everything else in them is a non-metal. */
-export const METALS = ['Li', 'Na', 'K', 'Mg', 'Ca', 'Ba', 'Al', 'Fe', 'Cu', 'Zn', 'Ag', 'Sn'];
+export const METALS = [
+  'Li',
+  'Na',
+  'K',
+  'Mg',
+  'Ca',
+  'Ba',
+  'Al',
+  'Fe',
+  'Cu',
+  'Zn',
+  'Ag',
+  'Co',
+  'Pb',
+  'Sn',
+];
 
 export const KINDS = {
   einfalt: 'Jónaefni úr einum málmi og einum málmleysingja',

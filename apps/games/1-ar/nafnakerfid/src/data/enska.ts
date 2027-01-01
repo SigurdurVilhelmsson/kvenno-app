@@ -18,6 +18,7 @@ const CATION_EN: Readonly<Record<string, string>> = {
   nh4: 'ammonium',
   mg: 'magnesium',
   ca: 'calcium',
+  ba: 'barium',
   fe2: 'iron(II)',
   fe3: 'iron(III)',
   cu1: 'copper(I)',
@@ -41,7 +42,6 @@ const FIRST_EN: Readonly<Record<string, string>> = {
   N: 'nitrogen',
   S: 'sulfur',
   P: 'phosphorus',
-  Xe: 'xenon',
 };
 const SECOND_EN: Readonly<Record<string, string>> = { O: 'oxide', F: 'fluoride', Cl: 'chloride' };
 /** One atom gets none: no substance here is written with the prefix for one. */
@@ -64,7 +64,7 @@ const prefixed = (count: number, word: string) => {
   return word === 'oxide' && /[ao]$/.test(prefix) ? prefix.slice(0, -1) + word : prefix + word;
 };
 
-interface Substance {
+export interface Substance {
   formula: string;
   is: string;
   en: string;
@@ -79,7 +79,7 @@ const icelandic = (formula: string) => {
   return found.name.toLowerCase().replace(/\(([ivx,]+)\)/, (numeral) => numeral.toUpperCase());
 };
 
-function salt(cationId: string, anionId: string): Substance {
+export function salt(cationId: string, anionId: string): Substance {
   const cation = CATIONS.find(({ id }) => id === cationId)!;
   const anion = ANIONS.find(({ id }) => id === anionId)!;
   const formula = formulaOf(cation, anion);
@@ -97,9 +97,8 @@ const FIRST_IS: Readonly<Record<string, string>> = {
   N: 'nitur',
   S: 'brennisteinn',
   P: 'fosfór',
-  Xe: 'xenon',
 };
-function molecular(formula: string): Substance {
+export function molecular(formula: string): Substance {
   const [one, other] = parseFormula(formula);
   const before = one.count > 1 ? PREFIXES_EN[one.count - 1] : '';
   return {

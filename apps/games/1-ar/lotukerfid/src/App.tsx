@@ -8,11 +8,13 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { AtomsmidjaScreen } from './components/AtomsmidjaScreen';
+import { BladScreen } from './components/BladScreen';
 import { Frumefnabekkur } from './components/Frumefnabekkur';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
@@ -28,6 +30,7 @@ const SCREENS = [
   'menu',
   'atom',
   'pontun',
+  'blad',
   'mynstur',
   'level1',
   'level2',
@@ -204,6 +207,8 @@ function App() {
     return <Level3 onBack={toMenu} onComplete={(c, n) => recordLevel(3, c, n)} />;
   }
 
+  if (mode === 'blad') return <BladScreen onBack={toMenu} />;
+
   if (mode === 'frumefni') {
     return (
       <Frumefnabekkur
@@ -283,6 +288,7 @@ function App() {
               )}
             </Fragment>
           ))}
+          <PaperCard onClick={() => setMode('blad')} />
           {/* The class lab of the autumn course: after the levels, which teach what it uses. */}
           <MenuCard
             tone="tilraun"

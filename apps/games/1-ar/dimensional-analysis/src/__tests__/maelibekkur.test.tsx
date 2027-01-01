@@ -510,6 +510,7 @@ describe('on the menu', () => {
       '0',
       '3',
       'temperature',
+      'blad',
       'maelibekkur',
     ]);
     const card = cards[cards.length - 1] as HTMLElement;
@@ -539,6 +540,7 @@ describe('on the menu', () => {
       'Markverðir stafir',
       '3. Lengri dæmi og villuleit',
       'Hitastig',
+      'Leystu á blaði',
       'Mælitilraunin',
     ];
     const cards = [...document.querySelectorAll<HTMLElement>('[data-level-card]')];

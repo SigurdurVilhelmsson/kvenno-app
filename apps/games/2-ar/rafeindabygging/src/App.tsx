@@ -174,7 +174,7 @@ function App() {
     return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
   };
 
-  if (activeLevel === 'blad') return <BladScreen onBack={toMenu} />;
+  if (activeLevel === 'blad') return <BladScreen year1={fromYear1} onBack={toMenu} />;
   if (activeLevel === 'kanna') {
     return (
       <main className={SECTION_PAGE}>

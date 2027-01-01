@@ -10,11 +10,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type PaperSlot, versionsOf } from '../../components/PaperTasks';
 
 /**
- * Leystu á blaði in every game of the two spring courses that has it (Siggi, 2026-12-31: "3 tasks
+ * Leystu á blaði in every game that has it (Siggi, 2026-12-31: "3 tasks
  * per game look right"). Each game's section is played to its end, and every sum its model
  * answers print is worked out again from the numbers they print.
  */
 const GAMES = [
+  '1-ar/dimensional-analysis',
+  '1-ar/lotukerfid',
+  '1-ar/nafnakerfid',
   '1-ar/stilla-efnajofnur',
   '1-ar/molmassi',
   '1-ar/reynsluformulur',
@@ -78,6 +81,8 @@ function sumsIn(line: string): { sum: string; worked: number; printed: string }[
   const bare = withPowers(
     line
       .replace(/[{}]/g, '')
+      // A ratio in brackets, as Einingagreining writes each one, is a product and a quotient.
+      .replace(/\(([^()]*\/[^()]*)\)(?![²³])/g, '$1')
       // The electives multiply with a dot, and write large numbers as 96 485.
       .replace(/ · /g, ' × ')
       .replace(/(\d) (?=\d{3}(?!\d))/g, '$1')

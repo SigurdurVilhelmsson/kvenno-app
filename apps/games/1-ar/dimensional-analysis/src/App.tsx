@@ -8,12 +8,14 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 // Import Level components
 import { Accuracy } from './components/Accuracy';
+import { BladScreen } from './components/BladScreen';
 import { KvardarScreen } from './components/KvardarScreen';
 import { Level0SigFigs } from './components/Level0SigFigs';
 import { Level1Conceptual } from './components/Level1Conceptual';
@@ -54,6 +56,7 @@ type CountedSection =
 /** Every screen: the menu, and the sections by the names their addresses carry. */
 const SCREENS = [
   'menu',
+  'blad',
   'kvardar',
   'level1',
   'level0',
@@ -63,7 +66,7 @@ const SCREENS = [
   'temperature',
   'accuracy',
   'maelibekkur',
-] as const satisfies readonly ('menu' | 'kvardar' | 'level1' | CountedSection)[];
+] as const satisfies readonly ('menu' | 'blad' | 'kvardar' | 'level1' | CountedSection)[];
 type Screen = (typeof SCREENS)[number];
 
 /**
@@ -260,6 +263,8 @@ function App() {
                   }
                 />
 
+                <PaperCard onClick={() => setScreen('blad')} />
+
                 {/* The bench for the class lab Tilraun 1 — Eðlismassi (spring course). */}
                 <MenuCard
                   tone="tilraun"
@@ -346,6 +351,8 @@ function App() {
               onBack={() => setScreen('menu')}
             />
           )}
+          {screen === 'blad' && <BladScreen onBack={() => setScreen('menu')} />}
+
           {screen === 'temperature' && (
             <Temperature
               onComplete={(correct, total) => recordCount('temperature', correct, total)}

@@ -1,4 +1,6 @@
-import { type PaperTask } from '@shared/components/PaperTasks';
+import type { PaperSlot, PaperTask } from '@shared/components/PaperTasks';
+import { elementAt } from '@shared/data/periodic-table';
+import { atomConfig, fullText, shorthand } from '@shared/engine/electrons';
 
 /**
  * The three tasks of Leystu á blaði (`@shared/components/PaperTasks`). The
@@ -82,3 +84,47 @@ export const JONIR: PaperTask = {
 };
 
 export const PAPER_TASKS: readonly PaperTask[] = [SVIGRUM, SKAMMTATOLUR, JONIR];
+
+/** The number of electrons in words. */
+const COUNT = ['', 'ein', 'tvær', 'þrjár', 'fjórar', 'fimm', 'sex', 'sjö'];
+
+/**
+ * In place of the quantum numbers for a student from the Year 1 list, whose course EFNA2AT02
+ * teaches no such numbers but asks for whole and condensed configurations.
+ */
+const configTask = (id: string, main: number, metal: number): PaperTask => {
+  const { name, group, period } = elementAt(main);
+  const valence = group! - 10;
+  return {
+    id,
+    heading: 'Full rafeindaskipan og þéttað form',
+    task: [`Notaðu lotukerfið. Fyrst er það frumefni ${main}, ${name}.`],
+    parts: [
+      'Skrifaðu fulla rafeindaskipan atómsins.',
+      'Skrifaðu hana líka á þéttuðu formi.',
+      'Hve margar gildisrafeindir hefur atómið og í hvaða undirhvolfum eru þær?',
+      `Frumefni ${metal} er ${elementAt(metal).name}. Skrifaðu rafeindaskipan þess á þéttuðu formi.`,
+    ],
+    solution: [
+      `a) ${fullText(atomConfig(main))}`,
+      `b) {${shorthand(atomConfig(main))}}`,
+      `c) Gildisrafeindirnar eru ${COUNT[valence]}, tvær í {${period}s} og ${COUNT[valence - 2]} í {${period}p}. Rafeindirnar í {${period - 1}d} teljast ekki með, því það undirhvolf er fullt.`,
+      `d) {${shorthand(atomConfig(metal))}}. Hér fyllist s-undirhvolfið á undan d-undirhvolfinu sem er einu hvolfi innar.`,
+    ],
+    checks: [
+      { id: 'summa', text: `Ég lagði veldisvísana í a) saman og fékk ${main}.` },
+      { id: 'edalgas', text: 'Þéttaða formið byrjar á eðalgasinu á undan frumefninu.' },
+      {
+        id: 'd',
+        text: `Undirhvolfið ${period - 1}d er í skipaninni, einu hvolfi innar en ${period}s.`,
+      },
+      { id: 'gildi', text: 'Gildisrafeindirnar eru aðeins þær sem eru á ysta hvolfinu.' },
+    ],
+  };
+};
+const SKIPAN: readonly PaperTask[] = [
+  configTask('skipan-1', 33, 28),
+  configTask('skipan-2', 35, 23),
+  configTask('skipan-3', 52, 40),
+];
+export const PAPER_TASKS_YEAR_1: readonly PaperSlot[] = [SKIPAN, SVIGRUM, JONIR];

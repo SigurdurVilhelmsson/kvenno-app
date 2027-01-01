@@ -8,11 +8,13 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks/useGameProgress';
 import { useScreenTop } from '@shared/utils';
 
 import { EnskaScreen, FlokkunScreen, ReynslaScreen } from './components/Aefingar';
+import { BladScreen } from './components/BladScreen';
 import { JonapuslScreen } from './components/JonapuslScreen';
 import { LEVEL1_TITLE, Level1 } from './components/Level1';
 import { LEVEL2_TITLE, Level2 } from './components/Level2';
@@ -34,6 +36,7 @@ const SCREENS = [
   'formula',
   'enska',
   'reynsla',
+  'blad',
 ] as const;
 type Screen = (typeof SCREENS)[number];
 type Level = 1 | 2 | 3;
@@ -214,6 +217,8 @@ function App() {
     return <NameToFormula onComplete={recordFormula} onBack={toMenu} />;
   }
 
+  if (screen === 'blad') return <BladScreen onBack={toMenu} />;
+
   if (screen === 'flokkun' || screen === 'enska' || screen === 'reynsla') {
     const { Screen } = PRACTICES[screen];
     return (
@@ -281,6 +286,7 @@ function App() {
           />
           {practiceCard('enska')}
           {practiceCard('reynsla')}
+          <PaperCard onClick={() => setScreen('blad')} />
         </div>
 
         {/* Why this matters + curriculum */}
