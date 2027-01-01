@@ -2,8 +2,8 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { COMPOUNDS } from '../data/compounds';
+import { clockPastNextGuard } from './next-guard-clock';
 
 clockPastNextGuard();
 afterEach(cleanup);

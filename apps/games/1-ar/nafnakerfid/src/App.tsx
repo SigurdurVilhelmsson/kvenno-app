@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+
 import {
   ErrorBoundary,
   Header,
@@ -10,17 +12,54 @@ import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks/useGameProgress';
 import { useScreenTop } from '@shared/utils';
 
+import { EnskaScreen, FlokkunScreen, ReynslaScreen } from './components/Aefingar';
 import { JonapuslScreen } from './components/JonapuslScreen';
 import { LEVEL1_TITLE, Level1 } from './components/Level1';
 import { LEVEL2_TITLE, Level2 } from './components/Level2';
 import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { NameToFormula } from './components/NameToFormula';
+import { ENSKA_TITLE } from './data/enska';
+import { FLOKKUN_TITLE } from './data/flokkun';
 import { JONAPUSL_CARD, JONAPUSL_TITLE } from './data/jonapusl';
+import { REYNSLA_TITLE } from './data/reynsluformula';
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS = ['menu', 'pusl', 'level1', 'level2', 'level3', 'formula'] as const;
+const SCREENS = [
+  'menu',
+  'pusl',
+  'level1',
+  'flokkun',
+  'level2',
+  'level3',
+  'formula',
+  'enska',
+  'reynsla',
+] as const;
 type Screen = (typeof SCREENS)[number];
 type Level = 1 | 2 | 3;
+
+/** The three practices for what the autumn course's tests ask (2027-01-01), with their best runs. */
+const PRACTICES = {
+  flokkun: {
+    icon: '🗂️',
+    title: FLOKKUN_TITLE,
+    description: 'Flokkaðu efni eftir formúlunni, áður en þú gefur þeim heiti.',
+    Screen: FlokkunScreen,
+  },
+  enska: {
+    icon: '🔤',
+    title: ENSKA_TITLE,
+    description: 'Skrifaðu heiti efna á ensku og lestu formúluna úr ensku heiti.',
+    Screen: EnskaScreen,
+  },
+  reynsla: {
+    icon: '➗',
+    title: REYNSLA_TITLE,
+    description: 'Finndu lægstu heilu tölurnar sem gefa sömu hlutföll.',
+    Screen: ReynslaScreen,
+  },
+};
+type Practice = keyof typeof PRACTICES;
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -45,6 +84,7 @@ interface Progress {
   /** "Frá nafni til formúlu", a practice beside the levels, not a fourth one. */
   formulaCorrect?: number;
   formulaTotal?: number;
+  practices?: Partial<Record<Practice, { correct: number; total: number }>>;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -118,6 +158,28 @@ function App() {
     updateProgress({ formulaCorrect: Math.max(best ?? 0, correct), formulaTotal: total });
   };
 
+  const recordPractice = (id: Practice) => (correct: number, total: number) => {
+    const best = progress.practices?.[id];
+    if (best && best.total === total && best.correct >= correct) return;
+    updateProgress({ practices: { ...progress.practices, [id]: { correct, total } } });
+  };
+  const practiceCard = (id: Practice) => {
+    const { icon, title, description } = PRACTICES[id];
+    const best = progress.practices?.[id];
+    return (
+      <MenuCard
+        key={id}
+        tone="aefing"
+        icon={icon}
+        data-level-card={id}
+        onClick={() => setScreen(id)}
+        title={title}
+        description={description}
+        result={best ? resultLabel(best.correct, best.total) : null}
+      />
+    );
+  };
+
   /** "N af M rétt" once a level has a counted run; "Lokið" for one finished before counts were kept. */
   const levelResult = (level: Level): string | null =>
     progress[`level${level}Completed`]
@@ -152,7 +214,17 @@ function App() {
     return <NameToFormula onComplete={recordFormula} onBack={toMenu} />;
   }
 
+  if (screen === 'flokkun' || screen === 'enska' || screen === 'reynsla') {
+    const { Screen } = PRACTICES[screen];
+    return (
+      <main className="min-h-screen bg-gradient-to-b from-orange-50 to-white px-4 py-4 sm:py-8 phone:py-3">
+        <Screen onComplete={recordPractice(screen)} onBack={toMenu} />
+      </main>
+    );
+  }
+
   const anyProgress =
+    progress.practices !== undefined ||
     progress.puslCompleted ||
     progress.level1Completed ||
     progress.level2Completed ||
@@ -178,16 +250,18 @@ function App() {
             result={progress.puslCompleted ? resultLabel() : null}
           />
           {LEVELS.map(({ level, screen: levelScreen, icon, title, description }) => (
-            <MenuCard
-              key={level}
-              tone={level}
-              icon={icon}
-              data-level-card={`level${level}`}
-              onClick={() => setScreen(levelScreen)}
-              title={title}
-              description={description}
-              result={levelResult(level)}
-            />
+            <Fragment key={level}>
+              <MenuCard
+                tone={level}
+                icon={icon}
+                data-level-card={`level${level}`}
+                onClick={() => setScreen(levelScreen)}
+                title={title}
+                description={description}
+                result={levelResult(level)}
+              />
+              {level === 1 && practiceCard('flokkun')}
+            </Fragment>
           ))}
 
           {/* Not a fourth level (2026-08-29): part 3 the other way round, kept
@@ -205,6 +279,8 @@ function App() {
                 : resultLabel(progress.formulaCorrect, progress.formulaTotal)
             }
           />
+          {practiceCard('enska')}
+          {practiceCard('reynsla')}
         </div>
 
         {/* Why this matters + curriculum */}

@@ -13,6 +13,7 @@ export {
 export { anyTask, OneTask, type AnyTask, type ControlProps, type Task } from './Task';
 export { choiceTask } from './choiceTask';
 export { numberTask, type NumberItem } from './numberTask';
+export { textTask, type TextItem } from './textTask';
 export {
   blanksTask,
   commonFactor,

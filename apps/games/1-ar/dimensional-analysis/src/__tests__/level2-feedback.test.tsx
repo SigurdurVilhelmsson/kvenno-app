@@ -231,7 +231,7 @@ describe('Level 2 — a second wrong try shows the right value (decisions item 2
       expect(verdict()).not.toContain('Rétt svar');
       fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
       submit('8888');
-      expect(verdict()).toContain(`Rétt svar: ${written(index)}.`);
+      expect(verdict()).toContain(`Rétt svar: ${written(index).replace(/(\d)\.(\d)/g, '$1,$2')}.`);
       expect(verdict()).not.toMatch(/\d\.\d/);
       // The answer is out: no third try.
       expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
