@@ -18,6 +18,11 @@ interface ItemBase {
   /** What the student is given to answer it with, one paragraph a line. */
   given?: string;
   hint?: string;
+  /**
+   * The same task with other numbers, for the runs after the first (`useVersions`). Each is a whole
+   * item of its own, with its own id, answer, slips and working.
+   */
+  versions?: readonly PracticeItem[];
 }
 
 export interface ItemChoice {
@@ -108,6 +113,30 @@ export interface CustomItem<Entry = unknown> extends ItemBase {
 }
 
 export type PracticeItem = ChoiceItem | SeveralItem | NumberItem | OrderItem | CustomItem;
+
+/** An item with its other versions after it. */
+export const withVersions = (item: PracticeItem): readonly PracticeItem[] => [
+  item,
+  ...(item.versions ?? []),
+];
+
+/**
+ * A number task written once and posed with several sets of numbers: the first set is the task
+ * itself, the others its versions, `<id>-2` and `<id>-3`. The sets are fixed, so that every answer,
+ * slip and working can be read and tested.
+ */
+export function inVersions<Numbers>(
+  id: string,
+  sets: readonly [Numbers, ...Numbers[]],
+  make: (numbers: Numbers) => Omit<NumberItem, 'id' | 'kind' | 'versions'>
+): NumberItem {
+  const [first, ...rest] = sets.map((numbers, at): NumberItem => ({
+    ...make(numbers),
+    id: at === 0 ? id : `${id}-${at + 1}`,
+    kind: 'number',
+  }));
+  return rest.length > 0 ? { ...first, versions: rest } : first;
+}
 
 /** An order as it is written: `Zn²⁺ < Pb²⁺`, or `Ag⁺, Cu²⁺` for what happens in turn. */
 export const orderText = ({ inTime }: OrderItem, order: readonly string[]): string =>

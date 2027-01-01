@@ -1,6 +1,7 @@
-import type { PracticeItem } from '@shared/components';
+import { inVersions, type PracticeItem } from '@shared/components';
 import type { Couple } from '@shared/data/electrode-potentials';
 import { E, givenE, volts } from '@shared/engine/potentials';
+import { printDecimal } from '@shared/utils';
 
 /**
  * 6. Tæring: a galvanic cell nobody built. Iron is the anóða in one place and oxygen takes up
@@ -10,8 +11,9 @@ export const TAERING_TITLE = '6. Tæring';
 
 const e = (couple: Couple) => volts(E(couple));
 
-/** E° of rusting, from the two decimals beside the task. */
-export const RUST = Math.round((E('O2/OH-') - E('Fe2+/Fe')) * 100) / 100;
+/** E°cell when oxygen and water oxidise a metal, from the two decimals beside the task. */
+const corroding = (metal: Couple) => Math.round((E('O2/OH-') - E(metal)) * 100) / 100;
+export const RUST = corroding('Fe2+/Fe');
 /** The rows beside the choice of a fórnaranóða, highest E° first. */
 export const PROTECT_ROWS: readonly Couple[] = [
   'Cu2+/Cu',
@@ -53,23 +55,31 @@ export const TAERING_ITEMS: readonly PracticeItem[] = [
       },
     ],
   },
-  {
-    id: 'spenna',
-    kind: 'number',
-    prompt: 'Hver er staðalkerspennan þegar járn ryðgar?',
-    given: `2Fe + O₂ + 2H₂O → 2Fe²⁺ + 4OH⁻\n${givenE('Fe2+/Fe', 'O2/OH-')}`,
-    hint: 'Hvort efnið afoxast?',
-    tolerance: 0.02,
-    fields: [{ label: 'E°cell', unit: 'V', answer: RUST, signed: true, digits: 2 }],
-    slip: ([typed]) =>
-      Math.abs(typed + RUST) < 0.021
-        ? 'Talan er rétt en formerkið ekki. Járn ryðgar af sjálfu sér, svo hvert er formerkið?'
-        : Math.abs(typed - (E('O2/OH-') + E('Fe2+/Fe'))) < 0.021
-          ? 'Hér eru gildin lögð saman. Kerspenna er munur á þeim, svo gættu að mínusmerkinu.'
-          : 'Dragðu E° járns frá E° súrefnis. Stuðlarnir breyta engu.',
-    worked:
-      'Súrefni afoxast og járn oxast: {0,40 − (−0,45) = 0,85 V}. Spennan er jákvæð, svo járn ryðgar af sjálfu sér.',
-  },
+  inVersions<{ metal: string; couple: Couple; when: string; name: string; gen: string }>(
+    'spenna',
+    [
+      { metal: 'Fe', couple: 'Fe2+/Fe', when: 'járn ryðgar', name: 'járn', gen: 'járns' },
+      { metal: 'Zn', couple: 'Zn2+/Zn', when: 'sink tærist', name: 'sink', gen: 'sinks' },
+    ],
+    ({ metal, couple, when, name, gen }) => {
+      const answer = corroding(couple);
+      const itself = `${when} af sjálfu sér`;
+      return {
+        prompt: `Hver er staðalkerspennan þegar ${when}?`,
+        given: `2${metal} + O₂ + 2H₂O → 2${metal}²⁺ + 4OH⁻\n${givenE(couple, 'O2/OH-')}`,
+        hint: 'Hvort efnið afoxast?',
+        tolerance: 0.02,
+        fields: [{ label: 'E°cell', unit: 'V', answer, signed: true, digits: 2 }],
+        slip: ([typed]) =>
+          Math.abs(typed + answer) < 0.021
+            ? `Talan er rétt en formerkið ekki. ${itself[0].toUpperCase()}${itself.slice(1)}, svo hvert er formerkið?`
+            : Math.abs(typed - (E('O2/OH-') + E(couple))) < 0.021
+              ? 'Hér eru gildin lögð saman. Kerspenna er munur á þeim, svo gættu að mínusmerkinu.'
+              : `Dragðu E° ${gen} frá E° súrefnis. Stuðlarnir breyta engu.`,
+        worked: `Súrefni afoxast og ${name} oxast: {0,40 − (${printDecimal(E(couple), 2)}) = ${printDecimal(answer, 2)} V}. Spennan er jákvæð, svo ${itself}.`,
+      };
+    }
+  ),
   {
     id: 'kopar',
     kind: 'choice',

@@ -73,7 +73,16 @@ export type { PredictionCard, UncountedPagesProps, UncountedProps } from './Unco
 export { FormulaLine } from './FormulaLine';
 export { StepSlider } from './StepSlider';
 export { StepsList } from './StepsList';
-export { fieldAnswer, numbersRight, orderRight, severalRight, severalSlip } from './items';
+export {
+  fieldAnswer,
+  numbersRight,
+  orderRight,
+  severalRight,
+  severalSlip,
+  inVersions,
+  withVersions,
+} from './items';
+export { NEW_NUMBERS_NOTE, useVersions, versionAt } from './useVersions';
 export type {
   ChoiceItem,
   CustomItem,

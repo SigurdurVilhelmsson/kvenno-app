@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { numbersRight, type NumberItem, type PracticeItem } from '@shared/components';
+import { numbersRight, withVersions, type NumberItem, type PracticeItem } from '@shared/components';
 import type { Couple } from '@shared/data/electrode-potentials';
 import { isBalanced } from '@shared/engine/cell';
 import { coupleText, E } from '@shared/engine/potentials';
@@ -127,7 +127,7 @@ describe('the table of E°', () => {
     for (const [id, rows] of Object.entries(ROWS)) {
       expect(falls(rows), id).toBe(true);
       expect(
-        VATNSLAUSNIR_ITEMS.some((one) => one.id === id),
+        VATNSLAUSNIR_ITEMS.flatMap(withVersions).some((one) => one.id === id),
         id
       ).toBe(true);
     }

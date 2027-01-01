@@ -213,3 +213,52 @@ it('a taught section opens on its page and starts with Byrja', () => {
   fireEvent.click(within(container).getByRole('button', { name: 'Byrja' }));
   expect(container.querySelector('[data-item]')).not.toBeNull();
 });
+
+describe('a task with several versions', () => {
+  const sum = (id: string, a: number, b: number): PracticeItem => ({
+    id,
+    kind: 'number',
+    prompt: `Hvað er ${a} + ${b}?`,
+    fields: [{ label: 'Summa', answer: a + b }],
+    tolerance: 0,
+    slip: () => 'Leggðu tölurnar saman, aðra við hina.',
+    worked: `${a} + ${b} = ${a + b}`,
+  });
+  const POSED = [{ ...sum('fyrsta', 2, 3), versions: [sum('onnur', 4, 5)] }, sum('ein', 1, 1)];
+  const answer = (page: ReturnType<typeof open>, value: string) => {
+    page.type(0, value);
+    page.press('Athuga');
+  };
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  it('poses the first one first, the next one once a question has been answered', () => {
+    const first = open(POSED);
+    expect(first.text()).toContain('2 + 3');
+    cleanup();
+    const second = open(POSED);
+    expect(second.text()).toContain('2 + 3');
+    answer(second, '5');
+    cleanup();
+    sessionStorage.clear();
+    const third = open(POSED);
+    expect(third.text()).toContain('4 + 5');
+  });
+
+  it('gives new numbers on a new run, and the same ones when a missed question is asked again', () => {
+    const page = open(POSED);
+    answer(page, '6');
+    page.press('Næsta');
+    answer(page, '2');
+    page.press('Sjá niðurstöður');
+    expect(page.text()).toContain('aðrar tölur');
+    page.press('Æfa bara þetta');
+    expect(page.text()).toContain('2 + 3');
+    answer(page, '5');
+    page.press('Sjá niðurstöður');
+    page.press('Æfa aftur');
+    expect(page.text()).toContain('4 + 5');
+  });
+});

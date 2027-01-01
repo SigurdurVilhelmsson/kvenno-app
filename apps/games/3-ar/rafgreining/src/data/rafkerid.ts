@@ -1,4 +1,4 @@
-import type { PracticeItem } from '@shared/components';
+import { inVersions, type PracticeItem } from '@shared/components';
 
 /**
  * 1. Rafkerið: which electrode is which when a power supply drives the cell, where the ions go
@@ -151,23 +151,28 @@ export const RAFKERID_ITEMS: readonly PracticeItem[] = [
       },
     ],
   },
-  {
-    id: 'hlutfall',
-    kind: 'number',
-    prompt: 'Hve mörg mól af klórgasi myndast á móti {4 mólum} af natríum?',
-    given: 'Bráðið NaCl er rafgreint.\nNa⁺ + e⁻ → Na\n2Cl⁻ → Cl₂ + 2e⁻',
-    hint: 'Hve margar rafeindir fara um kerið fyrir {4 mól} af natríum?',
-    tolerance: 0,
-    fields: [{ label: 'Cl₂', unit: 'mól', answer: 2 }],
-    slip: ([typed]) =>
-      typed === 4
-        ? 'Hve margar rafeindir losna þegar ein Cl₂-sameind myndast?'
-        : typed === 8
-          ? 'Hver Cl₂-sameind losar tvær rafeindir. Þarf þá fleiri eða færri sameindir en natríumatóm?'
-          : 'Katóðan tekur við jafnmörgum rafeindum og losna við anóðuna. Teldu þær fyrst.',
-    worked:
-      'Fjögur mól af Na⁺ taka við {4 mólum} af rafeindum. Hvert mól af Cl₂ gefur tvö, svo {4 / 2 = 2 mól} myndast.',
-  },
+  inVersions(
+    'hlutfall',
+    [
+      { na: 4, words: 'Fjögur' },
+      { na: 6, words: 'Sex' },
+      { na: 10, words: 'Tíu' },
+    ],
+    ({ na, words }) => ({
+      prompt: `Hve mörg mól af klórgasi myndast á móti {${na} mólum} af natríum?`,
+      given: 'Bráðið NaCl er rafgreint.\nNa⁺ + e⁻ → Na\n2Cl⁻ → Cl₂ + 2e⁻',
+      hint: `Hve margar rafeindir fara um kerið fyrir {${na} mól} af natríum?`,
+      tolerance: 0,
+      fields: [{ label: 'Cl₂', unit: 'mól', answer: na / 2 }],
+      slip: ([typed]) =>
+        typed === na
+          ? 'Hve margar rafeindir losna þegar ein Cl₂-sameind myndast?'
+          : typed === na * 2
+            ? 'Hver Cl₂-sameind losar tvær rafeindir. Þarf þá fleiri eða færri sameindir en natríumatóm?'
+            : 'Katóðan tekur við jafnmörgum rafeindum og losna við anóðuna. Teldu þær fyrst.',
+      worked: `${words} mól af Na⁺ taka við {${na} mólum} af rafeindum. Hvert mól af Cl₂ gefur tvö, svo {${na} / 2 = ${na / 2} mól} myndast.`,
+    })
+  ),
   {
     id: 'formerki',
     kind: 'choice',

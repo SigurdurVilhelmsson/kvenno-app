@@ -1,6 +1,7 @@
-import type { OrderItem, PracticeItem } from '@shared/components';
+import { inVersions, type OrderItem, type PracticeItem } from '@shared/components';
 import type { Couple } from '@shared/data/electrode-potentials';
 import { E, volts } from '@shared/engine/potentials';
+import { printDecimal } from '@shared/utils';
 
 /**
  * 3. Oxarar og afoxarar: the table of E° read both ways. The strongest oxari is the one that
@@ -146,26 +147,32 @@ export const OXARAR_ITEMS: readonly PracticeItem[] = [
     missing: 'Þetta er rétt svo langt sem það nær, en fleiri efni geta þetta.',
     worked: `Þau efni sem hafa hærra E° en {${e('I2/I-')}} taka rafeindir af I⁻ af sjálfu sér.`,
   },
-  {
-    id: 'ag-zn',
-    kind: 'number',
-    prompt: 'Reiknaðu E° fyrir hvarfið eins og það er skrifað.',
-    given: '2Ag + Zn²⁺ → 2Ag⁺ + Zn',
-    hint: 'Finndu hvort efnið afoxast. Það gegnir hlutverki katóðunnar.',
-    tolerance: 0.02,
-    fields: [
-      { label: 'E°', unit: 'V', answer: E('Zn2+/Zn') - E('Ag+/Ag'), signed: true, digits: 2 },
+  inVersions<{ metal: string; couple: Couple }>(
+    'ag-zn',
+    [
+      { metal: 'Zn', couple: 'Zn2+/Zn' },
+      { metal: 'Ni', couple: 'Ni2+/Ni' },
+      { metal: 'Fe', couple: 'Fe2+/Fe' },
     ],
-    slip: ([typed]) => {
-      const right = E('Zn2+/Zn') - E('Ag+/Ag');
-      if (Math.abs(typed + right) < 0.021)
-        return 'Talan er rétt en formerkið ekki. Hvort efnið afoxast í þessari jöfnu?';
-      if (Math.abs(typed - (E('Zn2+/Zn') - 2 * E('Ag+/Ag'))) < 0.021)
-        return 'E° margfaldast ekki með stuðlunum í jöfnunni.';
-      return 'Dragðu E° efnisins sem oxast frá E° efnisins sem afoxast.';
-    },
-    worked: `Zn²⁺ afoxast og Ag oxast: {−0,76 − 0,80 = −1,56 V}. Hvarfið er ekki sjálfgengt, en bakhvarfið er það.`,
-  },
+    ({ metal, couple }) => {
+      const right = E(couple) - E('Ag+/Ag');
+      return {
+        prompt: 'Reiknaðu E° fyrir hvarfið eins og það er skrifað.',
+        given: `2Ag + ${metal}²⁺ → 2Ag⁺ + ${metal}`,
+        hint: 'Finndu hvort efnið afoxast. Það gegnir hlutverki katóðunnar.',
+        tolerance: 0.02,
+        fields: [{ label: 'E°', unit: 'V', answer: right, signed: true, digits: 2 }],
+        slip: ([typed]) => {
+          if (Math.abs(typed + right) < 0.021)
+            return 'Talan er rétt en formerkið ekki. Hvort efnið afoxast í þessari jöfnu?';
+          if (Math.abs(typed - (E(couple) - 2 * E('Ag+/Ag'))) < 0.021)
+            return 'E° margfaldast ekki með stuðlunum í jöfnunni.';
+          return 'Dragðu E° efnisins sem oxast frá E° efnisins sem afoxast.';
+        },
+        worked: `${metal}²⁺ afoxast og Ag oxast: {${printDecimal(E(couple), 2)} − 0,80 = ${printDecimal(right, 2)} V}. Hvarfið er ekki sjálfgengt, en bakhvarfið er það.`,
+      };
+    }
+  ),
   {
     id: 'cl-fe',
     kind: 'choice',
