@@ -15,7 +15,7 @@
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { BEITA_PROBLEMS } from '../data/problems';
+import { BEITA_PROBLEMS, BEITA_ROUNDS } from '../data/problems';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   BACKWARD,
@@ -35,7 +35,11 @@ import {
 
 clockPastNextGuard();
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  // Which amounts the next run has is remembered in the browser.
+  localStorage.clear();
+});
 
 const TOTAL = BEITA_PROBLEMS.length;
 const first = BEITA_PROBLEMS[0];
@@ -43,9 +47,9 @@ const wrongWay = wayOf(first) === FORWARD ? BACKWARD : FORWARD;
 const panels = () => document.querySelectorAll('.feedback-panel').length;
 
 /** Every problem after the first, right, through to the result. */
-function playTheRest() {
+function playTheRest(problems = BEITA_PROBLEMS) {
   onward();
-  for (const problem of BEITA_PROBLEMS.slice(1)) {
+  for (const problem of problems.slice(1)) {
     playBeitaProblem(problem);
     onward();
   }
@@ -169,7 +173,8 @@ describe('Part 3 as one counted section', () => {
     expect(onComplete).toHaveBeenCalledWith(TOTAL - 1, TOTAL);
   });
 
-  it('starts again from the first problem on "Æfa aftur"', () => {
+  it('starts again from the first problem on "Æfa aftur", with other amounts', () => {
+    const [, second] = BEITA_ROUNDS;
     const onComplete = vi.fn();
     openBeitaProblem(TOTAL - 1, onComplete);
     playBeitaProblem(BEITA_PROBLEMS[TOTAL - 1]);
@@ -181,10 +186,10 @@ describe('Part 3 as one counted section', () => {
       screen.getAllByRole('radio').every((r) => r.getAttribute('aria-checked') === 'false')
     ).toBe(true);
     // The count starts again too.
-    checkWay(wrongWay);
-    checkExtent(first);
-    checkRule(first);
-    playTheRest();
+    checkWay(wayOf(second[0]) === FORWARD ? BACKWARD : FORWARD);
+    checkExtent(second[0]);
+    checkRule(second[0]);
+    playTheRest(second);
     expect(onComplete).toHaveBeenLastCalledWith(TOTAL - 1, TOTAL);
   });
 });

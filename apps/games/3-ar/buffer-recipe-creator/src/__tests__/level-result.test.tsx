@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
 import { startMixture } from '../components/Level1';
-import { LEVEL1_CHALLENGES, LEVEL2_PUZZLES, LEVEL3_PUZZLES } from '../data';
+import { LEVEL1_CHALLENGES, LEVEL3_PUZZLES } from '../data';
+import { LEVEL2_ROUNDS } from '../data/level2-puzzles';
 import { clockPastNextGuard } from './next-guard-clock';
 import { onward, playLevel2, playLevel3, press } from './play';
 
@@ -55,10 +56,10 @@ async function toMenu() {
 }
 
 /** Plays part 2 from its card to its result, the first `wrong` puzzles printed. */
-function playPart2(wrong: number) {
+function playPart2(wrong: number, round = 0) {
   fireEvent.click(card(2));
   press('Byrja');
-  LEVEL2_PUZZLES.forEach((puzzle, i) => {
+  LEVEL2_ROUNDS[round].forEach((puzzle, i) => {
     playLevel2(puzzle, i < wrong ? { masses: 'twice' } : {});
     onward();
   });
@@ -130,14 +131,14 @@ describe('the menu', () => {
     await toMenu();
     expect(card(2).textContent).toContain('4 af 5 rétt');
     // A worse run leaves it standing.
-    playPart2(3);
+    playPart2(3, 1);
     expect(document.querySelector('[data-result]')?.textContent).toBe('2 af 5 rétt');
     await toMenu();
     expect(card(2).textContent).toContain('4 af 5 rétt');
     // A better one replaces it, played again from the result screen.
     playPart2(4);
     press('Æfa aftur');
-    LEVEL2_PUZZLES.forEach((puzzle) => {
+    LEVEL2_ROUNDS[1].forEach((puzzle) => {
       playLevel2(puzzle);
       onward();
     });
@@ -168,7 +169,7 @@ describe('the menu', () => {
     render(<App />);
     fireEvent.click(card(2));
     press('Byrja');
-    playLevel2(LEVEL2_PUZZLES[0]);
+    playLevel2(LEVEL2_ROUNDS[0][0]);
     onward();
     press('← Til baka');
     expect(card(2).textContent).not.toMatch(/Lokið|rétt/);

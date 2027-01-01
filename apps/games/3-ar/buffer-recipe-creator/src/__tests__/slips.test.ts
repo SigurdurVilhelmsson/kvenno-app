@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { LEVEL2_ITEMS } from '../components/Level2';
-import { LEVEL3_ITEMS } from '../components/Level3';
+import { LEVEL2_ROUND_ITEMS } from '../components/Level2';
+import { LEVEL3_ROUND_ITEMS } from '../components/Level3';
 import type { FieldsStep, StepItem } from '../components/StepPractice';
-import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
-import { LEVEL3_PUZZLES } from '../data/level3-puzzles';
+import { LEVEL2_ROUNDS } from '../data/level2-puzzles';
+import { LEVEL3_ROUNDS } from '../data/level3-puzzles';
 import { BUFFER_PROBLEMS } from '../data/problems';
 import { solveBuffer, solveStockRecipe } from '../engine/buffer';
 import {
@@ -48,8 +48,16 @@ function expectNoAnswer(text: string, answers: number[], where: string) {
 
 describe('the ratio step', () => {
   const cases = [
-    ...LEVEL2_PUZZLES.map((p, i) => ({ puzzle: p, item: LEVEL2_ITEMS[i], level: 2 })),
-    ...LEVEL3_PUZZLES.map((p, i) => ({ puzzle: p, item: LEVEL3_ITEMS[i], level: 3 })),
+    ...LEVEL2_ROUNDS.flat().map((p, i) => ({
+      puzzle: p,
+      item: LEVEL2_ROUND_ITEMS.flat()[i],
+      level: 2,
+    })),
+    ...LEVEL3_ROUNDS.flat().map((p, i) => ({
+      puzzle: p,
+      item: LEVEL3_ROUND_ITEMS.flat()[i],
+      level: 3,
+    })),
   ];
   for (const { puzzle, item, level } of cases) {
     const problem = problemOf(puzzle.problemId);
@@ -96,11 +104,11 @@ describe('the ratio step', () => {
 });
 
 describe('Part 2, the masses', () => {
-  LEVEL2_PUZZLES.forEach((puzzle, i) => {
+  LEVEL2_ROUNDS.flat().forEach((puzzle, i) => {
     const problem = problemOf(puzzle.problemId);
     const r = solveBuffer(problem);
     const total = problem.totalConcentration * problem.volume;
-    const step = fields(LEVEL2_ITEMS[i], 'massi');
+    const step = fields(LEVEL2_ROUND_ITEMS.flat()[i], 'massi');
     const ratioText = comma(r.ratio, 3);
     const truth = {
       totalMoles: total,
@@ -154,11 +162,11 @@ describe('Part 2, the masses', () => {
 });
 
 describe('Part 3, the moles and the volumes', () => {
-  LEVEL3_PUZZLES.forEach((puzzle, i) => {
+  LEVEL3_ROUNDS.flat().forEach((puzzle, i) => {
     const problem = problemOf(puzzle.problemId);
     const r = solveStockRecipe(problem, puzzle);
-    const moles = fields(LEVEL3_ITEMS[i], 'mol');
-    const volumes = fields(LEVEL3_ITEMS[i], 'rummal');
+    const moles = fields(LEVEL3_ROUND_ITEMS.flat()[i], 'mol');
+    const volumes = fields(LEVEL3_ROUND_ITEMS.flat()[i], 'rummal');
     const truth = { totalMoles: r.totalMoles, acidMoles: r.acidMoles, baseMoles: r.baseMoles };
     const stocks = { stockAcidConc: puzzle.stockAcidConc, stockBaseConc: puzzle.stockBaseConc };
     const where = `puzzle ${puzzle.id}`;

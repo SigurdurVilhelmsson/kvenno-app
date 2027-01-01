@@ -8,6 +8,9 @@ import {
   SectionBar,
   Unbroken,
   useRunRecord,
+  NEW_NUMBERS_NOTE,
+  useVersions,
+  versionAt,
 } from '@shared/components';
 import { APPROXIMATION_THRESHOLD, activeReactants, equationOf } from '@shared/engine/equilibrium';
 import { useKept } from '@shared/hooks';
@@ -25,7 +28,7 @@ import {
   type InvalidReason,
 } from '@shared/utils';
 
-import { BEITA_PROBLEMS } from '../data/problems';
+import { BEITA_PROBLEMS, BEITA_ROUNDS } from '../data/problems';
 import {
   atEquilibrium,
   equationInX,
@@ -151,7 +154,9 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
           setResult(null);
           setRound((n) => n + 1);
         }}
-      />
+      >
+        <p className="mt-4 text-sm text-warm-700">{NEW_NUMBERS_NOTE}</p>
+      </ResultScreen>
     );
   }
 
@@ -201,7 +206,12 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
   // One column, or the problem and its table beside the step.
   const { land, beside } = useColumns();
 
-  const problem = BEITA_PROBLEMS[index];
+  const { round } = useVersions(
+    'beita',
+    Object.keys(notes.record.items).length > 0,
+    notes.repeating
+  );
+  const problem = versionAt(BEITA_ROUNDS, round)[index];
   const { result, unit, constantSymbol, totals } = problem;
   const k = problem.reaction.constant!.value;
   const last = notes.following(index) === null;

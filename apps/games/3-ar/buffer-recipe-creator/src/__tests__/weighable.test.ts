@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
+import { LEVEL2_ROUNDS } from '../data/level2-puzzles';
 import { BUFFER_PROBLEMS } from '../data/problems';
 
 /**
@@ -13,7 +13,7 @@ const GASES = ['NH₃'];
 
 describe('Part 2 only weighs out what can be weighed', () => {
   it('asks for no mass of a gas', () => {
-    for (const puzzle of LEVEL2_PUZZLES) {
+    for (const puzzle of LEVEL2_ROUNDS.flat()) {
       const p = BUFFER_PROBLEMS.find((b) => b.id === puzzle.problemId)!;
       expect(GASES, `puzzle ${puzzle.id}`).not.toContain(p.acidName);
       expect(GASES, `puzzle ${puzzle.id}`).not.toContain(p.baseName);

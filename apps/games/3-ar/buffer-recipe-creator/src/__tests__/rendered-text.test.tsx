@@ -6,11 +6,11 @@ import { parseStudentNumber } from '@shared/utils';
 
 import App from '../App';
 import Level1 from '../components/Level1';
-import Level2, { LEVEL2_ITEMS } from '../components/Level2';
-import Level3, { LEVEL3_ITEMS } from '../components/Level3';
+import Level2, { LEVEL2_ROUND_ITEMS } from '../components/Level2';
+import Level3, { LEVEL3_ROUND_ITEMS } from '../components/Level3';
 import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
-import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
-import { LEVEL3_PUZZLES } from '../data/level3-puzzles';
+import { LEVEL2_ROUNDS } from '../data/level2-puzzles';
+import { LEVEL3_ROUNDS } from '../data/level3-puzzles';
 import { BUFFER_PROBLEMS } from '../data/problems';
 import { solveBuffer, solveStockRecipe } from '../engine/buffer';
 import { clockPastNextGuard } from './next-guard-clock';
@@ -51,6 +51,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   document.body.innerHTML = '';
 });
 
@@ -90,6 +91,7 @@ function walk() {
   render(<App />);
   record();
   cleanup();
+  localStorage.clear();
 
   render(<Level1 onComplete={() => {}} onBack={() => {}} />);
   record();
@@ -110,12 +112,14 @@ function walk() {
   });
   record();
   cleanup();
+  localStorage.clear();
 
-  for (const how of ['twice', 'right'] as const) {
+  // The second time through poses the second round: the browser remembers the first.
+  for (const [round, how] of (['twice', 'right'] as const).entries()) {
     render(<Level2 onComplete={() => {}} onBack={() => {}} />);
     record('level2');
     press('Byrja');
-    for (const puzzle of LEVEL2_PUZZLES) {
+    for (const puzzle of LEVEL2_ROUNDS[round]) {
       const t = truth2(puzzle);
       openHints();
       record('level2');
@@ -148,7 +152,7 @@ function walk() {
     render(<Level3 onComplete={() => {}} onBack={() => {}} />);
     record('level3');
     press('Byrja');
-    for (const puzzle of LEVEL3_PUZZLES) {
+    for (const puzzle of LEVEL3_ROUNDS[round]) {
       const t = truth3(puzzle);
       openHints();
       record('level3');
@@ -179,6 +183,7 @@ function walk() {
     record('level3');
     cleanup();
   }
+  localStorage.clear();
   return { seen, placeholders };
 }
 
@@ -198,15 +203,15 @@ describe('every screen, stepped through', () => {
     expect(placeholders.level3.size).toBeGreaterThanOrEqual(2);
     // The line for an empty field gives an example too ("t.d. 3,50").
     for (const [level, items] of [
-      ['level2', LEVEL2_ITEMS],
-      ['level3', LEVEL3_ITEMS],
+      ['level2', LEVEL2_ROUND_ITEMS.flat()],
+      ['level3', LEVEL3_ROUND_ITEMS.flat()],
     ] as const) {
       for (const step of items.flatMap((item) => item.steps)) {
         if (step.kind === 'fields') placeholders[level].add(step.empty);
       }
     }
 
-    const answers2 = LEVEL2_PUZZLES.flatMap((pz) => {
+    const answers2 = LEVEL2_ROUNDS.flat().flatMap((pz) => {
       const r = solveBuffer(BUFFER_PROBLEMS.find((p) => p.id === pz.problemId)!);
       return [
         { value: r.ratio, tol: pz.ratioTolerance },
@@ -214,7 +219,7 @@ describe('every screen, stepped through', () => {
         { value: r.baseMass, tol: pz.massTolerance },
       ];
     });
-    const answers3 = LEVEL3_PUZZLES.flatMap((pz) => {
+    const answers3 = LEVEL3_ROUNDS.flat().flatMap((pz) => {
       const r = solveStockRecipe(
         BUFFER_PROBLEMS.find((p) => p.id === pz.problemId)!,
         pz

@@ -46,13 +46,18 @@ export const NEW_NUMBERS_NOTE = 'Ef þú æfir aftur eru aðrar tölur í sumum 
 /**
  * The round of a run, kept through a reload. `answered` says that a question has been answered;
  * `renew` is for a fresh run, never for one that asks the missed questions again, since those are
- * to be the same questions.
+ * to be the same questions. A section that mounts its run anew for `Æfa aftur` has no use for
+ * `renew`: it passes `repeating`, whether this run asks the missed questions again, and a run that
+ * does opens on the round just played.
  */
 export function useVersions(
   section: string,
-  answered: boolean
+  answered: boolean,
+  repeating = false
 ): { round: number; renew: () => void } {
-  const [round, setRound] = useKept('useVersions.round', () => nextRound(section));
+  const [round, setRound] = useKept('useVersions.round', () =>
+    Math.max(0, nextRound(section) - (repeating ? 1 : 0))
+  );
   useEffect(() => {
     if (answered) markRound(section, round);
   }, [answered, section, round]);

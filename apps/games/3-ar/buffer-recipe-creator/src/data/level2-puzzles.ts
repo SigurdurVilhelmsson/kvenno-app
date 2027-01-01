@@ -179,4 +179,50 @@ const SOURCES: Level2PuzzleSource[] = [
   },
 ];
 
-export const LEVEL2_PUZZLES: Level2Puzzle[] = SOURCES.map(build);
+/** The second time through: the same buffers at another pH, so each ratio is a new one. */
+const AGAIN: Level2PuzzleSource[] = [
+  {
+    id: 11,
+    problemId: 31, // Phosphate pH 7.60
+    taskIs: 'Búðu til fosfatstuðpúða við pH 7,60 úr NaH₂PO₄ og Na₂HPO₄.',
+    ratioTolerance: 0.1,
+    massTolerance: 0.05,
+    noteIs: 'Mól basa eru þá um 2,5 sinnum fleiri en mól sýru.',
+  },
+  {
+    id: 12,
+    problemId: 32, // Acetate pH 4.50
+    taskIs: 'Búðu til asetatstuðpúða við pH 4,50 úr ediksýru og natríumasetati.',
+    ratioTolerance: 0.1,
+    massTolerance: 0.05,
+    noteIs: 'Hlutfallið er minna en 1, svo meira þarf af ediksýru en natríumasetati.',
+  },
+  {
+    id: 13,
+    problemId: 33, // Carbonate pH 10.50
+    taskIs: 'Búðu til karbónatstuðpúða við pH 10,50 úr NaHCO₃ og Na₂CO₃.',
+    ratioTolerance: 0.1,
+    massTolerance: 0.05,
+    noteIs: 'Hlutfallið er stærra en 1, svo meira þarf af CO₃²⁻ en HCO₃⁻.',
+  },
+  {
+    id: 15,
+    problemId: 34, // Formic acid pH 3.50
+    taskIs: 'Búðu til maurasýrustuðpúða við pH 3,50 úr maurasýru og natríumformati.',
+    ratioTolerance: 0.1,
+    massTolerance: 0.05,
+    noteIs: 'Maurasýra er einfaldasta karboxýlsýran (HCOOH).',
+  },
+  {
+    id: 16,
+    problemId: 35, // Phosphate pH 6.90
+    taskIs: 'Búðu til fosfatstuðpúða við pH 6,90.',
+    ratioTolerance: 0.1,
+    massTolerance: 0.05,
+    noteIs: 'Mól sýru eru þá um tvöfalt fleiri en mól basa.',
+  },
+];
+
+/** What part 2 poses, the first time through and the next. */
+export const LEVEL2_ROUNDS: Level2Puzzle[][] = [SOURCES, AGAIN].map((round) => round.map(build));
+export const LEVEL2_PUZZLES: Level2Puzzle[] = LEVEL2_ROUNDS[0];

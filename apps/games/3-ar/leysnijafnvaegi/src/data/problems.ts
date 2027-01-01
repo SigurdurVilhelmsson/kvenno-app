@@ -37,11 +37,9 @@ export interface SolubilityProblem {
  * The first is CuCO₃ and not CaCO₃, whose 6,7 × 10⁻⁵ M is by chance also part 1's answer.
  * NiCO₃ is a 1:1 salt after a row of cube roots, so the ratio has to be read each time.
  */
-const SOLUBILITY_ORDER: {
-  formula: string;
-  difficulty: Difficulty;
-  direction: 'kspToS' | 'sToKsp';
-}[] = [
+type SolubilitySource = Pick<SolubilityProblem, 'formula' | 'difficulty' | 'direction'>;
+
+const SOLUBILITY_ORDER: SolubilitySource[] = [
   { formula: 'CuCO₃', difficulty: 'ledd', direction: 'kspToS' },
   { formula: 'FeCO₃', difficulty: 'ledd', direction: 'kspToS' },
   { formula: 'SrCO₃', difficulty: 'ledd', direction: 'sToKsp' },
@@ -54,16 +52,39 @@ const SOLUBILITY_ORDER: {
   { formula: 'Ag₂SO₄', difficulty: 'thung', direction: 'sToKsp' },
 ];
 
-export const SOLUBILITY_PROBLEMS: SolubilityProblem[] = SOLUBILITY_ORDER.map((p) => {
-  const salt = saltBy(p.formula);
-  return {
-    id: `${p.formula}-${p.direction}`,
-    formula: p.formula,
-    difficulty: p.difficulty,
-    direction: p.direction,
-    answer: p.direction === 'kspToS' ? molarSolubility(salt) : salt.ksp,
-  };
-});
+/**
+ * The second time through. The rule above leaves five salts to ask about from s to Ksp, and only
+ * two of them are 1:2 or 2:1, so Ag₂SO₄ is asked the same way both times; PbF₂, PbCl₂ and Ag₂CO₃
+ * come again too, and the other six are another salt or the same salt from the other end.
+ */
+const SOLUBILITY_AGAIN: SolubilitySource[] = [
+  { formula: 'SrCO₃', difficulty: 'ledd', direction: 'kspToS' },
+  { formula: 'AgBr', difficulty: 'ledd', direction: 'kspToS' },
+  { formula: 'CuCO₃', difficulty: 'ledd', direction: 'sToKsp' },
+  { formula: 'Mn(OH)₂', difficulty: 'mid', direction: 'kspToS' },
+  { formula: 'PbCl₂', difficulty: 'mid', direction: 'kspToS' },
+  { formula: 'AgI', difficulty: 'mid', direction: 'kspToS' },
+  { formula: 'PbF₂', difficulty: 'mid', direction: 'kspToS' },
+  { formula: 'NiCO₃', difficulty: 'thung', direction: 'sToKsp' },
+  { formula: 'Ag₂CO₃', difficulty: 'thung', direction: 'kspToS' },
+  { formula: 'Ag₂SO₄', difficulty: 'thung', direction: 'sToKsp' },
+];
+
+const solubilityRun = (order: SolubilitySource[]): SolubilityProblem[] =>
+  order.map((p) => {
+    const salt = saltBy(p.formula);
+    return {
+      id: `${p.formula}-${p.direction}`,
+      formula: p.formula,
+      difficulty: p.difficulty,
+      direction: p.direction,
+      answer: p.direction === 'kspToS' ? molarSolubility(salt) : salt.ksp,
+    };
+  });
+
+/** What part 2 asks, the first time through and the next. */
+export const SOLUBILITY_ROUNDS = [SOLUBILITY_ORDER, SOLUBILITY_AGAIN].map(solubilityRun);
+export const SOLUBILITY_PROBLEMS: SolubilityProblem[] = SOLUBILITY_ROUNDS[0];
 
 /** The common-ion effect: same salt, pure water against a solution of one ion. */
 export interface CommonIonProblem {
@@ -126,10 +147,9 @@ export interface MixingProblem {
   diluted: { cation: number; anion: number };
 }
 
-const MIXING_ORDER: Omit<
-  MixingProblem,
-  'q' | 'ksp' | 'precipitates' | 'ratio' | 'diluted' | 'id'
->[] = [
+type MixingSource = Omit<MixingProblem, 'q' | 'ksp' | 'precipitates' | 'ratio' | 'diluted' | 'id'>;
+
+const MIXING_ORDER: MixingSource[] = [
   {
     formula: 'AgCl',
     difficulty: 'ledd',
@@ -184,19 +204,76 @@ const MIXING_ORDER: Omit<
   },
 ];
 
-export const MIXING_PROBLEMS: MixingProblem[] = MIXING_ORDER.map((p) => {
-  const salt = saltBy(p.formula);
-  const result = mixAndCompare(salt, p.cation, p.anion);
-  return {
-    ...p,
-    id: `${p.formula}-${p.cation.concentration}-${p.cation.volume}-${p.anion.volume}`,
-    q: result.q,
-    ksp: result.ksp,
-    precipitates: result.precipitates,
-    ratio: result.ratio,
-    diluted: result.diluted,
-  };
-});
+/**
+ * The second time through: other salts and amounts, and four of the six verdicts turned round, so
+ * the answers of the first run are no help. Every verdict is the same in both books here too.
+ */
+const MIXING_AGAIN: MixingSource[] = [
+  {
+    formula: 'AgBr',
+    difficulty: 'ledd',
+    cation: { concentration: 2.0e-5, volume: 0.05, source: 'AgNO₃' },
+    anion: { concentration: 2.0e-5, volume: 0.05, source: 'NaBr' },
+    context: 'Blandan verður strax skýjuð.',
+  },
+  {
+    formula: 'AgBr',
+    difficulty: 'mid',
+    cation: { concentration: 2.0e-7, volume: 0.05, source: 'AgNO₃' },
+    anion: { concentration: 2.0e-7, volume: 0.05, source: 'NaBr' },
+    context:
+      'Sömu efni og í dæmi 1 en hundrað sinnum þynnri lausnir. Nú helst allt uppleyst, þótt AgBr sé torleyst.',
+  },
+  {
+    formula: 'BaSO₄',
+    difficulty: 'mid',
+    cation: { concentration: 1.0e-5, volume: 0.1, source: 'BaCl₂' },
+    anion: { concentration: 1.0e-5, volume: 0.1, source: 'Na₂SO₄' },
+    context: 'Rúmmálin eru jöfn, svo styrkur beggja jóna helmingast við blöndunina.',
+  },
+  {
+    formula: 'BaSO₄',
+    difficulty: 'thung',
+    cation: { concentration: 2.0e-3, volume: 0.08, source: 'BaCl₂' },
+    anion: { concentration: 2.0e-3, volume: 0.02, source: 'Na₂SO₄' },
+    context:
+      'Rúmmálin eru ekki jöfn: [Ba²⁺] verður fjórir fimmtu af því sem var en [SO₄²⁻] aðeins fimmtungur. Algeng villa er að helminga styrk beggja jóna.',
+  },
+  {
+    // Without the square Q would be over Ksp, so here the power decides the verdict.
+    formula: 'CaF₂',
+    difficulty: 'thung',
+    cation: { concentration: 4.0e-4, volume: 0.05, source: 'CaCl₂' },
+    anion: { concentration: 4.0e-4, volume: 0.05, source: 'NaF' },
+    context: 'Hlutfallið er 1:2, svo [F⁻] fer í annað veldi í Q.',
+  },
+  {
+    formula: 'AgCl',
+    difficulty: 'mid',
+    cation: { concentration: 3.0e-5, volume: 0.05, source: 'AgNO₃' },
+    anion: { concentration: 3.0e-5, volume: 0.05, source: 'NaCl' },
+    context: 'Hér munar svo litlu að ekki er hægt að giska. Það verður að reikna.',
+  },
+];
+
+const mixingRun = (order: MixingSource[]): MixingProblem[] =>
+  order.map((p) => {
+    const salt = saltBy(p.formula);
+    const result = mixAndCompare(salt, p.cation, p.anion);
+    return {
+      ...p,
+      id: `${p.formula}-${p.cation.concentration}-${p.cation.volume}-${p.anion.volume}`,
+      q: result.q,
+      ksp: result.ksp,
+      precipitates: result.precipitates,
+      ratio: result.ratio,
+      diluted: result.diluted,
+    };
+  });
+
+/** What part 3 counts, the first time through and the next. */
+export const MIXING_ROUNDS = [MIXING_ORDER, MIXING_AGAIN].map(mixingRun);
+export const MIXING_PROBLEMS: MixingProblem[] = MIXING_ROUNDS[0];
 
 /** Fractional precipitation: which comes down first? */
 export interface FractionalProblem {
@@ -261,9 +338,9 @@ export const FRACTIONAL_PROBLEMS: FractionalProblem[] = FRACTIONAL_ORDER.map((p)
 
 /** Every salt the problems actually reach, for a coverage test. */
 export const USED_FORMULAS = new Set<string>([
-  ...SOLUBILITY_PROBLEMS.map((p) => p.formula),
+  ...SOLUBILITY_ROUNDS.flat().map((p) => p.formula),
   ...COMMON_ION_PROBLEMS.map((p) => p.formula),
-  ...MIXING_PROBLEMS.map((p) => p.formula),
+  ...MIXING_ROUNDS.flat().map((p) => p.formula),
   ...FRACTIONAL_PROBLEMS.flatMap((p) => p.candidates.map((c) => c.formula)),
 ]);
 

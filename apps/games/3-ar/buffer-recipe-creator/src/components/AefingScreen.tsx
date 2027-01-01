@@ -23,6 +23,7 @@ import { useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from '
 import {
   EntryAlert,
   FeedbackPanel,
+  NEW_NUMBERS_NOTE,
   OptionList,
   Powers,
   PracticeActions,
@@ -30,7 +31,9 @@ import {
   ResultScreen,
   SectionBar,
   usePracticeRun,
+  useVersions,
   VerdictDetail,
+  versionAt,
 } from '@shared/components';
 import { useKept } from '@shared/hooks';
 import {
@@ -57,7 +60,7 @@ import {
   GLASS_QUESTION,
   GLASS_READS,
   ORDER_CLOSING,
-  ORDER_ITEMS,
+  ORDER_ROUNDS,
   ORDER_TEACHING,
   ORDER_TITLE,
   RATIO_FIELD,
@@ -103,7 +106,8 @@ type Item = { kind: 'glass'; id: string; number: number; glass: Glass } | OrderI
 
 interface PracticeSpec {
   title: string;
-  items: Item[];
+  /** The items of each round: one where every run poses the same. */
+  rounds: Item[][];
   /** The teaching page that stands before the item at an index. */
   teaching: Record<number, TeachPage>;
   closing: string;
@@ -112,25 +116,27 @@ interface PracticeSpec {
 const SPECS: Record<Practice, PracticeSpec> = {
   sort: {
     title: SORT_TITLE,
-    items: GLASSES.map((glass, index) => ({
-      kind: 'glass',
-      id: glass.id,
-      number: index + 1,
-      glass,
-    })),
+    rounds: [
+      GLASSES.map((glass, index) => ({
+        kind: 'glass',
+        id: glass.id,
+        number: index + 1,
+        glass,
+      })),
+    ],
     teaching: { 0: SORT_TEACHING },
     closing: SORT_CLOSING,
   },
   order: {
     title: ORDER_TITLE,
-    items: ORDER_ITEMS,
+    rounds: ORDER_ROUNDS,
     teaching: ORDER_TEACHING,
     closing: ORDER_CLOSING,
   },
 };
 
 /** How many counted items a practice has: what its menu card and result count. */
-export const practiceTotal = (practice: Practice): number => SPECS[practice].items.length;
+export const practiceTotal = (practice: Practice): number => SPECS[practice].rounds[0].length;
 
 const ORANGE =
   'w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-700';
@@ -149,7 +155,7 @@ export function AefingScreen({ practice, onComplete, onBack }: AefingScreenProps
   const spec = SPECS[practice];
   const [result, setResult] = useKept<number | null>('AefingScreen.result', null);
   const [round, setRound] = useKept('AefingScreen.round', 0);
-  const total = spec.items.length;
+  const total = spec.rounds[0].length;
 
   // The result opens at its top with its heading focused, and so does a new round.
   useScreenTop(result !== null ? 'done' : `play-${round}`, { anyWidth: true });
@@ -167,6 +173,7 @@ export function AefingScreen({ practice, onComplete, onBack }: AefingScreenProps
         }}
       >
         <p>{spec.closing}</p>
+        {spec.rounds.length > 1 && <p className="mt-4 text-sm text-warm-700">{NEW_NUMBERS_NOTE}</p>}
       </ResultScreen>
     );
   }
@@ -174,6 +181,7 @@ export function AefingScreen({ practice, onComplete, onBack }: AefingScreenProps
   return (
     <Run
       key={round}
+      practice={practice}
       spec={spec}
       onBack={onBack}
       onDone={(correct) => {
@@ -187,17 +195,20 @@ export function AefingScreen({ practice, onComplete, onBack }: AefingScreenProps
 // ─────────────────────────────────── the run ───────────────────────────────────
 
 interface RunProps {
+  practice: Practice;
   spec: PracticeSpec;
   onBack: () => void;
   onDone: (correct: number) => void;
 }
 
-function Run({ spec, onBack, onDone }: RunProps) {
-  const run = usePracticeRun(spec.items.length);
+function Run({ practice, spec, onBack, onDone }: RunProps) {
+  const run = usePracticeRun(spec.rounds[0].length);
+  const { round } = useVersions(practice, run.answered, run.repeating);
+  const items = versionAt(spec.rounds, round);
   /** The index of the item whose teaching page has been read. */
   const [read, setRead] = useKept('Run.read', -1);
 
-  const item = spec.items[run.index];
+  const item = items[run.index];
   const teaching = read < run.index ? spec.teaching[run.index] : undefined;
 
   // A teaching page and the items after it are each a page of their own: it opens at its

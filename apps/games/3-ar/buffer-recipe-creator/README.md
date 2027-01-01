@@ -396,6 +396,13 @@ prófuð` after a second wrong try, when the model's readings are shown).
 Two fresh readers, given the pictures alone, looked at the game before and after. Every control was
 pressed, and each changes something a student can see.
 
+## Other numbers on each run (2027-01-01)
+
+Parts 2 and 3 and Stuðpúði eftir pöntun pose a second set on `Æfa aftur` (`LEVEL2_ROUNDS`,
+`LEVEL3_ROUNDS`, `ORDER_ROUNDS`). The problems behind it are numbers 31 to 37 in `data/problems.ts`:
+the first ones' buffers, with their pKa and their sentence, at another pH and in another amount.
+Part 1, Er þetta stuðpúði? and the three buffers A, B and C keep one version.
+
 ## Open
 
 - **On the smallest phone after a printed answer** the next step's `Athuga` is under the screen:

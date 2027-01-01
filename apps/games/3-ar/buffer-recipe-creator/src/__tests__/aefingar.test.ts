@@ -2,13 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import {
   ADDITIONS,
+  ADDITIONS_AGAIN,
   CAPACITY_ROWS,
   CAPACITY_SHARES,
   GLASSES,
   GLASS_OPTIONS,
   ORDERS,
+  ORDERS_AGAIN,
   ORDER_CLOSING,
   ORDER_ITEMS,
+  ORDER_ROUNDS,
   ORDER_SUBTITLE,
   ORDER_TEACHING,
   PAIRS,
@@ -170,7 +173,7 @@ describe('Stuðpúði eftir pöntun: pH after an addition', () => {
   });
 
   it('gets the same pH from the amounts as from the charge balance', () => {
-    for (const item of ADDITIONS) {
+    for (const item of [...ADDITIONS, ...ADDITIONS_AGAIN]) {
       expect(Math.abs(item.answer - item.exact)).toBeLessThan(0.005);
       const { pKa } = PAIRS[item.pair].spec;
       expect(item.answer).toBeCloseTo(hendersonPH(pKa, item.acidAfter, item.baseAfter), 12);
@@ -180,7 +183,7 @@ describe('Stuðpúði eftir pöntun: pH after an addition', () => {
   });
 
   it('takes the answer either way it is worked out, and nothing far from it', () => {
-    for (const item of ADDITIONS) {
+    for (const item of [...ADDITIONS, ...ADDITIONS_AGAIN]) {
       expect(gradeAddition(item, item.answer)).toBe(true);
       expect(gradeAddition(item, item.exact)).toBe(true);
       expect(gradeAddition(item, Number(item.answer.toFixed(2)))).toBe(true);
@@ -194,7 +197,7 @@ describe('Stuðpúði eftir pöntun: pH after an addition', () => {
   });
 
   it('marks every usual slip wrong and tells each what it is', () => {
-    for (const item of ADDITIONS) {
+    for (const item of [...ADDITIONS, ...ADDITIONS_AGAIN]) {
       // A value on the right side of the start that is none of the slips.
       const method = additionVerdict(item, item.answer + (item.reagent === 'HCl' ? -0.26 : 0.3));
       expect(method).toContain('Finndu fyrst mólin');
@@ -208,18 +211,22 @@ describe('Stuðpúði eftir pöntun: pH after an addition', () => {
         expect(additionVerdict(item, value)).toContain(words);
         expect(additionVerdict(item, value)).not.toBe(method);
       }
-      // The upside-down ratio: with the acid it sends the pH the wrong way and is told
-      // that first; with the base it lands on the right side and is told the ratio.
+      // The upside-down ratio: where it sends the pH the wrong way it is told that first;
+      // where it lands on the right side it is told the ratio.
+      const acidic = item.reagent === 'HCl';
+      const wrongWay = acidic
+        ? item.slips.inverted > item.before
+        : item.slips.inverted < item.before;
       expect(gradeAddition(item, item.slips.inverted)).toBe(false);
       expect(additionVerdict(item, item.slips.inverted)).toContain(
-        item.reagent === 'HCl' ? 'á að lækka' : 'snýr öfugt'
+        wrongWay ? (acidic ? 'á að lækka' : 'á að hækka') : 'snýr öfugt'
       );
       expect(additionVerdict(item, item.slips.inverted)).toContain('fyrir ofan strik');
     }
   });
 
   it('never gives the answer in a first verdict', () => {
-    for (const item of ADDITIONS) {
+    for (const item of [...ADDITIONS, ...ADDITIONS_AGAIN]) {
       const tried = [
         0,
         1.23,
@@ -303,7 +310,7 @@ describe('Stuðpúði eftir pöntun: the orders', () => {
   });
 
   it('offers one pair within a unit of the pH, and two that are not', () => {
-    for (const order of ORDERS) {
+    for (const order of [...ORDERS, ...ORDERS_AGAIN]) {
       expect(order.choices).toHaveLength(3);
       const within = order.choices.filter(
         (id) => Math.abs(order.targetPH - PAIRS[id].spec.pKa) <= 1
@@ -320,10 +327,10 @@ describe('Stuðpúði eftir pöntun: the orders', () => {
   });
 
   it('takes the ratio to three per cent and nothing far from it', () => {
-    for (const order of ORDERS) {
+    for (const order of [...ORDERS, ...ORDERS_AGAIN]) {
       expect(gradeRatio(order, order.ratio)).toBe(true);
       expect(gradeRatio(order, Number(order.ratio.toFixed(2)))).toBe(true);
-      expect(gradeRatio(order, Number(order.ratio.toFixed(1)))).toBe(true);
+      expect(gradeRatio(order, Number(order.ratio.toFixed(order.ratio < 1 ? 2 : 1)))).toBe(true);
       expect(gradeRatio(order, order.ratio * (1 + RATIO_TOLERANCE + 0.01))).toBe(false);
       const diff = order.targetPH - PAIRS[order.pair].spec.pKa;
       for (const wrong of [
@@ -341,13 +348,14 @@ describe('Stuðpúði eftir pöntun: the orders', () => {
   });
 
   it('reads a wrong ratio with the levels’ own slips', () => {
-    for (const order of ORDERS) {
-      const diff = order.targetPH - PAIRS[order.pair].spec.pKa;
+    for (const order of [...ORDERS, ...ORDERS_AGAIN]) {
+      const diff = Math.abs(order.targetPH - PAIRS[order.pair].spec.pKa);
+      const made = Math.exp(order.targetPH - PAIRS[order.pair].spec.pKa);
       expect(ratioVerdict(order, 1 / order.ratio)).toBe(RATIO_SLIP_TEXT.ofugt);
       expect(ratioVerdict(order, diff)).toBe(RATIO_SLIP_TEXT.mismunur);
-      expect(ratioVerdict(order, Math.exp(diff))).toBe(RATIO_SLIP_TEXT.e);
+      expect(ratioVerdict(order, made)).toBe(RATIO_SLIP_TEXT.e);
       expect(ratioVerdict(order, 99)).toBe(RATIO_METHOD);
-      for (const value of [1 / order.ratio, diff, Math.exp(diff), 99]) {
+      for (const value of [1 / order.ratio, diff, made, 99]) {
         expect(ratioVerdict(order, value)).not.toContain(ph(order.ratio));
       }
       expect(ratioWhy(order)).toContain(`= ${ph(order.ratio)}`);
@@ -359,7 +367,7 @@ describe('Stuðpúði eftir pöntun: the orders', () => {
       { acid: 0.1, base: 0.18 },
       { acid: 0.05, base: 0.079 },
     ]);
-    for (const order of ORDERS) {
+    for (const order of [...ORDERS, ...ORDERS_AGAIN]) {
       expect(order.modelTest.passes).toBe(true);
       expect(order.modelTest.before).toBe(order.targetPH);
       expect(order.modelTest.shift).toBeLessThanOrEqual(order.limit - 0.02 + 1e-9);
@@ -372,7 +380,7 @@ describe('Stuðpúði eftir pöntun: the orders', () => {
   });
 
   it('takes any recipe that fills an order, and the ratio alone is not enough', () => {
-    for (const order of ORDERS) {
+    for (const order of [...ORDERS, ...ORDERS_AGAIN]) {
       const fits = [1, 1.2, 1.5].map((times) => order.model.acid * times);
       for (const acid of fits) {
         expect(testRecipe(order.spec, acid, acid * order.ratio).passes).toBe(true);
@@ -389,10 +397,10 @@ describe('Stuðpúði eftir pöntun: the orders', () => {
   });
 
   it('tells a recipe that fails what its own test showed, and never the model', () => {
-    for (const order of ORDERS) {
+    for (const order of [...ORDERS, ...ORDERS_AGAIN]) {
       const { acid } = order.model;
       const thin = testRecipe(order.spec, acid / 10, (acid / 10) * order.ratio);
-      const low = testRecipe(order.spec, acid * 2, acid);
+      const low = testRecipe(order.spec, acid, (acid * order.ratio) / 4);
       const high = testRecipe(order.spec, acid, acid * order.ratio * 4);
       const much = testRecipe(order.spec, order.cap, order.cap * order.ratio);
       expect(recipeVerdict(order, thin)).toContain('fleiri mól af báðum efnum');
@@ -451,11 +459,12 @@ describe('the run of Stuðpúði eftir pöntun', () => {
   });
 
   it('gives the recipe step the ratio the step before it asked for', () => {
-    for (const order of ORDERS) {
-      const recipe = ORDER_ITEMS.find((item) => item.id === `recipe-${order.number}`)!;
+    for (const [i, order] of [...ORDERS, ...ORDERS_AGAIN].entries()) {
+      const items = ORDER_ROUNDS[Math.floor(i / ORDERS.length)];
+      const recipe = items.find((item) => item.id === `recipe-${order.number}`)!;
       expect(recipe.kind).toBe('recipe');
       if (recipe.kind === 'recipe') expect(recipe.lead).toContain(ph(order.ratio));
-      const ratio = ORDER_ITEMS.find((item) => item.id === `ratio-${order.number}`)!;
+      const ratio = items.find((item) => item.id === `ratio-${order.number}`)!;
       if (ratio.kind === 'ratio') expect(ratio.lead).not.toContain(ph(order.ratio));
     }
   });
@@ -475,7 +484,11 @@ describe('every sentence', () => {
     ...pageText(SORT_TEACHING),
     ...Object.values(ORDER_TEACHING).flatMap(pageText),
     ...GLASSES.flatMap((glass) => [...glass.contents, glass.why]),
-    ...ADDITIONS.flatMap((item) => [additionLead(item), additionWhy(item), additionAnswer(item)]),
+    ...[...ADDITIONS, ...ADDITIONS_AGAIN].flatMap((item) => [
+      additionLead(item),
+      additionWhy(item),
+      additionAnswer(item),
+    ]),
     ...choices.flatMap((choice) => [
       choice.lead,
       choice.question,
@@ -484,7 +497,12 @@ describe('every sentence', () => {
       ...(choice.list ?? []),
       ...choice.options.flatMap((option) => [option.label, option.look]),
     ]),
-    ...ORDERS.flatMap((order) => [order.title, ...order.lines, ratioWhy(order), modelWords(order)]),
+    ...[...ORDERS, ...ORDERS_AGAIN].flatMap((order) => [
+      order.title,
+      ...order.lines,
+      ratioWhy(order),
+      modelWords(order),
+    ]),
   ];
 
   it('writes every decimal with a comma', () => {

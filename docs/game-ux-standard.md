@@ -530,7 +530,9 @@ questions that went wrong. The first visit always shows the first versions, whic
 checks play. The versions train the same point and fail in the same way, so a hint and a first
 wrong verdict are worked out from the numbers too. A `CountedSection` takes `versions="<name>"`, an
 `ItemPractice` item takes `versions`, and the page that opens such a section says that other numbers
-come next time. An item whose point is one particular case keeps one version.
+come next time. An item whose point is one particular case keeps one version. A section that
+mounts its run anew for `Æfa aftur` passes `run.repeating` as the third argument instead of calling
+`renew`.
 
 ### 3. Result
 

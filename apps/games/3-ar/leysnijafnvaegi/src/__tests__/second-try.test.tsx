@@ -39,6 +39,7 @@ clockPastNextGuard();
 afterEach(() => {
   cleanup();
   document.body.innerHTML = '';
+  localStorage.clear();
 });
 
 /** The answer as the game prints it, and its digits alone. */

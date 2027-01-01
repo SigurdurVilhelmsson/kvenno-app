@@ -57,6 +57,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   document.body.innerHTML = '';
 });
 
@@ -84,6 +85,7 @@ describe('Parts 2 and 3 open on a teaching page', () => {
       expect(stepHeading()).toMatch(/^Skref 1 af 3/);
       expect(position()).toBe('1/5');
       cleanup();
+      localStorage.clear();
     }
   });
 });
@@ -158,6 +160,7 @@ describe('Part 2, the direction', () => {
       else
         expect(text).toMatch(direction === 'Hærra' ? /er hærra en pKa \(/ : /er lægra en pKa \(/);
       cleanup();
+      localStorage.clear();
     }
   });
 });
@@ -303,6 +306,7 @@ describe('Part 2, the count', () => {
     expect(panelText()).toContain('Rétt!');
     expect(panelText()).toContain(NOT_COUNTED);
     cleanup();
+    localStorage.clear();
     playLevel2(openLevel2());
     expect(panelText()).not.toContain(NOT_COUNTED);
   });
@@ -415,6 +419,7 @@ describe('the finished buffer, to try', () => {
       onward();
       expect(document.querySelector('[data-buffer-test]')).toBeNull();
       cleanup();
+      localStorage.clear();
     }
   });
 
@@ -426,6 +431,7 @@ describe('the finished buffer, to try', () => {
       expect(document.body.textContent).toContain('Uppskrift');
       expect(document.querySelectorAll('[data-buffer-test]')).toHaveLength(1);
       cleanup();
+      localStorage.clear();
     }
   });
 });

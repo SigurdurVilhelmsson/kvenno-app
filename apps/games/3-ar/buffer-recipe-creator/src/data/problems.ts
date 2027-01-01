@@ -1,6 +1,6 @@
 import type { BufferProblem } from '../types';
 
-export const BUFFER_PROBLEMS: BufferProblem[] = [
+const PROBLEMS: BufferProblem[] = [
   // BEGINNER (10 problems)
   {
     id: 1,
@@ -410,4 +410,30 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     rangeQuestion: true,
     effectiveRange: 'pH 4,20–6,20',
   },
+];
+
+/** The same buffer as problem `from`, at another pH and in another amount. */
+function again(
+  id: number,
+  from: number,
+  given: Pick<BufferProblem, 'targetPH' | 'volume' | 'totalConcentration'>
+): BufferProblem {
+  const problem = PROBLEMS.find((p) => p.id === from);
+  if (!problem) throw new Error(`Problem ${id} repeats missing problem ${from}`);
+  return { ...problem, ...given, id };
+}
+
+/**
+ * Every problem, and last the ones parts 2 and 3 pose the next time through. Those take the
+ * buffer, its pKa and its sentence from the first ones, so a constant is corrected in one place.
+ */
+export const BUFFER_PROBLEMS: BufferProblem[] = [
+  ...PROBLEMS,
+  again(31, 15, { targetPH: 7.6, volume: 1.0, totalConcentration: 0.2 }),
+  again(32, 14, { targetPH: 4.5, volume: 0.5, totalConcentration: 0.2 }),
+  again(33, 12, { targetPH: 10.5, volume: 1.0, totalConcentration: 0.1 }),
+  again(34, 19, { targetPH: 3.5, volume: 0.5, totalConcentration: 0.2 }),
+  again(35, 21, { targetPH: 6.9, volume: 2.0, totalConcentration: 0.05 }),
+  again(36, 17, { targetPH: 9.0, volume: 0.1, totalConcentration: 0.2 }),
+  again(37, 15, { targetPH: 7.8, volume: 0.5, totalConcentration: 0.1 }),
 ];

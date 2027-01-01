@@ -8,8 +8,8 @@ import {
 } from '@shared/data/appendix-d';
 
 import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
-import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
-import { LEVEL3_PUZZLES } from '../data/level3-puzzles';
+import { LEVEL2_ROUNDS } from '../data/level2-puzzles';
+import { LEVEL3_ROUNDS } from '../data/level3-puzzles';
 import { BUFFER_PROBLEMS } from '../data/problems';
 
 /**
@@ -145,8 +145,8 @@ describe('every pKa traces to Brown Appendix D', () => {
         acid: c.acidName,
         text: JSON.stringify(c),
       })),
-      ...[...LEVEL2_PUZZLES, ...LEVEL3_PUZZLES].map((p) => ({
-        what: `level ${LEVEL2_PUZZLES.includes(p as never) ? 2 : 3} puzzle ${p.id}`,
+      ...[...LEVEL2_ROUNDS.flat(), ...LEVEL3_ROUNDS.flat()].map((p) => ({
+        what: `level ${LEVEL2_ROUNDS.flat().includes(p as never) ? 2 : 3} puzzle ${p.id}`,
         acid: BUFFER_PROBLEMS.find((b) => b.id === p.problemId)!.acidName,
         text: JSON.stringify(p),
       })),

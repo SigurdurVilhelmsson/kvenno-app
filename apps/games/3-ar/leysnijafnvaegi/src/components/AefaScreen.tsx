@@ -3,18 +3,21 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef } from 'react';
 import {
   EntryAlert,
   FeedbackPanel,
+  NEW_NUMBERS_NOTE,
   PracticeActions,
   PracticeFrame,
   ResultScreen,
   SectionBar,
   Unbroken,
   usePracticeRun,
+  useVersions,
   VerdictDetail,
+  versionAt,
 } from '@shared/components';
 import { useKept } from '@shared/hooks';
 import { focusTarget, revealSpan, useScreenTop, type InvalidReason } from '@shared/utils';
 
-import { SOLUBILITY_PROBLEMS } from '../data/problems';
+import { SOLUBILITY_ROUNDS } from '../data/problems';
 import { saltBy } from '../data/salts';
 import {
   dissolutionEquation,
@@ -71,7 +74,10 @@ interface Props {
 }
 
 const ORDER = { ledd: 0, mid: 1, thung: 2 } as const;
-const RUN = [...SOLUBILITY_PROBLEMS].sort((a, b) => ORDER[a.difficulty] - ORDER[b.difficulty]);
+/** The problems of each round, easiest first. */
+const RUNS = SOLUBILITY_ROUNDS.map((problems) =>
+  [...problems].sort((a, b) => ORDER[a.difficulty] - ORDER[b.difficulty])
+);
 
 /**
  * The example shown in the empty fields and in the fill-in-both message.
@@ -111,7 +117,7 @@ const SLIP: Record<SolubilitySlip, string> = {
 export function AefaScreen({ onComplete, onBack }: Props) {
   const [result, setResult] = useKept<number | null>('AefaScreen.result', null);
   const [round, setRound] = useKept('AefaScreen.round', 0);
-  const total = RUN.length;
+  const total = RUNS[0].length;
 
   // The result opens at its top with its heading focused, and so does a new round.
   useScreenTop(result !== null ? 'done' : `play-${round}`, { anyWidth: true });
@@ -127,7 +133,9 @@ export function AefaScreen({ onComplete, onBack }: Props) {
           setResult(null);
           setRound((n) => n + 1);
         }}
-      />
+      >
+        <p className="mt-4 text-sm text-warm-700">{NEW_NUMBERS_NOTE}</p>
+      </ResultScreen>
     );
   }
 
@@ -144,7 +152,10 @@ export function AefaScreen({ onComplete, onBack }: Props) {
 }
 
 function AefaRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: number) => void }) {
-  const run = usePracticeRun(RUN.length);
+  const run = usePracticeRun(RUNS[0].length);
+  // Another round has other salts, or the same ones from the other end.
+  const { round } = useVersions('mólarleysni', run.answered, run.repeating);
+  const problems = versionAt(RUNS, round);
   const [mantissa, setMantissa] = useKept('AefaRun.mantissa', '');
   const [exponent, setExponent] = useKept('AefaRun.exponent', '');
   // What the two fields showed on the last wrong check.
@@ -183,7 +194,7 @@ function AefaRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: num
     }
   }, [refusals]);
 
-  const problem = RUN[run.index];
+  const problem = problems[run.index];
   const salt = useMemo(() => saltBy(problem.formula), [problem.formula]);
   const pure = molarSolubility(salt);
   // The pool's names are capitalised because Kanna shows them as labels; here

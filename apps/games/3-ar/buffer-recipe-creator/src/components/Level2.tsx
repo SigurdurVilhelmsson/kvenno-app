@@ -2,7 +2,7 @@ import { Powers, SectionBar, Unbroken } from '@shared/components';
 import { useKept } from '@shared/hooks';
 import { formatDecimal, useScreenTop } from '@shared/utils';
 
-import { LEVEL2_PUZZLES, type Level2Puzzle } from '../data/level2-puzzles';
+import { LEVEL2_ROUNDS, type Level2Puzzle } from '../data/level2-puzzles';
 import { BUFFER_PROBLEMS } from '../data/problems';
 import { solveBuffer } from '../engine/buffer';
 import {
@@ -92,7 +92,8 @@ export default function Level2({ onComplete, onBack }: Level2Props) {
   return (
     <StepPractice
       title={TITLE}
-      items={LEVEL2_ITEMS}
+      section="hluti-2"
+      rounds={LEVEL2_ROUND_ITEMS}
       onComplete={onComplete}
       onBack={onBack}
       reference={
@@ -314,5 +315,8 @@ function buildItem(puzzle: Level2Puzzle): StepItem {
   };
 }
 
-/** The level's items, built once. Exported for the tests that grade them. */
-export const LEVEL2_ITEMS: StepItem[] = LEVEL2_PUZZLES.map(buildItem);
+/** The level's items in each round, built once. Exported for the tests that grade them. */
+export const LEVEL2_ROUND_ITEMS: StepItem[][] = LEVEL2_ROUNDS.map((puzzles) =>
+  puzzles.map(buildItem)
+);
+export const LEVEL2_ITEMS: StepItem[] = LEVEL2_ROUND_ITEMS[0];

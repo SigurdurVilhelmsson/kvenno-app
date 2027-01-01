@@ -11470,6 +11470,17 @@ whatever its saved progress holds (`repairProgress`, held for all the games by
       hraðatakmarkandi."
 - [ ] Safari: Tab reaches a wide table on a narrow screen, and the arrow keys scroll it.
 
+### C113. Other numbers on each run in the autumn's calculation games (2027-01-01)
+
+Number 9 of the independent review, the last three of its ten games: Jafnvægisfastinn,
+Leysnijafnvægi and Stuðpúðasmíði. `Æfa aftur` poses a second set of amounts, salts or pH values. The
+answers are derived and the tests hold both sets.
+
+- [ ] Read the second sets once in each game (the first run poses the old questions; choose
+      `Æfa aftur` on the result). New sentences stand under six mixtures in Leysnijafnvægi and ten
+      recipes in Stuðpúðasmíði.
+- [ ] On a real phone: play one section twice and check that the numbers change.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

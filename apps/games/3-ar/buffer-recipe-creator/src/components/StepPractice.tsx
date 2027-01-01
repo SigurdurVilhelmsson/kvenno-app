@@ -24,6 +24,7 @@ import {
   ActionButton,
   EntryAlert,
   HintButton,
+  NEW_NUMBERS_NOTE,
   OptionList,
   Powers,
   PracticeActions,
@@ -31,8 +32,10 @@ import {
   SectionBar,
   useRetryFocus,
   usePracticeRun,
+  useVersions,
   Verdict,
   VerdictDetail,
+  versionAt,
 } from '@shared/components';
 import { PARTICLE_COLOR } from '@shared/components/ParticleBeaker';
 import { ballCss } from '@shared/components/Shaded';
@@ -115,7 +118,10 @@ export interface StepItem {
 export interface StepPracticeProps {
   /** The section's name, as its menu card shows it. */
   title: string;
-  items: StepItem[];
+  /** The name its rounds are counted under. */
+  section: string;
+  /** The items of each round: a run poses one, and the next run the next. */
+  rounds: StepItem[][];
   /** Called with the count as the result screen opens. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
@@ -131,7 +137,15 @@ const UNREADABLE = 'Þetta er ekki hægt að lesa sem tölu. Skrifaðu töluna m
 const FIELD =
   'w-28 min-w-0 rounded-lg border border-warm-300 px-3 py-2.5 font-mono text-warm-800 disabled:bg-warm-50 phone:w-24 phone:px-2';
 
-export function StepPractice({ title, items, onComplete, onBack, reference }: StepPracticeProps) {
+export function StepPractice({
+  title,
+  section,
+  rounds,
+  onComplete,
+  onBack,
+  reference,
+}: StepPracticeProps) {
+  const total = rounds[0].length;
   const [result, setResult] = useKept<number | null>('StepPractice.result', null);
   const [round, setRound] = useKept('StepPractice.round', 0);
   // The result opens at its top with its heading focused, and so does a new round.
@@ -143,23 +157,26 @@ export function StepPractice({ title, items, onComplete, onBack, reference }: St
         <ResultScreen
           title={title}
           correct={result}
-          total={items.length}
+          total={total}
           onMenu={onBack}
           onAgain={() => {
             setResult(null);
             setRound((n) => n + 1);
           }}
-        />
+        >
+          <p className="mt-4 text-sm text-warm-700">{NEW_NUMBERS_NOTE}</p>
+        </ResultScreen>
       ) : (
         <StepRun
           key={round}
           title={title}
-          items={items}
+          section={section}
+          rounds={rounds}
           onBack={onBack}
           reference={reference}
           onDone={(correct) => {
             setResult(correct);
-            onComplete(correct, items.length);
+            onComplete(correct, total);
           }}
         />
       )}
@@ -172,19 +189,23 @@ type Settled = { how: 'right' | 'printed'; reason: string };
 
 function StepRun({
   title,
-  items,
+  section,
+  rounds,
   onBack,
   onDone,
   reference,
 }: {
   title: string;
-  items: StepItem[];
+  section: string;
+  rounds: StepItem[][];
   onBack: () => void;
   onDone: (correct: number) => void;
   reference?: ReactNode;
 }) {
   // The run is the last step's: it is each item's last check, and it moves the run on.
-  const run = usePracticeRun(items.length);
+  const run = usePracticeRun(rounds[0].length);
+  const { round } = useVersions(section, run.answered, run.repeating);
+  const items = versionAt(rounds, round);
   const [stepIndex, setStepIndex] = useKept('StepRun.stepIndex', 0);
   const [settled, setSettled] = useKept<Settled[]>('StepRun.settled', []);
   // The open step, while it is not the last: checked and wrong with a try left, and its tries.
