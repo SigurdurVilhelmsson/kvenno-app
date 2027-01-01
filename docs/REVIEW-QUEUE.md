@@ -11481,6 +11481,21 @@ answers are derived and the tests hold both sets.
       recipes in Stuðpúðasmíði.
 - [ ] On a real phone: play one section twice and check that the numbers change.
 
+### C114. Heat and work, ions to draw, and two repeated reactions (2027-01-01)
+
+Numbers 15, 16 and 25 of the independent review. Lögmál Hess has a practice on the signs of q and w
+and on ΔU = q + w, `Innri orka: varmi og vinna`, after Kanna. Part 2 of Lewis-myndir has three ions,
+NH₄⁺, NO₃⁻ and CO₃²⁻, before the exceptions to the octet rule, so it ends `N af 12 rétt`; the double
+bond is right at any O. In Varmafræði spámaður's third part ammonia burns and ammonium nitrate
+dissolves where the Haber and contact processes stood a third and a second time.
+
+- [ ] Read the new practice's page and eight items, the ions' hints and explanations, and the two new
+      problems (ids 24 and 30).
+- [ ] Is `Innri orka: varmi og vinna` one of EFNA2EH05's core parts? It carries no mark now.
+- [ ] The book writes innri orka as U and says E is also used; the class notes write ΔE. The
+      practice says both on its page and uses U after that.
+- [ ] On a real phone: draw NO₃⁻ with the double bond at each O.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

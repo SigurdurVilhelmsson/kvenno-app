@@ -70,9 +70,10 @@ follow it. Keppnishamur asks at the problem's own temperature and shows no slide
   exo/endothermic (`útvermið` / `innvermið`); `icelandic-text.test.tsx` holds those. Five names
   are still Siggi's call — see **Open** — and `governed-terms.test.ts` matches strings only, so it
   cannot catch agreement.
-- **Some reactions repeat:** water vaporisation at 298 K and 373 K (ids 5, 13), the Haber process
-  three times (11, 23, 24) and the contact process twice (16, 30), each with a different default
-  temperature or task. Nothing records whether that was intended.
+- **Some reactions repeat:** water vaporisation at 298 K and 373 K (ids 5, 13), and the Haber
+  process at 500 K and 298 K (11, 23), where the verdict turns. Two exact repeats went on
+  2027-01-01: id 24 was Haber at 500 K again and is now the burning of ammonia, and id 30 was the
+  contact process again and is now ammonium nitrate dissolving, innvermið and still sjálfgengt.
 
 ## Layout
 

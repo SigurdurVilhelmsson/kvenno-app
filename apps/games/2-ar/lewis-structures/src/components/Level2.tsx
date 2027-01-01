@@ -22,7 +22,7 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { challenges } from '../data/level2';
+import { challenges, type CorrectStructure } from '../data/level2';
 import { lewisToMolecule } from '../utils/lewisConverter';
 import type { LewisDrawing } from '../utils/lewisLayout';
 import { usePhoneLand } from '../utils/usePhoneLand';
@@ -46,9 +46,9 @@ interface Level2Props {
 export const LEVEL2_TITLE = '2. Teikna Lewis-myndir';
 
 /** Said under `Rétt!` when the drawing was finished with the solution open. */
-export const SOLUTION_WAS_OPEN = 'Lausnin var opnuð, svo sameindin telst ekki með.';
+export const SOLUTION_WAS_OPEN = 'Lausnin var opnuð, svo myndin telst ekki með.';
 /** Said on `Sýna lausn` before it is pressed, as a costly hint's button says it. */
-export const SOLUTION_COSTS = '(sameindin telst þá ekki með)';
+export const SOLUTION_COSTS = '(myndin telst þá ekki með)';
 
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
@@ -74,6 +74,9 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const [round, setRound] = useKept('Level2.round', 0);
 
   const challenge = challenges[index];
+  // The structure as the student drew it: NO₃⁻'s double bond stands at the O they chose.
+  const [drawn, setDrawn] = useKept<CorrectStructure | null>('Level2.drawn', null);
+  const structure = drawn ?? challenge.correctStructure;
   const correct = run.correctCount;
   const wide = useIsWide();
   // The finished molecule stands beside its verdict where the screen is wide and short.
@@ -117,7 +120,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
   // The structure the student just drew, in the same hand as the board they drew it on.
   const drawing = useMemo((): LewisDrawing => {
-    const c = challenge.correctStructure;
+    const c = structure;
     return {
       central: {
         symbol: c.centralAtom,
@@ -131,20 +134,23 @@ export function Level2({ onComplete, onBack }: Level2Props) {
         lonePairs: a.lonePairs,
         formalCharge: a.formalCharge,
       })),
+      ionCharge: challenge.ionCharge,
     };
-  }, [challenge]);
+  }, [challenge, structure]);
 
   const molecule = useMemo(() => {
-    return lewisToMolecule(challenge.correctStructure, challenge.molecule, challenge.title);
-  }, [challenge]);
+    return lewisToMolecule(structure, challenge.molecule, challenge.title);
+  }, [challenge, structure]);
 
-  const handleDrawingComplete = (right: boolean) => {
+  const handleDrawingComplete = (right: boolean, fitted: CorrectStructure) => {
     if (!right) return;
+    setDrawn(fitted);
     run.check(true, solutionShown);
   };
 
   const clearItem = () => {
     setSolutionShown(false);
+    setDrawn(null);
     setViewMode('2d');
     setHintsRevealed(0);
   };

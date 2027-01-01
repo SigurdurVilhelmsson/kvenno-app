@@ -5,7 +5,10 @@
 export function DrawingSteps() {
   return (
     <ol className="text-sm text-warm-600 space-y-1 list-decimal list-inside">
-      <li>Teldu gildisrafeindirnar.</li>
+      <li>
+        Teldu gildisrafeindirnar. Í neikvæðri jón bætast við jafnmargar rafeindir og hleðslan segir
+        til um. Í jákvæðri jón dragast þær frá.
+      </li>
       <li>
         Finndu miðatómið. Það er oftast atómið sem vantar flestar rafeindir upp á áttuhvolf, því að
         það myndar flest tengi. H er aldrei miðatóm.

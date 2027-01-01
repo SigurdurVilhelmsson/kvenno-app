@@ -65,6 +65,39 @@ export function targetElectrons(structure: DiagnosisStructure): {
   );
 }
 
+/** How many of an outer atom's two parts, its bond and its pairs, the drawing has otherwise. */
+const offBy = (
+  atom: DiagnosisStructure['surroundingAtoms'][number],
+  state: DrawingState,
+  i: number
+) =>
+  (state.bonds[i] === atom.bondType ? 0 : 1) + (state.surroundingLP[i] === atom.lonePairs ? 0 : 1);
+
+/**
+ * The structure with its like outer atoms placed as near the drawing as they can be. In NO₃⁻ the
+ * double bond can stand at any of the three O, and a drawing is right wherever it is put; a
+ * wrong one is then told of what is off and not of the place it chose.
+ */
+export function fitToDrawing<S extends DiagnosisStructure>(structure: S, state: DrawingState): S {
+  const atoms = [...structure.surroundingAtoms];
+  // Two like atoms trade places as long as that brings the structure nearer the drawing.
+  for (let changed = true; changed;) {
+    changed = false;
+    for (let i = 0; i < atoms.length; i += 1) {
+      for (let j = i + 1; j < atoms.length; j += 1) {
+        if (atoms[i].symbol !== atoms[j].symbol) continue;
+        const now = offBy(atoms[i], state, i) + offBy(atoms[j], state, j);
+        const traded = offBy(atoms[j], state, i) + offBy(atoms[i], state, j);
+        if (traded < now) {
+          [atoms[i], atoms[j]] = [atoms[j], atoms[i]];
+          changed = true;
+        }
+      }
+    }
+  }
+  return { ...structure, surroundingAtoms: atoms };
+}
+
 /**
  * The rule-based messages for a drawing that is not the correct one, most
  * basic first. Empty only when the drawing is correct. `label(i)` names outer

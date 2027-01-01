@@ -280,6 +280,16 @@ which its card keeps (the best run), and neither counts among the three parts.
 - **Term:** bond energy is `tengjaorka`, as `ordabok.md` says (Siggi, 2026-11-15), although the
   book writes `tengisorka`. `governed-terms.test.ts` bans the book's form.
 
+## Innri orka: varmi og vinna (2027-01-01)
+
+The course plan asks for the signs of q and w and for ΔU = q + w, and the game trained only the sign
+of the heat. The practice stands after Kanna: a page with the four ways energy crosses the system's
+edge, then eight items (`data/innri-orka.ts`, on the shared `CountedSection`). Two ask for both
+signs at once, two for ΔU, two for the one that is missing, one for a gas formed in an open beaker
+and one for a closed cylinder. The sign of w is the book's (m68727): positive when the surroundings
+do work on the system. The four calculations have two versions, and every slip's sentence is
+derived. Work is not calculated as −PΔV, which the book leaves to its chapter on thermodynamics.
+
 ## Frá grömmum í kJ (2026-12-30)
 
 An `Æfing` right after part 1, on the same screen as the two above (Siggi, 2026-12-30: the course

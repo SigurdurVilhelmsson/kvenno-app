@@ -1,5 +1,5 @@
 /**
- * Part 2's nine molecules, each drawn on the board: the structure the drawing is held to,
+ * Part 2's nine molecules and three ions, each drawn on the board: the structure the drawing is held to,
  * three hints opened one at a time, and what is said once it is right.
  */
 
@@ -22,6 +22,8 @@ export interface Level2Challenge {
   id: number;
   title: string;
   molecule: string;
+  /** An ion's charge: its drawing stands in brackets, and its electrons are counted with it. */
+  ionCharge?: number;
   totalElectrons: number;
   correctStructure: CorrectStructure;
   hints: string[];
@@ -152,6 +154,77 @@ export const challenges: Level2Challenge[] = [
     ],
     finalExplanation:
       'Milli H og Cl er eintengi og Cl hefur 3 ótengd pör. Cl hefur þá 8 rafeindir í kringum sig og H hefur 2, svo ysta hvolf beggja er fullt.',
+  },
+  // === IONS ===
+  {
+    id: 10,
+    title: 'Ammóníumjón',
+    molecule: 'NH₄⁺',
+    ionCharge: 1,
+    totalElectrons: 8,
+    correctStructure: {
+      centralAtom: 'N',
+      surroundingAtoms: [
+        { symbol: 'H', bondType: 'single', lonePairs: 0 },
+        { symbol: 'H', bondType: 'single', lonePairs: 0 },
+        { symbol: 'H', bondType: 'single', lonePairs: 0 },
+        { symbol: 'H', bondType: 'single', lonePairs: 0 },
+      ],
+      centralLonePairs: 0,
+    },
+    hints: [
+      'Gildisrafeindirnar eru 5 + 4 × 1 = 9. Jónin hefur hleðsluna +, svo ein er farin og 8 eru eftir.',
+      'N tengist hverju H-atómi með eintengi.',
+      'Fjögur N–H-eintengi nota allar 8 rafeindirnar, svo ekkert atóm hefur ótengt par.',
+    ],
+    finalExplanation:
+      'N er í miðju með fjórum eintengjum og engu ótengdu pari. Jónin er teiknuð innan hornklofa og hleðslan, +, stendur fyrir utan.',
+  },
+  {
+    id: 11,
+    title: 'Nítratjón',
+    molecule: 'NO₃⁻',
+    ionCharge: -1,
+    totalElectrons: 24,
+    correctStructure: {
+      centralAtom: 'N',
+      surroundingAtoms: [
+        { symbol: 'O', bondType: 'double', lonePairs: 2 },
+        { symbol: 'O', bondType: 'single', lonePairs: 3 },
+        { symbol: 'O', bondType: 'single', lonePairs: 3 },
+      ],
+      centralLonePairs: 0,
+    },
+    hints: [
+      'Gildisrafeindirnar eru 5 + 3 × 6 = 23. Jónin hefur hleðsluna −, svo ein bætist við og þær verða 24.',
+      'Ef öll tengin eru eintengi vantar N tvær rafeindir upp á áttuhvolf.',
+      'Eitt tengið er tvítengi og það O-atóm hefur 2 ótengd pör. Hin tvö hafa 3 hvort.',
+    ],
+    finalExplanation:
+      'N er tengt einu O-atómi með tvítengi og hinum tveimur með eintengi. Sama er við hvaða O-atóm tvítengið stendur. N hefur þá 8 rafeindir í kringum sig, eins og hvert O.',
+  },
+  {
+    id: 12,
+    title: 'Karbónatjón',
+    molecule: 'CO₃²⁻',
+    ionCharge: -2,
+    totalElectrons: 24,
+    correctStructure: {
+      centralAtom: 'C',
+      surroundingAtoms: [
+        { symbol: 'O', bondType: 'double', lonePairs: 2 },
+        { symbol: 'O', bondType: 'single', lonePairs: 3 },
+        { symbol: 'O', bondType: 'single', lonePairs: 3 },
+      ],
+      centralLonePairs: 0,
+    },
+    hints: [
+      'Gildisrafeindirnar eru 4 + 3 × 6 = 22. Jónin hefur hleðsluna 2−, svo tvær bætast við og þær verða 24.',
+      'C þarf 4 tengi alls, en O-atómin eru aðeins þrjú.',
+      'Eitt tengið er tvítengi og það O-atóm hefur 2 ótengd pör. Hin tvö hafa 3 hvort.',
+    ],
+    finalExplanation:
+      'C er tengt einu O-atómi með tvítengi og hinum tveimur með eintengi, alveg eins og N í NO₃⁻. Jónirnar tvær hafa jafnmargar gildisrafeindir, 24.',
   },
   // === OCTET RULE EXCEPTIONS ===
   {
