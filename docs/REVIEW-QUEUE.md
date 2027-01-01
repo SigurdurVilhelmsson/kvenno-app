@@ -11447,6 +11447,14 @@ that are about one particular case, and Handhverfur in Hendni, still repeat.
       and, for substances, `færðu önnur efni` or `færðu aðrar sameindir`.
 - [ ] Try one on a real phone and in Safari.
 
+### C111. Gaslögmál names the mistake in a wrong answer (2027-01-01)
+
+Number 10 on the independent review's list. A wrong answer in parts 1 to 4 and in Keppnishamur now
+names six mistakes beside °C for kelvin, where the number shows which one it is.
+
+- [ ] Read the six sentences: `slipText` in `3-ar/gas-law-challenge/src/components/GameScreen.tsx`.
+- [ ] Say whether a common mistake is missing.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)
