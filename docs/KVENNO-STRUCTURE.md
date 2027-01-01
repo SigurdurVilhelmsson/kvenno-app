@@ -941,7 +941,7 @@ Authentication is handled by Azure AD (Microsoft Entra ID) via MSAL.js. See Sect
 The `packages/shared/hooks/` directory provides reusable hooks used across all games and apps:
 
 - **`useGameProgress`** - Tracks game state (score, attempts, current question) with localStorage persistence
-- **`useAccessibility`** - Accessibility features (reduced motion, font size, high contrast preferences). _No game imports it since 2026-12-26, when Jafnvægisstjóri's settings panel was removed._
+- **`useAccessibility`** - Accessibility features (reduced motion, font size, high contrast preferences). _No game imports it since 2026-12-26, when Hliðrun jafnvægis's settings panel was removed._
 - **`useProgress`** - Generic progress tracking hook
 
 Graphics/animation hooks (in `packages/shared/components/`):

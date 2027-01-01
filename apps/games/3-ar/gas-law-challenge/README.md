@@ -265,7 +265,7 @@ and phone paths.
 - **A third lab screen** (the titration, if it comes here) is a new data file, a new engine and
   a views file.
 - **A change to the run is a change to three labs in two games.** Run this game's
-  `magnesiumbekkur` and `blodrubekkur` tests, Jafnvægisstjóri's `jafnvaegisbekkur` tests, the
+  `magnesiumbekkur` and `blodrubekkur` tests, the `jafnvaegisbekkur` tests of Hliðrun jafnvægis, the
   shared `lab-run` and `lab-numbers` tests and both games' phone checks.
 
 ## Before touching it

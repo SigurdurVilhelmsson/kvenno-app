@@ -127,12 +127,12 @@ describe('Part 1 points at a game that exists', () => {
       ' '
     );
     // Since 2026-12-29 the sentence names the game as a student knows it, by its card on the
-    // Year 3 page (`Jafnvægisstjóri`), where it used to give the node's label in the line above.
+    // Year 3 page (`Hliðrun jafnvægis`), where it used to give the node's label in the line above.
     const named = skilja.match(/sams konar dæmi í viðfangsefninu ([^.]+)\./);
     expect(named).not.toBeNull();
     const hub = readFileSync(join(src, '../../../../landing/src/pages/GamesHub.tsx'), 'utf8');
     expect(hub).toContain(`title: '${named![1].trim()}',`);
-    expect(hub).toMatch(/title: 'Jafnvægisstjóri',[\s\S]{0,200}slug: 'equilibrium-shifter'/);
+    expect(hub).toMatch(/title: 'Hliðrun jafnvægis',[\s\S]{0,200}slug: 'equilibrium-shifter'/);
   });
 });
 

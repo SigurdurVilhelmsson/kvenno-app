@@ -173,7 +173,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
             </p>
             <p className="mt-2">
               Þetta er lögmál Le Chateliers: jafnvægið hliðrast frá jóninni sem bætt er við. Þú
-              hefur séð sams konar dæmi í viðfangsefninu Jafnvægisstjóri.
+              hefur séð sams konar dæmi í viðfangsefninu Hliðrun jafnvægis.
             </p>
           </InfoBox>
         )}

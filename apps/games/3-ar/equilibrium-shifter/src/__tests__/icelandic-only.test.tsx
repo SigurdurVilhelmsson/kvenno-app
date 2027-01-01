@@ -23,7 +23,7 @@ playSetup();
 
 const text = () => document.body.textContent ?? '';
 
-describe('Jafnvægisstjóri is in Icelandic only', () => {
+describe('Hliðrun jafnvægis is in Icelandic only', () => {
   it.each(['en', 'pl', 'is'])('with %s stored as the language', (stored) => {
     localStorage.setItem(STORED, stored);
     openLearning();

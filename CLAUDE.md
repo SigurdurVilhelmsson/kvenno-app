@@ -545,7 +545,7 @@ set the kinds of task only: no question or number is copied from them.
 ```
 Y1: Einingagreining → Lotukerfið → Nafnakerfið → Stilla efnajöfnur → Mólhugtakið → Reynsluformúlur → Takmarkandi hvarfefni → Útfellingarhvörf → Lausnir → Einingakeðjan
 Y2: Lögmál Hess → Lífræn nafnagift → Hvarfhraði → Rafeindabygging → Oxun og afoxun → Lewis-myndir → VSEPR → Millisameindakraftar
-Y3: Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis → Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi → Varmafræði
+Y3: Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis → Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi → Gibbs-orka
 EFNA3RL05: Rafeindabygging → Lotubundnir eiginleikar → Oxun og afoxun → Galvaníker → Rafgreining → Kjarnahvörf → Helmingunartími → Kjarnorka
 EFNA3LÍ05: Lífræn nafnagift → VSEPR-rúmfræði → Lífræn efnahvörf → Hendni → Sykrur → Fituefni → Prótein
 ```

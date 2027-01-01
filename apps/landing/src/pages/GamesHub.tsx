@@ -213,7 +213,7 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
             slug: 'jafnvaegisfasti',
           },
           {
-            title: 'Jafnvægisstjóri',
+            title: 'Hliðrun jafnvægis',
             description: 'Raskaðu jafnvægi og spáðu fyrir um hvert það hliðrast',
             slug: 'equilibrium-shifter',
             lab: true,
@@ -240,7 +240,7 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
             slug: 'leysnijafnvaegi',
           },
           {
-            title: 'Varmafræði spámaður',
+            title: 'Gibbs-orka',
             description: 'Spáðu fyrir um hvaða efnahvörf eru sjálfgeng',
             slug: 'thermodynamics-predictor',
           },

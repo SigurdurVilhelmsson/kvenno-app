@@ -1,4 +1,4 @@
-# Jafnvægisstjóri
+# Hliðrun jafnvægis
 
 Chain position 3 of 8 in Year 3, between Jafnvægisfastinn and Sýrufastinn. The node is labelled
 **Hliðrun jafnvægis** in the `Námsleiðin` string (the menu in `src/App.tsx`), not by the game's title,

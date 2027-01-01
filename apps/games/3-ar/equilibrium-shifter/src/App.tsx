@@ -52,7 +52,7 @@ type Opener = 'learning' | 'challenge' | 'tilraun';
 const CHALLENGE_UNLOCK_THRESHOLD = 5;
 
 /**
- * Jafnvægisstjóri: the menu, the two modes it opens and the class's lab. A run in either
+ * Hliðrun jafnvægis: the menu, the two modes it opens and the class's lab. A run in either
  * mode is one `GameScreen`, which owns its questions, verdicts and result
  * (docs/game-ux-standard.md), and Jafnvægistilraunin is one lab run; this file starts
  * them, records what they report and keeps focus and scroll right across each swap of
@@ -358,7 +358,7 @@ function App() {
         </div>
         <div className="mt-3 text-center text-xs text-warm-500">
           <strong>Námsleiðin:</strong> Gaslögmál → Jafnvægisfastinn → <u>Hliðrun jafnvægis</u> →
-          Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi → Varmafræði
+          Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi → Gibbs-orka
         </div>
         <div className="mt-2 text-center text-xs text-warm-500">Kafli 13 — Efnafræði 2e</div>
         <MoreGamesLink href="/efnafraedi/3-ar/games/" />
@@ -369,7 +369,7 @@ function App() {
   return (
     <div ref={pageTopRef} className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100">
       {screen === 'menu' && (
-        <Header variant="game" backHref="/efnafraedi/3-ar/games/" gameTitle="Jafnvægisstjóri" />
+        <Header variant="game" backHref="/efnafraedi/3-ar/games/" gameTitle="Hliðrun jafnvægis" />
       )}
       <div className="min-h-screen">
         {/* Accessibility Skip Link */}

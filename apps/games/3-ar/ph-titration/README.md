@@ -2,7 +2,7 @@
 
 Chain position 6 in Year 3, between Stuðpúðar and Leysnijafnvægi
 (`Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis → Sýrufastinn → Stuðpúðar → pH Títrun →
-Leysnijafnvægi → Varmafræði`, the order the course teaches in since 2026-12-22; `src/App.tsx`). The game teaches acid–base titration: what a
+Leysnijafnvægi → Gibbs-orka`, the order the course teaches in since 2026-12-22; `src/App.tsx`). The game teaches acid–base titration: what a
 títrunarferill looks like for strong–strong, weak acid–strong base and weak base–strong acid, where
 the jafngildispunktur falls and why, how to choose a litvísir, and the arithmetic behind it —
 `M₁V₁ = M₂V₂`, Henderson-Hasselbalch and the first equivalence points of fjölvirkar sýrur. The menu

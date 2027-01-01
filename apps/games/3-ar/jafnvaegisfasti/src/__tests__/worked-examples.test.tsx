@@ -80,7 +80,7 @@ describe('the game leans on nothing taught after it', () => {
       .join('\n')
       .replace(/\s+/g, ' ');
     const named = text.match(
-      /.{0,30}\b(?:Jafnvægisstjóri|Sýrufastinn|Stuðpúðasmíði|pH Títrun|Leysnijafnvægi|Varmafræði)\b/g
+      /.{0,30}\b(?:Hliðrun jafnvægis|Sýrufastinn|Stuðpúðasmíði|pH Títrun|Leysnijafnvægi|Gibbs-orka)\b/g
     );
     expect(named?.length).toBeGreaterThan(0);
     for (const mention of named ?? [])

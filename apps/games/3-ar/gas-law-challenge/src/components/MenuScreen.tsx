@@ -250,7 +250,7 @@ export function MenuScreen({
             </div>
             <div className="mt-3 text-center text-xs text-warm-500">
               <strong>Námsleiðin:</strong> <u>Gaslögmál</u> → Jafnvægisfastinn → Hliðrun jafnvægis →
-              Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi → Varmafræði
+              Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi → Gibbs-orka
             </div>
             <div className="mt-2 text-center text-xs text-warm-500">Kafli 9 — Efnafræði 2e</div>
             <MoreGamesLink href="/efnafraedi/3-ar/games/" />

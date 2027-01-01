@@ -48,7 +48,7 @@ import { CHIP } from './practice';
  * practice asked for them.
  *
  * **Nothing here leans on a later game.** This one comes second in the third year, before
- * Jafnvægisstjóri and Leysnijafnvægi, so a sentence may point on to them and never back.
+ * Hliðrun jafnvægis and Leysnijafnvægi, so a sentence may point on to them and never back.
  *
  * A teaching page in six steps (`docs/game-ux-standard.md`): the bar counts
  * the steps, each ends in one orange "Áfram", and the last in "Byrja", since
@@ -289,7 +289,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
               </div>
               <p>
                 Ef efni er bætt út í blöndu í jafnvægi breytist Q en ekki K. Hvarfið gengur þá þar
-                til Q er aftur orðið jafnt K. Um það er viðfangsefnið Jafnvægisstjóri.
+                til Q er aftur orðið jafnt K. Um það er viðfangsefnið Hliðrun jafnvægis.
               </p>
             </>
           )}

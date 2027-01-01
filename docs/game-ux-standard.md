@@ -403,13 +403,13 @@ run that has no second try and no last item, so the row is `Athuga`, then `Næst
 no result screen: the points are on screen all the way and the menu keeps the best run. Points,
 clocks and streaks appear nowhere else.
 
-A timed round of a fixed length is the one difference (Jafnvægisstjóri's ten questions): its bar
+A timed round of a fixed length is the one difference (the ten questions in Hliðrun jafnvægis): its bar
 shows the position, its last `Næsta` reads `Sjá niðurstöður`, and it ends in the result screen
 with the round's points on a line under the count. The clock stops while a verdict shows, and
 nothing in a timed mode moves on by itself: a screen that changes without a press is an interface
 of its own. Running out of time is a wrong answer whose reason says so.
 
-**A question the student sets up** (Jafnvægisstjóri's Æfingahamur). Where the student first
+**A question the student sets up** (Æfingahamur in Hliðrun jafnvægis). Where the student first
 chooses what to do to the system, the choices are a grey list under the system. Choosing one
 replaces the list with the question, its answers and `Athuga`, and focus moves to the question. A
 game's button for the next question on the same material (`Prófa annað álag`) is grey, stands

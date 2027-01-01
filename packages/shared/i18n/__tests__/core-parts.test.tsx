@@ -38,6 +38,7 @@ const CORE: Record<string, Record<string, string[]>> = {
   },
   EFNA2EH05: {
     '2-ar/hess-law': [
+      'Innri orka: varmi og vinna',
       'Varmamælingar',
       'Frá grömmum í kJ',
       '2. Jöfnur lagðar saman',

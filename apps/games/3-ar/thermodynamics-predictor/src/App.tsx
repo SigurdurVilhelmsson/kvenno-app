@@ -15,7 +15,7 @@ import { isBetter, type ThermoProgress } from './levels';
 import type { Difficulty } from './types';
 
 /**
- * Varmafræði spámaður: ΔG° = ΔH° − TΔS°, and whether a reaction is spontaneous.
+ * Gibbs-orka: ΔG° = ΔH° − TΔS°, and whether a reaction is spontaneous.
  *
  * The game is a menu and its sections (`docs/game-ux-standard.md`): "Gerist það af sjálfu sér?",
  * Formerki ΔS, ΔG° og hitastig, the four parts, and a timed Keppnishamur on parts 1 to 3. The
@@ -124,7 +124,7 @@ function App() {
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100">
       {/* The game's header is the menu's. A section opens with its own bar. */}
       {screen.name === 'menu' && (
-        <Header variant="game" backHref="/efnafraedi/3-ar/games/" gameTitle="Varmafræði spámaður" />
+        <Header variant="game" backHref="/efnafraedi/3-ar/games/" gameTitle="Gibbs-orka" />
       )}
 
       <a href="#main-content" className="skip-link">
