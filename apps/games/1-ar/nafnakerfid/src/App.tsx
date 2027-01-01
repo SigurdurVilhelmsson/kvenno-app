@@ -123,7 +123,14 @@ const LEVELS: { level: Level; screen: Screen; icon: string; title: string; descr
   ];
 
 /** The core parts in EFNA2AT02, which Siggi approved on 2027-01-01. */
-const CORE = ['1. Grunnreglur', '2. Frá formúlu til nafns', 'Frá nafni til formúlu'];
+const CORE = [
+  '1. Grunnreglur',
+  FLOKKUN_TITLE,
+  '2. Frá formúlu til nafns',
+  'Frá nafni til formúlu',
+  ENSKA_TITLE,
+  REYNSLA_TITLE,
+];
 
 function App() {
   const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);

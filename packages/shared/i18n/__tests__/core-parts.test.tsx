@@ -9,7 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * Which cards carry `Aðalatriði`, course by course, from the lists Siggi approved on 2026-12-31
- * and, for the autumn courses EFNA2AT02 and EFNA3JL05, on 2027-01-01.
+ * and, for the autumn courses EFNA2AT02 and EFNA3JL05, on 2027-01-01. Their six practices
+ * on what the tests ask were added on his word the same evening.
  * A second-year game opened from the Year 3 list (`?ar=3`) marks what the elective takes there.
  *
  * Unmarked on purpose: the mixed reviews, where every card would carry the mark.
@@ -22,7 +23,14 @@ const CORE: Record<string, Record<string, string[]>> = {
       '2. Þekkja frumefni',
       '3. Flokkar og lotubundnir eiginleikar',
     ],
-    '1-ar/nafnakerfid': ['1. Grunnreglur', '2. Frá formúlu til nafns', 'Frá nafni til formúlu'],
+    '1-ar/nafnakerfid': [
+      '1. Grunnreglur',
+      'Jónaefni eða sameindaefni?',
+      '2. Frá formúlu til nafns',
+      'Frá nafni til formúlu',
+      'Ensk heiti',
+      'Frá sameindaformúlu til reynsluformúlu',
+    ],
     '2-ar/rafeindabygging': ['2. Rafeindaskipan', 'Gildisrafeindir og jónir'],
   },
   EFNA2MH03: {
@@ -93,12 +101,18 @@ const CORE: Record<string, Record<string, string[]>> = {
     '3-ar/syrufastinn': [
       'Sýrur, basar og pH',
       '1. Sýrufastajafnan',
+      'Raðaðu sýrum eftir Ka',
       '2. pH veikrar sýru',
+      'Frá pH til upphafsstyrks',
       '3. Ka, Kb og klofnunarhlutfall',
     ],
     '3-ar/buffer-recipe-creator': ['Er þetta stuðpúði?', '2. Henderson-Hasselbalch-jafnan'],
     '3-ar/ph-titration': ['1. Títrunarferlar og litvísar', '3. Styrkur og pH í títrun'],
-    '3-ar/leysnijafnvaegi': ['1. Frá Ksp til mólarleysni', '2. Reikna mólarleysni og Ksp'],
+    '3-ar/leysnijafnvaegi': [
+      '1. Frá Ksp til mólarleysni',
+      '2. Reikna mólarleysni og Ksp',
+      'Leysni í g/L og Ksp úr pH',
+    ],
     '3-ar/thermodynamics-predictor': ['Formerki ΔS', '1. Reikna ΔG°', '4. ΔG° og K'],
   },
   EFNA3RL05: {

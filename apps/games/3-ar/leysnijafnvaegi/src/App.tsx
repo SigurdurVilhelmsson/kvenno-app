@@ -97,7 +97,7 @@ const PHASES: {
 ];
 
 /** The core parts in EFNA3JL05, which Siggi approved on 2027-01-01. */
-const CORE = ['1. Frá Ksp til mólarleysni', '2. Reikna mólarleysni og Ksp'];
+const CORE = ['1. Frá Ksp til mólarleysni', '2. Reikna mólarleysni og Ksp', GRAMM_TITLE];
 
 function App() {
   const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);

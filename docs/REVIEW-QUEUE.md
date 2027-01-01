@@ -11578,7 +11578,8 @@ reynsluformúlu` in Nafnakerfið; `Raðaðu sýrum eftir Ka` and `Frá pH til up
 - [ ] Siggi reads the two PDFs of paper tasks: enough working in the model answers, and the Icelandic.
 - [ ] Read the six practices and the two reviews once: the files in `src/data/` named above.
 - [ ] Play one practice and one paper task on a real phone, and in Safari.
-- [ ] Should the practices that match the tests carry `Aðalatriði` too? They came after the approved list.
+- [x] The six practices that match the tests carry `Aðalatriði` too (Siggi, 2027-01-01: "If they are on the
+      tests, they should be aðalatriði?"). PR 414.
 
 ## D. Work that needs no ruling
 

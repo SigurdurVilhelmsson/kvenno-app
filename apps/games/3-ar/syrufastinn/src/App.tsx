@@ -109,7 +109,9 @@ const PHASES: {
 const CORE = [
   'Sýrur, basar og pH',
   '1. Sýrufastajafnan',
+  RODUN_TITLE,
   '2. pH veikrar sýru',
+  UPPHAF_TITLE,
   '3. Ka, Kb og klofnunarhlutfall',
 ];
 
