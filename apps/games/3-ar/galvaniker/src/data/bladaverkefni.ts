@@ -94,7 +94,7 @@ function constantTask(id: string, halves: TwoHalves): PaperTask {
   const other = n / CHARGE[cathode]!;
   const volt = toDecimals(ecell2(halves), 2);
   const joules = Number((n * F * volt.value).toPrecision(3));
-  const kilo = toDecimals(joules / 1000, joules >= 1e5 ? 0 : 1);
+  const kilo = toDecimals(joules / 1000, 0);
   const log = toDecimals((n * volt.value) / 0.0592, 1);
   return {
     id,

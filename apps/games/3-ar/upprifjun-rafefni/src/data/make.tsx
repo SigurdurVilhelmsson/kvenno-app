@@ -359,7 +359,7 @@ export function plated(p: {
   const raw = (electrons / charge) * M;
   return number({
     id,
-    prompt: `${say(amps, 2)} A straumur fer í ${minutes} mínútur um lausn með ${ion}. Hve mörg grömm af ${of} setjast á katóðuna?`,
+    prompt: `${three(amps)} A straumur fer í ${minutes} mínútur um lausn með ${ion}. Hve mörg grömm af ${of} setjast á katóðuna?`,
     label: 'Massi',
     unit: 'g',
     raw,
@@ -376,7 +376,7 @@ export function plated(p: {
     ],
     general: 'Farðu í skrefum: kúlomb, mól rafeinda, mól af málmi og loks grömm.',
     hint: 'Hleðslan er straumur sinnum tími í sekúndum. Deildu svo með F.',
-    why: `{${say(amps, 2)} A × ${minutes * 60} s = ${large(coulombs)} C}, sem eru {${three(electrons)} mól} af rafeindum. ${charge === 1 ? 'Hver jón tekur við einni' : `Hver jón tekur við ${charge}`}, svo að massinn er {${three(raw)} g}.`,
+    why: `{${three(amps)} A × ${minutes * 60} s = ${large(coulombs)} C}, sem eru {${three(electrons)} mól} af rafeindum. ${charge === 1 ? 'Hver jón tekur við einni' : `Hver jón tekur við ${charge}`}, svo að massinn er {${three(raw)} g}.`,
     given: [`{M(${metal}) = ${say(M, 2)} g/mól}`, '{F = 96 485 C/mól}'],
   });
 }
@@ -501,7 +501,7 @@ export function amountLeft(p: {
   const raw = grams * Math.exp(-k * time);
   return number({
     id,
-    prompt: `Helmingunartími ${of} er ${formatDecimal(half)} ${unit}. Hve mikið er eftir af ${formatDecimal(grams)} mg eftir ${formatDecimal(time)} ${unit}?`,
+    prompt: `Helmingunartími ${of} er ${three(half)} ${unit}. Hve mikið er eftir af ${three(grams)} mg eftir ${three(time)} ${unit}?`,
     label: `Eftir af ${name}`,
     unit: 'mg',
     raw,
@@ -533,7 +533,7 @@ export function carbonAge(id: string, found: string, percent: number): AnyTask {
   const raw = -Math.log(percent / 100) / k;
   return number({
     id,
-    prompt: `Virkni kolefnis-14 ${found} er ${percent} % af því sem hún er í lifandi efni. Hver er aldurinn?`,
+    prompt: `Virkni kolefnis-14 ${found} er ${three(percent)} % af því sem hún er í lifandi efni. Hver er aldurinn?`,
     label: 'Aldur',
     unit: 'ár',
     raw,
@@ -549,8 +549,8 @@ export function carbonAge(id: string, found: string, percent: number): AnyTask {
       },
     ],
     general: 'Finndu k úr helmingunartímanum og einangraðu t í jöfnunni með ln.',
-    hint: `N/N₀ er hlutfallið sem eftir er, hér ${say(percent / 100, 2)}.`,
-    why: `{k = 0,693/5730 ár} {= 1,21 × 10⁻⁴ ár⁻¹} og {t = −ln(${say(percent / 100, 2)})/k}. Aldurinn er um {${Number(raw.toPrecision(3))} ár}.`,
+    hint: `N/N₀ er hlutfallið sem eftir er, hér ${three(percent / 100)}.`,
+    why: `{k = 0,693/5730 ár} {= 1,21 × 10⁻⁴ ár⁻¹} og {t = −ln(${three(percent / 100)})/k}. Aldurinn er um {${Number(raw.toPrecision(3))} ár}.`,
     given: ['{t½ = 5730 ár}', '{ln(N/N₀) = −kt}'],
   });
 }

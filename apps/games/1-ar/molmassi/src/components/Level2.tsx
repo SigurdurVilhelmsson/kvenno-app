@@ -208,8 +208,8 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
             'Þú virðist hafa deilt mólmassanum með massanum. Byrjaðu á massanum sem er gefinn.',
         },
       ]),
-      questionText: `Hversu mörg mól eru í ${formatDecimal(m)} g af ${label}?`,
-      solutionSteps: `Mólmassi ${c.formula}: ${fmtMolarMass(M)} g/mól\n${formatDecimal(m)} g × (1 mól / ${fmtMolarMass(M)} g) = ${threeFigures(ans)} mól\nEiningin g styttist út og mól verður eftir.`,
+      questionText: `Hversu mörg mól eru í ${threeFigures(m)} g af ${label}?`,
+      solutionSteps: `Mólmassi ${c.formula}: ${fmtMolarMass(M)} g/mól\n${threeFigures(m)} g × (1 mól / ${fmtMolarMass(M)} g) = ${threeFigures(ans)} mól\nEiningin g styttist út og mól verður eftir.`,
     };
   }
   if (type === 'moles_to_mass') {
@@ -231,8 +231,8 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
             'Þú virðist hafa notað tölu Avogadros. Spurt er um massa og hann fæst með mólmassanum.',
         },
       ]),
-      questionText: `Hve mörg grömm eru ${formatDecimal(n)} mól af ${label}?`,
-      solutionSteps: `Mólmassi ${c.formula}: ${fmtMolarMass(M)} g/mól\n${formatDecimal(n)} mól × (${fmtMolarMass(M)} g / 1 mól) = ${threeFigures(ans)} g\nEiningin mól styttist út og g verður eftir.`,
+      questionText: `Hve mörg grömm eru ${threeFigures(n)} mól af ${label}?`,
+      solutionSteps: `Mólmassi ${c.formula}: ${fmtMolarMass(M)} g/mól\n${threeFigures(n)} mól × (${fmtMolarMass(M)} g / 1 mól) = ${threeFigures(ans)} g\nEiningin mól styttist út og g verður eftir.`,
     };
   }
   if (type === 'moles_to_particles') {
@@ -255,8 +255,8 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
             'Þú virðist hafa notað mólmassann. Spurt er um fjölda einda og hann fæst með tölu Avogadros.',
         },
       ]),
-      questionText: `Hversu margar ${particles} eru í ${formatDecimal(n)} ${countForm(n, 'móli', 'mólum')} af ${label}?`,
-      solutionSteps: `${formatDecimal(n)} mól × (6,022 × 10²³ ${particles} / 1 mól) = ${threeFigures(ans)} ${particles}\nEiningin mól styttist út.`,
+      questionText: `Hversu margar ${particles} eru í ${threeFigures(n)} ${countForm(n, 'móli', 'mólum')} af ${label}?`,
+      solutionSteps: `${threeFigures(n)} mól × (6,022 × 10²³ ${particles} / 1 mól) = ${threeFigures(ans)} ${particles}\nEiningin mól styttist út.`,
     };
   }
   if (type === 'moles_to_element_atoms') {
@@ -295,9 +295,9 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
           reason: `Þú virðist hafa deilt með fjölda atómanna í formúlunni. Atómin eru fleiri en ${unitWord.definite}, ekki færri.`,
         },
       ]),
-      questionText: `Hversu mörg ${atomWord(element.symbol)} (${element.symbol}) eru í ${formatDecimal(n)} ${countForm(n, 'móli', 'mólum')} af ${label}?`,
+      questionText: `Hversu mörg ${atomWord(element.symbol)} (${element.symbol}) eru í ${threeFigures(n)} ${countForm(n, 'móli', 'mólum')} af ${label}?`,
       // Each `mól` says what it is a mole of, so that the two that cancel can be told apart.
-      solutionSteps: `Í hverri ${c.ionic ? 'formúlueiningu' : 'sameind'} af ${c.formula} eru ${element.count} ${element.symbol}-atóm.\n${formatDecimal(n)} mól ${c.formula} × (${element.count} mól ${element.symbol} / 1 mól ${c.formula}) × (6,022 × 10²³ atóm / 1 mól ${element.symbol}) = ${threeFigures(ans)} atóm\nEiningarnar mól ${c.formula} og mól ${element.symbol} styttast út.`,
+      solutionSteps: `Í hverri ${c.ionic ? 'formúlueiningu' : 'sameind'} af ${c.formula} eru ${element.count} ${element.symbol}-atóm.\n${threeFigures(n)} mól ${c.formula} × (${element.count} mól ${element.symbol} / 1 mól ${c.formula}) × (6,022 × 10²³ atóm / 1 mól ${element.symbol}) = ${threeFigures(ans)} atóm\nEiningarnar mól ${c.formula} og mól ${element.symbol} styttast út.`,
     };
   }
 
@@ -326,8 +326,8 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
               'Þú virðist hafa notað mólmassann. Spurt er um rúmmál gass og það fæst með mólrúmmáli þess.',
           },
         ]),
-        questionText: `Hve margir lítrar eru ${formatDecimal(n)} mól af ${label} við ${STP_LABEL}?`,
-        solutionSteps: `${formatDecimal(n)} mól × (${formatDecimal(STANDARD_MOLAR_VOLUME)} L / 1 mól) = ${threeFigures(ans)} L\nEiningin mól styttist út. Stuðullinn 22,4 L/mól gildir aðeins um gas.`,
+        questionText: `Hve margir lítrar eru ${threeFigures(n)} mól af ${label} við ${STP_LABEL}?`,
+        solutionSteps: `${threeFigures(n)} mól × (${formatDecimal(STANDARD_MOLAR_VOLUME)} L / 1 mól) = ${threeFigures(ans)} L\nEiningin mól styttist út. Stuðullinn 22,4 L/mól gildir aðeins um gas.`,
       };
     }
 
@@ -349,8 +349,8 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
             'Þú virðist hafa notað mólmassann. Hér er gefið rúmmál gass og það tengist mólum með mólrúmmáli þess.',
         },
       ]),
-      questionText: `Hversu mörg mól eru í ${formatDecimal(volume)} L af ${label} við ${STP_LABEL}?`,
-      solutionSteps: `${formatDecimal(volume)} L × (1 mól / ${formatDecimal(STANDARD_MOLAR_VOLUME)} L) = ${threeFigures(ans)} mól\nEiningin L styttist út. Stuðullinn 22,4 L/mól gildir aðeins um gas.`,
+      questionText: `Hversu mörg mól eru í ${threeFigures(volume)} L af ${label} við ${STP_LABEL}?`,
+      solutionSteps: `${threeFigures(volume)} L × (1 mól / ${formatDecimal(STANDARD_MOLAR_VOLUME)} L) = ${threeFigures(ans)} mól\nEiningin L styttist út. Stuðullinn 22,4 L/mól gildir aðeins um gas.`,
     };
   }
 
@@ -374,8 +374,8 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
           'Þú virðist hafa deilt tölu Avogadros með fjölda sameindanna. Byrjaðu á fjöldanum sem er gefinn.',
       },
     ]),
-    questionText: `Hversu mörg mól eru ${formatDecimal(coeff)} × 10²³ sameindir?`,
-    solutionSteps: `${formatDecimal(coeff)} × 10²³ sameindir × (1 mól / 6,022 × 10²³ sameindir) = ${threeFigures(ans)} mól\nEiningin sameindir styttist út.`,
+    questionText: `Hversu mörg mól eru ${threeFigures(coeff)} × 10²³ sameindir?`,
+    solutionSteps: `${threeFigures(coeff)} × 10²³ sameindir × (1 mól / 6,022 × 10²³ sameindir) = ${threeFigures(ans)} mól\nEiningin sameindir styttist út.`,
   };
 }
 

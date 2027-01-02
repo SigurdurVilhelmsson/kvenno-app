@@ -309,7 +309,7 @@ export function gramsToGrams(
   const [m, n] = [tableMolarMass(from), tableMolarMass(to)];
   const moles = grams / m;
   const raw = ((moles * b) / a) * n;
-  const g = formatDecimal(grams, 1);
+  const g = three(grams);
   return number({
     id,
     prompt: `Hve mörg grömm af ${to} myndast úr {${g} g} af ${from}?`,
@@ -354,7 +354,7 @@ export function runsOut({ left, start }: Mixed) {
   };
 }
 const startText = ({ left, start }: Mixed) =>
-  `{${formatDecimal(start[0], 1)} mól} af ${left[0][0]} og {${formatDecimal(start[1], 1)} mól} af ${left[1][0]}`;
+  `{${three(start[0])} mól} af ${left[0][0]} og {${three(start[1])} mól} af ${left[1][0]}`;
 
 /** Moles of product when both reactants are given. */
 export function mostProduct(id: string, mixed: Mixed, [product, n]: Term): AnyTask {
@@ -383,7 +383,7 @@ export function mostProduct(id: string, mixed: Mixed, [product, n]: Term): AnyTa
       { value: (start[limiting] * a) / n, text: 'Hlutfall stuðlanna snýr öfugt.' },
     ],
     general: 'Reiknaðu hve mikið kæmi úr hvoru hvarfefni um sig. Hvor talan ræður?',
-    why: `${short} klárast fyrst. {${formatDecimal(start[limiting], 1)} mól · ${n}/${a}} = {${three(raw)} mól} ${product}.`,
+    why: `${short} klárast fyrst. {${three(start[limiting])} mól · ${n}/${a}} = {${three(raw)} mól} ${product}.`,
   });
 }
 
@@ -410,7 +410,7 @@ export function leftOver(id: string, mixed: Mixed): AnyTask {
       { value: start[excess], text: 'Þetta er það sem var í byrjun. Hluti af því eyðist.' },
     ],
     general: 'Dragðu það sem eyðist frá því sem var í byrjun.',
-    why: `${left[limiting][0]} klárast. Á móti því eyðast {${three(used)} mól} ${over}, svo eftir eru {${formatDecimal(start[excess], 1)} − ${three(used)} = ${three(raw)} mól}.`,
+    why: `${left[limiting][0]} klárast. Á móti því eyðast {${three(used)} mól} ${over}, svo eftir eru {${three(start[excess])} − ${three(used)} = ${three(raw)} mól}.`,
   });
 }
 
@@ -424,7 +424,7 @@ export function percentYield(
 ): AnyTask {
   const theory = ((grams / tableMolarMass(from)) * b * tableMolarMass(to)) / a;
   const raw = (got / theory) * 100;
-  const [g, y] = [formatDecimal(grams, 1), formatDecimal(got, 1)];
+  const [g, y] = [three(grams), three(got)];
   // As many decimals as it takes for the printed division to give the printed answer.
   const decimals = [1, 2, 3].find(
     (d) => three((got / Number(theory.toFixed(d))) * 100) === three(raw)
@@ -566,7 +566,7 @@ export function ionConcentration(
   other: number
 ): AnyTask {
   const raw = molarity * count;
-  const c = formatDecimal(molarity, 2);
+  const c = three(molarity);
   return number({
     id,
     prompt: `Styrkur ${salt} í lausn er {${c} M}. Saltið er allt klofnað í jónir. Hver er styrkur ${ion}?`,
@@ -602,10 +602,10 @@ export function dilution(
   total: number
 ): AnyTask {
   const raw = (strong * millilitres) / total;
-  const c = formatDecimal(strong, 1);
+  const c = three(strong);
   return number({
     id,
-    prompt: `{${millilitres} mL} af {${c} M} ${formula} eru þynntir upp í {${total} mL}. Hver er styrkurinn þá?`,
+    prompt: `{${three(millilitres)} mL} af {${c} M} ${formula} eru þynntir upp í {${total} mL}. Hver er styrkurinn þá?`,
     label: 'Styrkur',
     unit: 'M',
     raw,
@@ -621,7 +621,7 @@ export function dilution(
       },
     ],
     general: 'Finndu mólin í upphaflegu lausninni og deildu með nýja rúmmálinu.',
-    why: `C₁V₁ = C₂V₂, svo {${c} M · ${millilitres} mL / ${total} mL} = {${three(raw)} M}.`,
+    why: `C₁V₁ = C₂V₂, svo {${c} M · ${three(millilitres)} mL / ${total} mL} = {${three(raw)} M}.`,
   });
 }
 
@@ -634,10 +634,10 @@ export function molarityFromMass(
   const mass = tableMolarMass(formula);
   const moles = grams / mass;
   const raw = moles / (millilitres / 1000);
-  const g = formatDecimal(grams, 1);
+  const g = three(grams);
   return number({
     id,
-    prompt: `{${g} g} af ${formula} eru leyst upp og lausnin fyllt upp í {${millilitres} mL}. Hver er mólstyrkurinn?`,
+    prompt: `{${g} g} af ${formula} eru leyst upp og lausnin fyllt upp í {${three(millilitres)} mL}. Hver er mólstyrkurinn?`,
     label: 'Mólstyrkur',
     unit: 'M',
     raw,
@@ -670,10 +670,10 @@ export function gramsForSolution(
   const litres = millilitres / 1000;
   const moles = molarity * litres;
   const raw = moles * mass;
-  const c = formatDecimal(molarity, 3);
+  const c = three(molarity);
   return number({
     id,
-    prompt: `Þú átt að búa til {${millilitres} mL} af {${c} M} lausn af ${formula}. Hve mörg grömm þarftu?`,
+    prompt: `Þú átt að búa til {${three(millilitres)} mL} af {${c} M} lausn af ${formula}. Hve mörg grömm þarftu?`,
     label: 'Massi',
     unit: 'g',
     raw,

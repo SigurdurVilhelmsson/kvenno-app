@@ -30,7 +30,7 @@ const BY_HAND: Record<string, string> = {
   'leysni-pbcl2': '4,50 g/L',
   'gibbs-1': '−48,7 kJ',
   'gibbs-2': '−13,7 kJ',
-  'gibbs-3': '4,75 kJ',
+  'gibbs-3': '10,1 kJ',
 };
 const TASKS = [...MID_TOPICS, ...FINAL_TOPICS].flatMap(({ variants }) => variants);
 

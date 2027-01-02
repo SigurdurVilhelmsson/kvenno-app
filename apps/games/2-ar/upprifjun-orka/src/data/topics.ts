@@ -174,7 +174,7 @@ const HEAT: ReviewTopic = {
   variants: [
     heating({
       id: 'varmi-vatn',
-      prompt: '350 g af vatni eru hituð úr 12 °C í 90 °C. Hve mikinn varma þarf?',
+      prompt: '350 g af vatni eru hituð úr 12,0 °C í 90,0 °C. Hve mikinn varma þarf?',
       grams: 350,
       specificHeat: 4.184,
       from: 12,
@@ -183,7 +183,7 @@ const HEAT: ReviewTopic = {
     heating({
       id: 'varmi-kopar',
       prompt:
-        'Koparpottur er 800 g og hitnar úr 21 °C í 175 °C. Hve mikinn varma tekur hann til sín?',
+        'Koparpottur er 800 g og hitnar úr 21,0 °C í 175,0 °C. Hve mikinn varma tekur hann til sín?',
       grams: 800,
       specificHeat: 0.385,
       from: 21,
@@ -192,7 +192,7 @@ const HEAT: ReviewTopic = {
     heating({
       id: 'varmi-lausn',
       prompt:
-        'Hvarf fer fram í 150 g af lausn og hún hitnar úr 20 °C í 33 °C. Hve mikill varmi fer í lausnina?',
+        'Hvarf fer fram í 150 g af lausn og hún hitnar úr 20,0 °C í 33,0 °C. Hve mikill varmi fer í lausnina?',
       grams: 150,
       specificHeat: 4.184,
       from: 20,

@@ -108,7 +108,8 @@ function pairItem(id: string, one: Salt, given: number): BlanksItem {
 
 // ----------------------------------------------------------------------- amounts
 
-const concentration = (value: number) => `${formatDecimal(value, 3).replace(/0$/, '')} M`;
+/** Three figures, as the answers are printed with. */
+const concentration = (value: number) => `${threeFigures(value).text} M`;
 
 const SALT_NOT_ION = ({ formula }: Ion) =>
   `Þetta er magnið af saltinu sjálfu. Hve margar ${formula} koma úr hverri formúlueiningu?`;
@@ -198,7 +199,7 @@ function fromGrams(id: string, one: Salt, asked: Ion, grams: number, mL: number)
   const moles = grams / molarMass;
   const salts = moles / (mL / 1000);
   const raw = salts * asked.count;
-  const mass = `${formatDecimal(grams, 1)} g`;
+  const mass = `${threeFigures(grams).text} g`;
   return {
     id,
     prompt: `{${mass}} af ${one.formula} eru leyst upp í vatni og fyllt að {${mL} mL}. Hver er styrkur ${asked.formula}? Mólmassi ${one.formula} er {${formatDecimal(molarMass, 2)} g/mól}.`,

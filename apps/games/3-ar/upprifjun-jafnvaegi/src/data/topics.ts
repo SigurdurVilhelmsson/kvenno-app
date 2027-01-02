@@ -483,7 +483,7 @@ const GIBBS = topic(
   'gibbs',
   freeEnergy('gibbs-1', { dh: -84.5, ds: -120, t: 298 }),
   freeEnergy('gibbs-2', { dh: 52.3, ds: 165, t: 400 }),
-  freeEnergy('gibbs-3', { dh: 31, ds: 75, t: 350 })
+  freeEnergy('gibbs-3', { dh: 31.2, ds: 60.3, t: 350 })
 );
 const GIBBS_K = topic(
   'gibbsK',

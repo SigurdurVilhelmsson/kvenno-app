@@ -439,7 +439,7 @@ export const ELECTRO_TOPICS: readonly ReviewTopic[] = [
     practised: PRACTISED.voltage,
     variants: [
       freeEnergy('dg-zn-cu', 'Zn2+/Zn', 'Cu2+/Cu'),
-      freeEnergy('dg-al-zn', 'Al3+/Al', 'Zn2+/Zn'),
+      freeEnergy('dg-al-fe', 'Al3+/Al', 'Fe2+/Fe'),
       freeEnergy('dg-ni-ag', 'Ni2+/Ni', 'Ag+/Ag'),
     ],
   },

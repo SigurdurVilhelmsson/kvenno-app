@@ -11589,6 +11589,23 @@ reynsluformúlu` in Nafnakerfið; `Raðaðu sýrum eftir Ka` and `Frá pH til up
 - [x] The six practices that match the tests carry `Aðalatriði` too (Siggi, 2027-01-01: "If they are on the
       tests, they should be aðalatriði?"). PR 414.
 
+### C119. Significant figures in the calculation questions (2027-01-02)
+
+Siggi: "go through the other games for significant figures", number 17 of the independent review. Every
+calculation question's data was compared with the answer printed for it. Most that failed gave data with one or two
+figures (`0,12 M`) and printed three (`0,240 M`); the data has three now (`0,120 M`), so no answer moved.
+
+- **Changed:** Mólhugtakið parts 2 and 3, Lausnir part 3 and Jónir í lausn, Rafgreining part 3 (Frá straumi til massa),
+  Helmingunartími, the paper tasks in Mólhugtakið, Lausnir, Rafgreining, Helmingunartími and Galvaníker, and five of
+  the mixed reviews. ΔG° worked from a cell voltage in Galvaníker is in whole kJ. Two review questions have new data:
+  a cell of Al and Fe (EFNA3RL05), and a ΔG° at 350 K (EFNA3JL05).
+- **Left alone:** the labs, which follow the worksheets' figures; values carried on the way to an answer, which
+  keep a figure more; exact counts; and Gaslögmál, which already rounds to the data and says so.
+
+- [ ] Ka and Ksp have two figures in the tables, but Sýrufastinn, Leysnijafnvægi and their reviews print
+      concentrations and solubilities worked from them with three (`6,71 × 10⁻⁵ M`). Strictly it is two.
+      Round them, or keep the third figure?
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

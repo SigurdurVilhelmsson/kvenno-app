@@ -47,10 +47,10 @@ function exactFromQuestion(p: Problem): number {
   switch (p.type) {
     case 'dilution': {
       if (p.unit === 'M') {
-        const [, v1, m1, v2] = need(/með (\d+) mL af ([\d,]+) M .*? verður (\d+) mL/);
+        const [, v1, m1, v2] = need(/með ([\d,]+) mL af ([\d,]+) M .*? verður ([\d,]+) mL/);
         return (num(m1) * num(v1)) / num(v2);
       }
-      const [, v2, m2, m1] = need(/útbúa (\d+) mL af ([\d,]+) M .*? þynna ([\d,]+) M/);
+      const [, v2, m2, m1] = need(/útbúa ([\d,]+) mL af ([\d,]+) M .*? þynna ([\d,]+) M/);
       return (num(m2) * num(v2)) / num(m1);
     }
     case 'molarity': {
@@ -59,22 +59,22 @@ function exactFromQuestion(p: Problem): number {
     }
     case 'molarityFromMass': {
       const [, g, mL, mm] = need(
-        /leysir ([\d,]+) g af .*? verður (\d+) mL\. Mólmassi .*? er ([\d,]+) g\/mól/
+        /leysir ([\d,]+) g af .*? verður ([\d,]+) mL\. Mólmassi .*? er ([\d,]+) g\/mól/
       );
       return num(g) / num(mm) / (num(mL) / 1000);
     }
     case 'massFromMolarity': {
-      const [, mL, M, mm] = need(/með (\d+) mL af ([\d,]+) M .*? er ([\d,]+) g\/mól/);
+      const [, mL, M, mm] = need(/með ([\d,]+) mL af ([\d,]+) M .*? er ([\d,]+) g\/mól/);
       return (num(M) * num(mL) * num(mm)) / 1000;
     }
     case 'mixing': {
       const [, v1, m1, v2, m2] = need(
-        /blandar (\d+) mL af ([\d,]+) M .*? við (\d+) mL af ([\d,]+) M/
+        /blandar ([\d,]+) mL af ([\d,]+) M .*? við ([\d,]+) mL af ([\d,]+) M/
       );
       return (num(m1) * num(v1) + num(m2) * num(v2)) / (num(v1) + num(v2));
     }
     case 'massPercent': {
-      const [, g, w] = need(/leysir (\d+) g af .*? í (\d+) g af vatni/);
+      const [, g, w] = need(/leysir ([\d,]+) g af .*? í ([\d,]+) g af vatni/);
       return (num(g) / (num(g) + num(w))) * 100;
     }
     case 'ppm': {
@@ -86,7 +86,7 @@ function exactFromQuestion(p: Problem): number {
     }
     case 'moleFraction': {
       const [, g, mm, w, mmw] = need(
-        /úr (\d+) g af .*?mólmassi ([\d,]+) g\/mól\) og (\d+) g af vatni \(mólmassi ([\d,]+) g\/mól\)/
+        /úr ([\d,]+) g af .*?mólmassi ([\d,]+) g\/mól\) og ([\d,]+) g af vatni \(mólmassi ([\d,]+) g\/mól\)/
       );
       const a = num(g) / num(mm);
       return a / (a + num(w) / num(mmw));
@@ -191,7 +191,7 @@ describe('the other concentration units grade against their own question too', (
 
   it('names the slip: dividing by the water alone, grams for moles, a unit step', () => {
     const percent = batch.find((p) => p.type === 'massPercent')!;
-    const [, g, w] = percent.question.match(/leysir (\d+) g af .*? í (\d+) g af vatni/)!;
+    const [, g, w] = percent.question.match(/leysir ([\d,]+) g af .*? í ([\d,]+) g af vatni/)!;
     expect(diagnoseAnswer((num(g) / num(w)) * 100, percent.answer, percent.wrongRoutes)).toMatch(
       /massa vatnsins/
     );

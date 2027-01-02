@@ -9,6 +9,7 @@ import {
   choiceTask,
   commonFactor,
   numberTask,
+  threeFigures,
   workedTarget,
   type AnyTask,
 } from '@shared/components/Sections';
@@ -53,6 +54,8 @@ const number = (p: {
   const { raw, slips, general, ...item } = p;
   return anyTask(numberTask({ ...item, target: workedTarget({ raw, slips, general }) }));
 };
+/** Three figures: a given amount and the answer worked from it. */
+const three = (value: number) => threeFigures(value).text;
 const say = (value: number) => formatDecimal(Number(value.toPrecision(6)));
 
 /** A speed from km/klst to m/s, or back. */
@@ -101,7 +104,7 @@ export function density(
   return number({
     id,
     prompt: `Eðlismassi ${what} er {${say(d)} g/${unit}}. ${
-      mass ? `Hver er massi {${say(given)} ${unit}}?` : `Hvert er rúmmál {${say(given)} g}?`
+      mass ? `Hver er massi {${three(given)} ${unit}}?` : `Hvert er rúmmál {${three(given)} g}?`
     }`,
     label: mass ? 'Massi' : 'Rúmmál',
     unit: to,
@@ -115,8 +118,8 @@ export function density(
     ],
     general: 'Skrifaðu gefnu stærðina fyrst og svo eðlismassann sem hlutfall í sviga.',
     why: mass
-      ? `{${say(given)} ${unit}} {× (${say(d)} g / 1 ${unit})} {= ${say(Number(raw.toPrecision(3)))} g}.`
-      : `{${say(given)} g} {× (1 ${unit} / ${say(d)} g)} {= ${say(Number(raw.toPrecision(3)))} ${unit}}.`,
+      ? `{${three(given)} ${unit}} {× (${say(d)} g / 1 ${unit})} {= ${three(raw)} g}.`
+      : `{${three(given)} g} {× (1 ${unit} / ${say(d)} g)} {= ${three(raw)} ${unit}}.`,
   });
 }
 

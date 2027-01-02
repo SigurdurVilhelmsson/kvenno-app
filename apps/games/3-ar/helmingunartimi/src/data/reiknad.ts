@@ -100,7 +100,7 @@ export const STUDULL_ITEMS: readonly PracticeItem[] = [
   {
     id: 'kobalt',
     kind: 'number',
-    prompt: 'Hve mörg prósent af kóbalti-60 eru eftir þegar {8,0 ár} eru liðin?',
+    prompt: 'Hve mörg prósent af kóbalti-60 eru eftir þegar {8,00 ár} eru liðin?',
     given: `Helmingunartíminn er {${printDecimal(tHalf('Co-60'))} ár}.`,
     tolerance: 0,
     fields: [{ label: 'Eftir', unit: '%', answer: CO_PERCENT, percent: 2, digits: 1 }],

@@ -176,7 +176,7 @@ export const KERSPENNA_ITEMS: readonly PracticeItem[] = [
         given: `${equation}\nE°cell er {${reads(volt)}} og {F = 96 485 C/mól}.`,
         hint: 'Spenna sinnum hleðsla er orka: {1 V · 1 C = 1 J}.',
         tolerance: 0,
-        fields: [{ label: 'ΔG°', unit: 'kJ', answer, percent: 1, signed: true, digits: 1 }],
+        fields: [{ label: 'ΔG°', unit: 'kJ', answer, percent: 1, signed: true, digits: 0 }],
         slip: ([typed]) => {
           const is = (value: number) => near(typed, value, Math.abs(value) / 100);
           if (is(-answer)) return 'Talan er rétt en formerkið ekki. Er hvarfið sjálfgengt?';
@@ -184,7 +184,7 @@ export const KERSPENNA_ITEMS: readonly PracticeItem[] = [
           if (is(answer * 1000)) return 'Þetta er í júlum. Spurt er um kílójúl.';
           return 'Notaðu {ΔG° = −nFE°cell}. Hvað er n í þessu hvarfi?';
         },
-        worked: `${count} rafeindir flytjast: {−${n} · 96 485 · ${printDecimal(volt, 2)} = −${joules} J} eða {${printDecimal(answer, 1)} kJ}.`,
+        worked: `${count} rafeindir flytjast: {−${n} · 96 485 · ${printDecimal(volt, 2)} = −${joules} J} eða {${printDecimal(answer, 0)} kJ}.`,
       };
     }
   ),
