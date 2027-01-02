@@ -201,6 +201,9 @@ const GIVEN_AWAY: Record<string, string> = {
   orka: '44,27 kJ/mól',
   jafnvaegi: '0,0194 mól',
   'hlutleysing-syru': '84,01 g/mól',
+  hradi: '4,96 g',
+  'oxun-afoxun': '1,70 g',
+  'titrun-ediksyru': '4,74',
 };
 
 describe('what a student is sent', () => {

@@ -149,10 +149,15 @@ afterEach(() => {
 
 describe('what the page offers', () => {
   it('lists the labs of the year the build is for', () => {
-    expect(labsFor('/efnafraedi/2-ar/lab-reports/').map((lab) => lab.id)).toEqual(['orka']);
+    expect(labsFor('/efnafraedi/2-ar/lab-reports/').map((lab) => lab.id)).toEqual([
+      'orka',
+      'hradi',
+      'oxun-afoxun',
+    ]);
     expect(labsFor('/efnafraedi/3-ar/lab-reports/').map((lab) => lab.id)).toEqual([
       'jafnvaegi',
       'hlutleysing-syru',
+      'titrun-ediksyru',
     ]);
     // A year with no lab yet, and an address that names no year, list them all.
     expect(labsFor('/efnafraedi/1-ar/lab-reports/')).toEqual(LABS);
@@ -163,17 +168,18 @@ describe('what the page offers', () => {
     render(<ReportsPage />);
     expect(screen.getByRole('heading', { level: 1, name: 'Tilraunaskýrslur' })).toBeDefined();
     expect(screen.getAllByRole('radio', { name: /Drög að|Lokaskýrsla/ })).toHaveLength(3);
-    expect(screen.getAllByRole('radio', { name: /EFNA3JL05/ })).toHaveLength(2);
+    expect(screen.getAllByRole('radio', { name: /EFNA3JL05/ })).toHaveLength(3);
     expect(screen.getByRole('link', { name: 'Til baka' }).getAttribute('href')).toBe(
       '/efnafraedi/3-ar/'
     );
   });
 
-  it('has the one lab of a year chosen already', () => {
+  it('leaves the lab to the student where the year has more than one', () => {
     vi.stubEnv('VITE_BASE_PATH', '/efnafraedi/2-ar/lab-reports/');
     render(<ReportsPage />);
-    const lab = screen.getByRole('radio', { name: /Orka í efnahvörfum/ }) as HTMLInputElement;
-    expect(lab.checked).toBe(true);
+    const labs = screen.getAllByRole('radio', { name: /EFNA2EH05/ }) as HTMLInputElement[];
+    expect(labs).toHaveLength(3);
+    expect(labs.some((lab) => lab.checked)).toBe(false);
   });
 
   it('asks for the earlier drafts with the final report only', () => {

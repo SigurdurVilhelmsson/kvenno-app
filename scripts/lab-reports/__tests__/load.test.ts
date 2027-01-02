@@ -40,8 +40,15 @@ const ORKA = 'tilraunir/orka.yaml';
 describe('the content as committed', () => {
   const { standard, labs } = loadAll();
 
-  it('loads: the three labs, in the order of year and number', () => {
-    expect(labs.map((lab) => lab.id)).toEqual(['orka', 'jafnvaegi', 'hlutleysing-syru']);
+  it('loads: the labs, in the order of year and number', () => {
+    expect(labs.map((lab) => lab.id)).toEqual([
+      'orka',
+      'hradi',
+      'oxun-afoxun',
+      'jafnvaegi',
+      'hlutleysing-syru',
+      'titrun-ediksyru',
+    ]);
   });
 
   it("has the marking sheet's twelve rows, and their top levels make 100 points", () => {

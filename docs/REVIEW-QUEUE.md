@@ -1271,6 +1271,14 @@ D4's open boxes are ticked.
 - [ ] **The Icelandic is Claude's draft.** Every rule of `skyrsla.yaml` rewords the guidelines as
       a statement a report meets or does not, and every line of the three lab sheets rewords the
       old checklists and the worksheets. A reading sheet of all of it went to Siggi the same day.
+- [ ] **Three more labs (2027-01-02, Siggi: "Add the labs").** `hradi` (Tilraun 2) and `oxun-afoxun`
+      (Tilraun 3) for EFNA2EH05 and `titrun-ediksyru` (Tilraun 4) for EFNA3JL05, written from the
+      worksheets. Read their lines: `pnpm lab-reports:gatlisti <id> --kennari`. Siggi to say: the
+      titration's worksheet asks for the filled-in sheet and a graph, not a report, so is there one?
+      Claude's reading: a rate law that follows the group's own times is right whatever its order, and a
+      salt weighed without its crystal water follows the worksheet and is not wrong. Two lines go
+      past the worksheets: the solutions' temperature (hradi) and Ka from pKa, which is among the
+      titration's aims but not its questions.
 - [ ] **Where the guidelines and the marking sheet differ, the sheet is followed** (not ruled;
       Siggi was told and did not object). The guidelines give Tilgangur 5 % and lokaorð 10 to
       15 %; the sheet gives 4 and 8 points. The sheet marks a signature and the Turnitin hand-in,
