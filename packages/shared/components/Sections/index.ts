@@ -35,4 +35,4 @@ export {
 } from './menu';
 export { RuleQuestion, type Rule } from './RuleQuestion';
 export { Words } from './Words';
-export { threeFigures, workedTarget } from './worked';
+export { threeFigures, twoFigures, workedTarget } from './worked';

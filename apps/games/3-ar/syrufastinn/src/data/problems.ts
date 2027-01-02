@@ -353,12 +353,12 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
     grading: { mode: 'relative', tolerance: PERCENT_RELATIVE_TOLERANCE },
     answerHint: '% af sýrunni',
     // The number the explanation's own division gives, so the two lines agree.
-    answerText: `${fmt((klofnunX / KLOFNUN_C) * 100, 2)} %`,
+    answerText: `${fmt((klofnunX / KLOFNUN_C) * 100, 1)} %`,
     // The sentence is the student's own check, done the book's way, so it divides
-    // the x it prints: x_approx / C, 1,61 %. The graded answer stays the exact α
+    // the x it prints: x_approx / C, 1,6 %. The graded answer stays the exact α
     // (1,60 %), which the relative tolerance admits either way. Decision 105 (a).
     explanation:
-      `x = √(Ka · C) = {${formatScientific(klofnunX, 3)} M} og klofnunarhlutfallið er x / C = {${fmt((klofnunX / KLOFNUN_C) * 100, 2)} %}. ` +
+      `x = √(Ka · C) = {${formatScientific(klofnunX, 3)} M} og klofnunarhlutfallið er x / C = {${fmt((klofnunX / KLOFNUN_C) * 100, 1)} %}. ` +
       `Í {0,25 M} lausn sömu sýru er það {${fmt(percentDissociation(klofnunAcid.ka, 0.25), 2)} %}: það hækkar við þynningu.`,
     method: 'Finndu x = √(Ka · C) og deildu með C. Svarið er í prósentum.',
     // Each number is the one that mistake produces at this C. An earlier text was
@@ -472,7 +472,7 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
       answerText: `pH = ${fmt(p.answer, 2)}`,
       explanation:
         `Jafnan x² + Ka·x − Ka·C = 0 gefur x = {${formatScientific(s.hExact, 3)} M} og pH = ${fmt(s.pH, 2)}. ` +
-        `Klofnunarhlutfallið er x / C = {${fmt((Number(s.hExact.toPrecision(3)) / p.concentration) * 100, 1)} %}, yfir 5 %. ` +
+        `Klofnunarhlutfallið er x / C = {${fmt((Number(s.hExact.toPrecision(3)) / p.concentration) * 100, 0)} %}, yfir 5 %. ` +
         `Þess vegna má ekki nota nálgunina: √(Ka · C) gefur pH = ${fmt(s.pHApprox, 2)}.`,
       method:
         'Finndu x með nálguninni og athugaðu klofnunarhlutfallið x / C. Sé það yfir 5 % þarf að leysa jöfnuna {x² + Ka·x − Ka·C = 0}.',
@@ -480,7 +480,7 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
         {
           value: s.pHApprox,
           mode: 'absolute',
-          text: `Þetta er það sem nálgunin √(Ka · C) gefur. Hún byggist á því að x sé hverfandi miðað við C, en hér er x {${fmt(p.percentDissociated, 1)} %} af C. Leystu jöfnuna {x² + Ka·x − Ka·C = 0}.`,
+          text: `Þetta er það sem nálgunin √(Ka · C) gefur. Hún byggist á því að x sé hverfandi miðað við C, en hér er x {${fmt(p.percentDissociated, 0)} %} af C. Leystu jöfnuna {x² + Ka·x − Ka·C = 0}.`,
         },
         minusSlip(p.answer, 'pH', '[H⁺]'),
       ],

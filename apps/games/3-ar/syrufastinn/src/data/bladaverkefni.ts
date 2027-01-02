@@ -67,7 +67,7 @@ const kaTask = (id: string, name: string, concentration: number, measured: numbe
   const left = toFigures(c.value - x.value);
   const ka = sci(x.value ** 2 / left.value);
   const kb = sci(1e-14 / ka.value);
-  const share = toFigures((x.value / c.value) * 100);
+  const share = toFigures((x.value / c.value) * 100, 2);
   return {
     id,
     heading: 'Frá mældu pH að Ka og Kb',

@@ -28,7 +28,7 @@ const gramsTask = (
   const salt = saltBy(p.formula);
   const s = sci(molarSolubility(salt));
   const mass = molarMass(p.formula);
-  const grams = toFigures(s.value * mass.value);
+  const grams = toFigures(s.value * mass.value, 2);
   const [one, two] = salt.x === 2 ? [salt.anion, salt.cation] : [salt.cation, salt.anion];
   return {
     id,
@@ -45,9 +45,9 @@ const gramsTask = (
     solution: [
       `a) {${p.equation.replace(' ⇌ ', '} {⇌ ')}} og {${p.expression}}`,
       `b) Ef s mól leysast upp í hverjum lítra er {[${one}] = s} og {[${two}] = 2s}. {${p.working} = 4s³}.`,
-      `{s = ∛(${formatScientific(salt.ksp, 2)} / 4)} {= ${s.text} M}`,
+      `{s = ∛(${formatScientific(salt.ksp, 2)} / 4)} {= ${s.text} M} {≈ ${sci(s.value, 2).text} M}`,
       `c) {${s.text} mól/L · ${mass.text} g/mól} {= ${grams.text} g/L}`,
-      `d) {[${one}] = ${s.text} M} og {[${two}] = 2 · ${s.text}} {= ${sci(2 * s.value).text} M}`,
+      `d) {[${one}] = ${sci(s.value, 2).text} M} og {[${two}] = 2 · ${s.text}} {= ${sci(2 * s.value, 2).text} M}`,
     ],
     checks: [
       { id: 'hledslur', text: 'Jónirnar í jöfnunni hafa réttar hleðslur og stuðla.' },
@@ -97,8 +97,8 @@ const commonTask = (
       'Útskýrðu með Q og K hvers vegna minna leysist upp. Breytist Ksp?',
     ],
     solution: [
-      `a) {Ksp = s²}, svo {s = √(${formatScientific(salt.ksp, 2)})} {= ${pure.text} M}`,
-      `b) ${p.ion} er í lausninni fyrir: {[${p.ion}] = ${c.text} + s ≈ ${c.text} M}. Þá er {s = [${other}] = ${formatScientific(salt.ksp, 2)} / ${c.text}} {= ${less.text} M}.`,
+      `a) {Ksp = s²}, svo {s = √(${formatScientific(salt.ksp, 2)})} {= ${pure.text} M} {≈ ${sci(pure.value, 2).text} M}`,
+      `b) ${p.ion} er í lausninni fyrir: {[${p.ion}] = ${c.text} + s ≈ ${c.text} M}. Þá er {s = [${other}] = ${formatScientific(salt.ksp, 2)} / ${c.text}} {= ${less.text} M} {≈ ${sci(less.value, 2).text} M}.`,
       `c) {${pure.text} / ${less.text}} {= ${times.text}} sinnum minna.`,
       `d) Ksp breytist ekki, því hitinn er sá sami. Í lausninni er mikið af ${p.ion} fyrir, svo Q nær Ksp um leið og örlítið af ${other} er komið í lausnina. Þetta eru samjónahrif.`,
     ],
@@ -133,7 +133,7 @@ const COMMON: readonly PaperTask[] = [
 
 const COMPARE: PaperTask = (() => {
   const [chloride, chromate] = [saltBy('AgCl'), saltBy('Ag₂CrO₄')];
-  const [s1, s2] = [sci(molarSolubility(chloride)), sci(molarSolubility(chromate))];
+  const [s1, s2] = [sci(molarSolubility(chloride), 2), sci(molarSolubility(chromate), 2)];
   const text = (ksp: number) => formatScientific(ksp, 2);
   return {
     id: 'samanburdur',

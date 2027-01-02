@@ -49,6 +49,16 @@ it('gets back to Ksp from a pH rounded to two decimals, within a few per cent', 
   expect(saturated('Fe(OH)₂').ksp / 7.9e-16).toBeCloseTo(1, 1);
 });
 
+it('takes the answer with two figures, as the verdict prints it', () => {
+  for (const item of ITEMS) {
+    if (item.kind !== 'number') continue;
+    for (const { answer, percent } of item.fields) {
+      const off = Math.abs(Number(answer.toPrecision(2)) / answer - 1) * 100;
+      expect(off, item.id).toBeLessThanOrEqual(percent ?? 0);
+    }
+  }
+});
+
 it('never prints an answer in what a wrong try is told', () => {
   for (const item of ITEMS) {
     if (item.kind !== 'number') continue;

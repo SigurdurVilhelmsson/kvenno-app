@@ -13,21 +13,25 @@ import { WEAK_ACIDS } from './acids';
 export const UPPHAF_TITLE = 'Frá pH til upphafsstyrks';
 export const UPPHAF_CARD = 'pH er mælt. Hve mikið af sýru eða basa var sett í lausnina?';
 
-const PERCENT = 3;
+/** Ka and a pH carry two figures, so an answer rounded to two must be right: up to 5 % off. */
+const PERCENT = 5;
 const acid = (id: string) => WEAK_ACIDS.find((one) => one.id === id)!;
 const near = (a: number, b: number) => Math.abs(a - b) <= Math.abs(b) * 0.04;
 const sci = (value: number) => formatScientific(value, 2);
-/** The decimals that leave three figures. */
-const decimals = (value: number) => Math.max(0, 2 - Math.floor(Math.log10(value) + 1e-9));
-/** To three figures with a trailing zero kept: `0,160`. */
-const fixed = (value: number) => formatDecimal(value, decimals(value));
-/** A field whose answer is printed to three figures, as the working prints it. */
+/** The decimals that leave so many figures. */
+const decimals = (value: number, figures: number) =>
+  Math.max(0, figures - 1 - Math.floor(Math.log10(value) + 1e-9));
+/** A step, to three figures with a trailing zero kept: `0,160`. */
+const step = (value: number) => formatDecimal(value, decimals(value, 3));
+/** A final answer, to the two figures Ka and the pH have (Siggi, 2027-01-02): `0,16`. */
+const final = (value: number) => formatDecimal(value, decimals(value, 2));
+/** A field whose answer is printed as the working prints it. */
 const field = (label: string, unit: string, answer: number) => ({
   label,
   unit,
   answer,
   percent: PERCENT,
-  digits: decimals(answer),
+  digits: decimals(answer, 2),
 });
 
 /** The ion concentration a pH gives, rounded as a student writes it down. */
@@ -45,13 +49,13 @@ const ionItem = (id: string, ph: number, of: string): NumberItem => {
     hint: 'pH = −log[H⁺]. Snúðu jöfnunni við.',
     tolerance: 0,
     fields: [
-      { label: '[H⁺]', unit: 'M', answer: x, percent: PERCENT, scientific: true, digits: 3 },
+      { label: '[H⁺]', unit: 'M', answer: x, percent: PERCENT, scientific: true, digits: 2 },
     ],
     slip: ([typed]) =>
       near(typed, 10 ** ph)
         ? 'Formerkið í veldisvísinum vantar. Er [H⁺] stærra eða minna en 1 M?'
         : 'Veldisvísirinn er −pH. Reiknivélin þarf 10ˣ en ekki log.',
-    worked: `{[H⁺] = 10⁻ᵖᴴ} {= ${formatScientific(x, 3)} M}.`,
+    worked: `{[H⁺] = 10⁻ᵖᴴ} {= ${sci(x)} M}.`,
   });
 };
 
@@ -74,14 +78,14 @@ const acidItem = (id: string, acidId: string, ph: number): NumberItem => {
           : near(typed, (x * x) / ka ** 2) || near(typed, x * x * ka)
             ? 'Skrifaðu Ka-stæðuna og einangraðu [HA]. Hvort er deilt með Ka eða margfaldað?'
             : 'Byrjaðu á [H⁺] og skrifaðu svo ICE-töfluna. Hvað stendur í línunni fyrir jafnvægi?',
-    worked: `{x = ${formatScientific(x, 3)} M}. {[HA] = x² / Ka = ${fixed(left)} M} við jafnvægi. Í upphafi var líka það sem klofnaði: {${fixed(left)} + ${formatScientific(x, 3)} = ${fixed(startOf(x, ka))} M}.`,
+    worked: `{x = ${formatScientific(x, 3)} M}. {[HA] = x² / Ka = ${step(left)} M} við jafnvægi. Í upphafi var líka það sem klofnaði: {${step(left)} + ${formatScientific(x, 3)} = ${final(startOf(x, ka))} M}.`,
   });
 };
 
 const massItem = (id: string, acidId: string, ph: number, litres: number): NumberItem => {
   const { nameDative, nameGenitive, formula, ka } = acid(acidId);
   const x = fromPh(ph);
-  const start = Number(fixed(startOf(x, ka)).replace(',', '.'));
+  const start = Number(step(startOf(x, ka)).replace(',', '.'));
   const molar = tableMolarMass(formula);
   return item({
     id,
@@ -98,7 +102,7 @@ const massItem = (id: string, acidId: string, ph: number, litres: number): Numbe
           : near(typed, start * litres)
             ? 'Þetta eru mólin. Hvernig kemstu frá mólum í grömm?'
             : 'Taktu eitt skref í einu: [H⁺], upphafsstyrkur, mól og loks grömm.',
-    worked: `{x = ${formatScientific(x, 3)} M}. Upphafsstyrkur ${nameGenitive}: {x² / Ka + x = ${fixed(start)} M}. {m = ${fixed(start)} mól/L} {· ${formatDecimal(litres, 2)} L} {· ${formatDecimal(molar, 2)} g/mól} {= ${fixed(start * litres * molar)} g}.`,
+    worked: `{x = ${formatScientific(x, 3)} M}. Upphafsstyrkur ${nameGenitive}: {x² / Ka + x = ${step(start)} M}. {m = ${step(start)} mól/L} {· ${formatDecimal(litres, 2)} L} {· ${formatDecimal(molar, 2)} g/mól} {= ${final(start * litres * molar)} g}.`,
   });
 };
 
@@ -123,7 +127,7 @@ const baseItem = (
         : typed < 1e-6
           ? 'Hér er líklega notað [H⁺]. Hvaða jón myndar basinn?'
           : 'Farðu úr pH í pOH, svo í [OH⁻], og settu það inn í Kb-stæðuna.',
-    worked: `{pOH = 14,00 − ${formatDecimal(ph, 2)} = ${formatDecimal(poh, 2)}} og {[OH⁻] = ${formatScientific(x, 3)} M}. {C = x² / Kb + x} {= ${fixed(startOf(x, base.kb))} M}.`,
+    worked: `{pOH = 14,00 − ${formatDecimal(ph, 2)} = ${formatDecimal(poh, 2)}} og {[OH⁻] = ${formatScientific(x, 3)} M}. {C = x² / Kb + x} {= ${final(startOf(x, base.kb))} M}.`,
   });
 };
 

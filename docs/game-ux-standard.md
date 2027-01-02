@@ -378,7 +378,8 @@ a line under the field and uses no try (`EntryAlert`). `Verdict`, `VerdictDetail
 How close a typed number must be stands beside its label (`Vikmörk: ±5 %`). A worked answer under a
 verdict is a `VerdictDetail` headed `Útreikningur`, and each of its lines gives the printed result on
 a calculator: a middle result carries as many figures as the next line needs (`worked-lines.test.ts`
-in Mólhugtakið works every line out from its own text).
+in Mólhugtakið works every line out from its own text). A final answer carries as many figures as its
+data, so one worked from a Ka, a Kb, a Ksp or a pH has two, and its steps three (Siggi, 2027-01-02).
 
 An item that many answers fill (a recipe for an ordered buffer, in Stuðpúðasmíði) is tested by the
 game and not compared with a stored answer. The first wrong verdict says what the test of the

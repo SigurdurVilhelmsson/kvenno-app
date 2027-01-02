@@ -183,9 +183,9 @@ describe('the apply set', () => {
     // so it divides the approximate x; the graded answer stays the exact α.
     const p = APPLY_PROBLEMS.find((q) => q.id === 'apply-klofnun')!;
     const x = solveWeakAcid(p.acid!.ka, p.concentration).hApprox;
-    const shown = ((x / p.concentration) * 100).toFixed(2).replace('.', ',');
+    // Two figures since 2027-01-02, as Ka has (Siggi's ruling).
+    const shown = ((x / p.concentration) * 100).toPrecision(2).replace('.', ',');
     expect(proseText(p.explanation)).toContain(`x / C = ${shown} %`);
-    expect(shown).not.toBe(p.answer.toFixed(2).replace('.', ','));
     expect(p.answer).toBeCloseTo(percentDissociation(p.acid!.ka, p.concentration), 12);
     expect(gradeApply(p, Number(shown.replace(',', '.')))).toBe(true);
   });
