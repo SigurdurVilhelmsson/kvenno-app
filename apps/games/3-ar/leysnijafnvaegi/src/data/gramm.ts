@@ -1,6 +1,6 @@
 import type { NumberItem, PracticeItem } from '@shared/components';
 import { APPENDIX_D3_KSP } from '@shared/data/appendix-d';
-import { formatDecimal, formatScientific } from '@shared/utils';
+import { formatDecimal, formatScientific, stepFigures } from '@shared/utils';
 import { tableMolarMass } from '@shared/utils/labNumbers';
 
 import { type CompoundFormula, kspFromSolubility, molarSolubility } from '../engine/ksp';
@@ -101,6 +101,10 @@ const kspToGrams = (id: string, formula: Named): NumberItem => {
   const s = molarSolubility(salt);
   const m = mass(formula);
   const same = salt.x === 1 && salt.y === 1;
+  const sText = show(
+    s,
+    stepFigures(s, (printed) => printed * m)
+  );
   return item({
     id,
     prompt: `Hver er leysni ${NAMES[formula]}, ${formula}, í g/L?`,
@@ -116,8 +120,8 @@ const kspToGrams = (id: string, formula: Named): NumberItem => {
             ? 'Þriðja rótin er rétt leið. En hvaða stuðull er á undan s³?'
             : 'Taktu tvö skref: fyrst mólarleysnina úr Ksp og svo grömm með mólmassanum.',
     worked: same
-      ? `{Ksp = s²}, svo {s = √Ksp = ${show(s)} M}. {${show(s)} mól/L · ${formatDecimal(m, 2)} g/mól} {= ${show(s * m, 2)} g/L}.`
-      : `{Ksp = 4s³}, svo {s = ∛(Ksp / 4) = ${show(s)} M}. {${show(s)} mól/L · ${formatDecimal(m, 2)} g/mól} {= ${show(s * m, 2)} g/L}.`,
+      ? `{Ksp = s²}, svo {s = √Ksp = ${sText} M}. {${sText} mól/L · ${formatDecimal(m, 2)} g/mól} {= ${show(s * m, 2)} g/L}.`
+      : `{Ksp = 4s³}, svo {s = ∛(Ksp / 4) = ${sText} M}. {${sText} mól/L · ${formatDecimal(m, 2)} g/mól} {= ${show(s * m, 2)} g/L}.`,
   });
 };
 
@@ -126,6 +130,10 @@ const gramsToKsp = (id: string, formula: Named): NumberItem => {
   const m = mass(formula);
   const grams = round(molarSolubility(salt) * m);
   const s = grams / m;
+  const sText = show(
+    s,
+    stepFigures(s, (printed) => kspFromSolubility(printed, salt.x, salt.y))
+  );
   return item({
     id,
     prompt: `Leysni ${NAMES[formula]}, ${formula}, mælist {${show(grams)} g/L}. Hvert er Ksp?`,
@@ -138,7 +146,7 @@ const gramsToKsp = (id: string, formula: Named): NumberItem => {
         : near(typed, s)
           ? 'Þetta er mólarleysnin. Hvernig er Ksp skrifað með s?'
           : 'Breyttu g/L fyrst í mól/L. Skrifaðu svo Ksp-stæðuna með s.',
-    worked: `{s = ${show(grams)} / ${formatDecimal(m, 2)}} {= ${show(s)} M}. {Ksp = s² = ${sci(kspFromSolubility(s, salt.x, salt.y), 2)}}.`,
+    worked: `{s = ${show(grams)} / ${formatDecimal(m, 2)}} {= ${sText} M}. {Ksp = s² = ${sci(kspFromSolubility(s, salt.x, salt.y), 2)}}.`,
   });
 };
 

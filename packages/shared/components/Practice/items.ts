@@ -161,6 +161,9 @@ export const numbersRight = (item: NumberItem, entries: readonly number[]): bool
 /** A field's answer as the game prints it: `5,20`, `−212`, `4,5 × 10¹⁵`. */
 export function fieldAnswer(item: NumberItem, at: number): string {
   const { answer, digits, scientific, prefix = '' } = item.fields[at];
+  // `4,5 × 10⁰` is 4,5: a number between one and ten is printed without its power.
+  const power = Math.floor(Math.log10(Math.abs(answer)));
+  if (scientific && power === 0) return printDecimal(answer, (digits ?? 2) - 1);
   if (scientific) return formatScientific(answer, digits ?? 2);
   const { tolerance = item.tolerance, percent } = item.fields[at];
   const decimals = digits ?? (tolerance > 0 && percent === undefined ? 2 : undefined);

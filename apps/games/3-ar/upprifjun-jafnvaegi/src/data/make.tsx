@@ -15,7 +15,7 @@ import {
   type AnyTask,
 } from '@shared/components/Sections';
 import { APPENDIX_D3_KSP, pKa } from '@shared/data/appendix-d';
-import { formatDecimal, formatScientific } from '@shared/utils';
+import { formatDecimal, formatScientific, stepFigures } from '@shared/utils';
 import { tableMolarMass } from '@shared/utils/labNumbers';
 import type { Slip } from '@shared/utils/labRun';
 
@@ -238,7 +238,10 @@ export function startConcentration(
         : []),
     ],
     general: `Settu ${ion} inn í stæðuna fyrir ${name} og einangraðu styrkinn.`,
-    why: `{${ion} = ${formatScientific(x, 3)} M}. {C = x² / ${name} + x = ${twoFigures(raw).text} M}.`,
+    why: `{${ion} = ${formatScientific(
+      x,
+      stepFigures(x, (printed) => (printed * printed) / p.k + printed)
+    )} M}. {C = x² / ${name} + x = ${twoFigures(raw).text} M}.`,
   });
 }
 
@@ -344,7 +347,10 @@ export function gramsPerLitre(
           ]),
     ],
     general: 'Finndu fyrst mólarleysnina úr Ksp og margfaldaðu svo með mólmassanum.',
-    why: `{s = ${same ? '√Ksp' : '∛(Ksp / 4)'} = ${formatScientific(s, 3)} M}. Margfaldað með mólmassanum fæst {${twoFigures(s * mass).text} g/L}.`,
+    why: `{s = ${same ? '√Ksp' : '∛(Ksp / 4)'} = ${formatScientific(
+      s,
+      stepFigures(s, (printed) => printed * mass)
+    )} M}. Margfaldað með mólmassanum fæst {${twoFigures(s * mass).text} g/L}.`,
   });
 }
 
