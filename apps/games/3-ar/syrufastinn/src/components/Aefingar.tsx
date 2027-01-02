@@ -64,7 +64,7 @@ export function UpphafScreen(props: SectionProps) {
         <>
           <FormulaLine>C = x² / Ka + x</FormulaLine>
           <InfoBox heading="Dæmi" level={3}>
-            <Unbroken text="Í lausn af sýru með {Ka = 1,0 × 10⁻⁵} er pH 3,00. Þá er {x = 1,0 × 10⁻³ M}, {x² / Ka = 0,10 M} og upphafsstyrkurinn {0,101 M}." />
+            <Unbroken text="Í lausn af sýru með {Ka = 1,0 × 10⁻⁵} er pH 3,00. Þá er {x = 1,0 × 10⁻³ M}, {x² / Ka = 0,100 M} og upphafsstyrkurinn {0,100 M + 0,001 M} {≈ 0,10 M}." />
           </InfoBox>
           <InfoBox kind="remember">
             Veikur basi myndar OH⁻. Finndu þá pOH fyrst og notaðu Kb.
