@@ -1,6 +1,6 @@
 import type { NumberItem, PracticeItem } from '@shared/components';
 import { APPENDIX_D2_BASES } from '@shared/data/appendix-d';
-import { formatDecimal, formatScientific } from '@shared/utils';
+import { formatDecimal, formatScientific, stepFigures } from '@shared/utils';
 import { tableMolarMass } from '@shared/utils/labNumbers';
 
 import { WEAK_ACIDS } from './acids';
@@ -22,7 +22,7 @@ const sci = (value: number) => formatScientific(value, 2);
 const decimals = (value: number, figures: number) =>
   Math.max(0, figures - 1 - Math.floor(Math.log10(value) + 1e-9));
 /** A step, to three figures with a trailing zero kept: `0,160`. */
-const step = (value: number) => formatDecimal(value, decimals(value, 3));
+const step = (value: number, figures = 3) => formatDecimal(value, decimals(value, figures));
 /** A final answer, to the two figures Ka and the pH have (Siggi, 2027-01-02): `0,16`. */
 const final = (value: number) => formatDecimal(value, decimals(value, 2));
 /** A field whose answer is printed as the working prints it. */
@@ -63,6 +63,10 @@ const acidItem = (id: string, acidId: string, ph: number): NumberItem => {
   const { nameDative, formula, ka } = acid(acidId);
   const x = fromPh(ph);
   const left = (x * x) / ka;
+  const leftText = step(
+    left,
+    stepFigures(left, (printed) => printed + x)
+  );
   return item({
     id,
     prompt: `pH í lausn af ${nameDative}, ${formula}, mælist ${formatDecimal(ph, 2)}. Hver var upphafsstyrkur sýrunnar?`,
@@ -78,7 +82,7 @@ const acidItem = (id: string, acidId: string, ph: number): NumberItem => {
           : near(typed, (x * x) / ka ** 2) || near(typed, x * x * ka)
             ? 'Skrifaðu Ka-stæðuna og einangraðu [HA]. Hvort er deilt með Ka eða margfaldað?'
             : 'Byrjaðu á [H⁺] og skrifaðu svo ICE-töfluna. Hvað stendur í línunni fyrir jafnvægi?',
-    worked: `{x = ${formatScientific(x, 3)} M}. {[HA] = x² / Ka = ${step(left)} M} við jafnvægi. Í upphafi var líka það sem klofnaði: {${step(left)} + ${formatScientific(x, 3)} = ${final(startOf(x, ka))} M}.`,
+    worked: `{x = ${formatScientific(x, 3)} M}. {[HA] = x² / Ka = ${leftText} M} við jafnvægi. Í upphafi var líka það sem klofnaði: {${leftText} + ${formatScientific(x, 3)} = ${final(startOf(x, ka))} M}.`,
   });
 };
 

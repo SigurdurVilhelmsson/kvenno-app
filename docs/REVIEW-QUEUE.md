@@ -11606,6 +11606,8 @@ figures (`0,12 M`) and printed three (`0,240 M`); the data has three now (`0,120
 - [x] **Ruled 2027-01-02:** "Ka/KSP, round final answer to two, keep three in the steps." A final answer
       worked from a Ka, a Kb, a Ksp or a pH has two figures in Sýrufastinn, Leysnijafnvægi and Upprifjun í
       EFNA3JL05, and the lines before it three. An answer with three figures is still marked right.
+      A step is printed with a fourth figure where three would round to another answer
+      (`stepFigures` in `@shared/utils`; `worked-lines.test.ts` in Sýrufastinn holds both games to it).
 
 ## D. Work that needs no ruling
 

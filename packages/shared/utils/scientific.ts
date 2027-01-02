@@ -52,6 +52,16 @@ function exponentGlyphs(n: number): string {
   return n < 0 ? MINUS + digits : digits;
 }
 
+/**
+ * How many figures a step prints: three, or four where the line after it would otherwise round
+ * to another answer than the one printed. `next` works that answer out from the step's number.
+ * 0,04846 M is 0,048, but a student who reads 0,0485 gets 0,049.
+ */
+export function stepFigures(step: number, next: (step: number) => number, figures = 2): 3 | 4 {
+  const printed = (value: number) => Number(value.toPrecision(figures));
+  return printed(next(Number(step.toPrecision(3)))) === printed(next(step)) ? 3 : 4;
+}
+
 /** A student's answer in scientific notation, as two fields. */
 export interface ScientificEntry {
   /** What they typed for the mantissa, Icelandic comma allowed. */
