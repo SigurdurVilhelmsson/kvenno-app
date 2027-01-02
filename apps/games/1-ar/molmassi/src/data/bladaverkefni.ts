@@ -124,7 +124,7 @@ const compareTask = (given: {
 }): PaperTask => {
   const { symbol, atoms } = given;
   const [a, b] = [given.a, given.b].map((sample) => {
-    const grams = toDecimals(sample.grams, 1);
+    const grams = toFigures(sample.grams);
     const moles = toFigures(grams.value / molarMass(sample.formula).value);
     const held = toFigures(sample.perMolecule * moles.value);
     return {

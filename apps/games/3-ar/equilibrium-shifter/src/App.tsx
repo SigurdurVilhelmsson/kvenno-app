@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react'
 
 import {
   Header,
+  CoreParts,
   ErrorBoundary,
   FadePresence,
   InfoBox,
@@ -9,10 +10,12 @@ import {
   MenuProgress,
   MoreGamesLink,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useProgress, useGameProgress } from '@shared/hooks';
 import { focusTarget, isPhone, revealTop, revealSpan } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { GameScreen } from './components/GameScreen';
 import { Jafnvaegisbekkur } from './components/Jafnvaegisbekkur';
 import { JAFNVAEGISBEKKUR_TITLE, items as labItems } from './data/jafnvaegisbekkur';
@@ -41,15 +44,18 @@ const LEARNING_KEY = 'equilibrium-shifter-laerdomshamur';
 const LAB_KEY = 'equilibrium-shifter-tilraun';
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS = ['menu', 'aefing', 'keppni', 'tilraun'] as const;
+const SCREENS = ['menu', 'aefing', 'keppni', 'tilraun', 'blad'] as const;
 /** What stands on the page: a run in either mode is one kind of screen. */
-type Screen = 'menu' | 'game' | 'tilraun';
+type Screen = 'menu' | 'game' | 'tilraun' | 'blad';
 
 /** What opened the screen that is being left, so focus can return to it on the menu. */
-type Opener = 'learning' | 'challenge' | 'tilraun';
+type Opener = 'learning' | 'challenge' | 'tilraun' | 'blad';
 
 /** Keppnishamur opens after this many counted right answers in Æfingahamur. */
 const CHALLENGE_UNLOCK_THRESHOLD = 5;
+
+/** The core parts in EFNA3JL05, which Siggi approved on 2027-01-01. */
+const CORE = ['Æfingahamur'];
 
 /**
  * Hliðrun jafnvægis: the menu, the two modes it opens and the class's lab. A run in either
@@ -153,6 +159,7 @@ function App() {
         learning: learningCardRef.current,
         challenge: challengeStartRef.current,
         tilraun: labCardRef.current,
+        blad: menuTopRef.current?.querySelector<HTMLElement>('[data-level-card="blad"]') ?? null,
       }[openerRef.current];
       revealSpan(opener);
       focusTarget(opener);
@@ -173,6 +180,9 @@ function App() {
   const labRoot = useCallback((el: HTMLDivElement | null) => {
     labTopRef.current = el;
     if (el) screenShownRef.current('tilraun');
+  }, []);
+  const bladRoot = useCallback((el: HTMLDivElement | null) => {
+    if (el) screenShownRef.current('blad');
   }, []);
 
   // Off a phone the page moves on a screen swap exactly as it always did: after the old
@@ -206,6 +216,11 @@ function App() {
     openerRef.current = 'tilraun';
     setRunId((n) => n + 1);
     setPlace('tilraun');
+  };
+
+  const startBlad = () => {
+    openerRef.current = 'blad';
+    setPlace('blad');
   };
 
   const goToMenu = () => setPlace('menu');
@@ -255,29 +270,32 @@ function App() {
           </p>
         </InfoBox>
 
-        <div className="space-y-4 phone:space-y-3">
-          {/* The class sees the shifts in its own lab before it is asked to predict them. */}
-          <MenuCard
-            ref={labCardRef}
-            tone="tilraun"
-            title={JAFNVAEGISBEKKUR_TITLE}
-            subtitle="Verkleg æfing: Jafnvægi í efnahvörfum"
-            description="Æfðu þig fyrir tilraunina: járn(III)jónir, Fe³⁺, og þíósýanatjónir, SCN⁻, í fimm tilraunaglösum. Spáðu fyrir um litinn í hverju glasi og skýrðu hann með Q og K."
-            result={labResult}
-            data-menu-card="jafnvaegisbekkur"
-            onClick={startLab}
-          />
-          <MenuCard
-            ref={learningCardRef}
-            tone={1}
-            icon="📚"
-            title="Æfingahamur"
-            subtitle="Engin tímamörk og vísbendingar í boði"
-            description="Tíu spurningar. Þú velur álagið og segir hvert jafnvægið hliðrast. Á eftir sérðu hvað verður um Q, K og efnin í kerfinu."
-            result={learningResult}
-            onClick={() => startGame('learning')}
-          />
-        </div>
+        <CoreParts titles={CORE}>
+          <div className="space-y-4 phone:space-y-3">
+            {/* The class sees the shifts in its own lab before it is asked to predict them. */}
+            <MenuCard
+              ref={labCardRef}
+              tone="tilraun"
+              title={JAFNVAEGISBEKKUR_TITLE}
+              subtitle="Verkleg æfing: Jafnvægi í efnahvörfum"
+              description="Æfðu þig fyrir tilraunina: járn(III)jónir, Fe³⁺, og þíósýanatjónir, SCN⁻, í fimm tilraunaglösum. Spáðu fyrir um litinn í hverju glasi og skýrðu hann með Q og K."
+              result={labResult}
+              data-menu-card="jafnvaegisbekkur"
+              onClick={startLab}
+            />
+            <MenuCard
+              ref={learningCardRef}
+              tone={1}
+              icon="📚"
+              title="Æfingahamur"
+              subtitle="Engin tímamörk og vísbendingar í boði"
+              description="Tíu spurningar. Þú velur álagið og segir hvert jafnvægið hliðrast. Á eftir sérðu hvað verður um Q, K og efnin í kerfinu."
+              result={learningResult}
+              onClick={() => startGame('learning')}
+            />
+            <PaperCard onClick={startBlad} />
+          </div>
+        </CoreParts>
 
         {/* Keppnishamur: timed and scored, the one place points live (decision 1 (b)). It
             opens after five counted right answers in Æfingahamur (decision 101 (a)). */}
@@ -394,6 +412,11 @@ function App() {
               onChallengeComplete={recordChallenge}
               rootRef={gameRoot}
             />
+          </FadePresence>
+          <FadePresence show={screen === 'blad'} exitDuration={SCREEN_FADE_MS}>
+            <div ref={bladRoot}>
+              <BladScreen onBack={goToMenu} />
+            </div>
           </FadePresence>
           <FadePresence show={screen === 'tilraun'} exitDuration={SCREEN_FADE_MS}>
             <div ref={labRoot}>

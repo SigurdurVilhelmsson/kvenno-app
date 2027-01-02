@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -8,12 +9,14 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 // Import Level components
 import { Accuracy } from './components/Accuracy';
+import { BladScreen } from './components/BladScreen';
 import { KvardarScreen } from './components/KvardarScreen';
 import { Level0SigFigs } from './components/Level0SigFigs';
 import { Level1Conceptual } from './components/Level1Conceptual';
@@ -54,6 +57,7 @@ type CountedSection =
 /** Every screen: the menu, and the sections by the names their addresses carry. */
 const SCREENS = [
   'menu',
+  'blad',
   'kvardar',
   'level1',
   'level0',
@@ -63,8 +67,11 @@ const SCREENS = [
   'temperature',
   'accuracy',
   'maelibekkur',
-] as const satisfies readonly ('menu' | 'kvardar' | 'level1' | CountedSection)[];
+] as const satisfies readonly ('menu' | 'blad' | 'kvardar' | 'level1' | CountedSection)[];
 type Screen = (typeof SCREENS)[number];
+
+/** The core parts in EFNA2AT02, which Siggi approved on 2027-01-01. */
+const CORE = ['1. Umreiknistuðlar', '2. Stuðlar í keðju', 'Markverðir stafir'];
 
 /**
  * Main application component for Dimensional Analysis Game
@@ -165,116 +172,120 @@ function App() {
               the opening, the parts with the practices that belong to them, then the experiment. */}
           {screen === 'menu' && (
             <div className="max-w-2xl mx-auto">
-              <div className="space-y-4 phone:space-y-3">
-                {/* The opening: where a conversion factor comes from (review-queue C76). */}
-                <MenuCard
-                  tone="kanna"
-                  data-level-card="kvardar"
-                  onClick={() => setScreen('kvardar')}
-                  title={KVARDAR_TITLE}
-                  description={KVARDAR_CARD}
-                  result={progress.kvardarCompleted ? resultLabel() : null}
-                />
-                <MenuCard
-                  tone={1}
-                  icon="💡"
-                  data-level-card={1}
-                  onClick={() => setScreen('level1')}
-                  title="1. Umreiknistuðlar"
-                  description="Sjáðu hvernig einingar styttast út – engir útreikningar"
-                  result={completedLevels.includes(1) ? resultLabel() : null}
-                />
-                {/* Beside part 1, whose factor it uses, and before the levels that calculate. */}
-                <MenuCard
-                  tone="aefing"
-                  icon="⚖️"
-                  data-level-card="staerd"
-                  onClick={() => setScreen('staerd')}
-                  title={STAERD_TITLE}
-                  description={STAERD_CARD}
-                  result={
-                    progress.staerdTotal !== undefined
-                      ? resultLabel(progress.staerdCorrect ?? 0, progress.staerdTotal)
-                      : null
-                  }
-                />
-                <MenuCard
-                  tone={2}
-                  icon="🔗"
-                  data-level-card={2}
-                  onClick={() => setScreen('level2')}
-                  title="2. Stuðlar í keðju"
-                  description="Raðaðu umreiknistuðlum í keðju"
-                  result={levelResult(2)}
-                />
-                {/* What a measurement is worth and how it is written, before part 3 calculates with
+              <CoreParts titles={CORE}>
+                <div className="space-y-4 phone:space-y-3">
+                  {/* The opening: where a conversion factor comes from (review-queue C76). */}
+                  <MenuCard
+                    tone="kanna"
+                    data-level-card="kvardar"
+                    onClick={() => setScreen('kvardar')}
+                    title={KVARDAR_TITLE}
+                    description={KVARDAR_CARD}
+                    result={progress.kvardarCompleted ? resultLabel() : null}
+                  />
+                  <MenuCard
+                    tone={1}
+                    icon="💡"
+                    data-level-card={1}
+                    onClick={() => setScreen('level1')}
+                    title="1. Umreiknistuðlar"
+                    description="Sjáðu hvernig einingar styttast út – engir útreikningar"
+                    result={completedLevels.includes(1) ? resultLabel() : null}
+                  />
+                  {/* Beside part 1, whose factor it uses, and before the levels that calculate. */}
+                  <MenuCard
+                    tone="aefing"
+                    icon="⚖️"
+                    data-level-card="staerd"
+                    onClick={() => setScreen('staerd')}
+                    title={STAERD_TITLE}
+                    description={STAERD_CARD}
+                    result={
+                      progress.staerdTotal !== undefined
+                        ? resultLabel(progress.staerdCorrect ?? 0, progress.staerdTotal)
+                        : null
+                    }
+                  />
+                  <MenuCard
+                    tone={2}
+                    icon="🔗"
+                    data-level-card={2}
+                    onClick={() => setScreen('level2')}
+                    title="2. Stuðlar í keðju"
+                    description="Raðaðu umreiknistuðlum í keðju"
+                    result={levelResult(2)}
+                  />
+                  {/* What a measurement is worth and how it is written, before part 3 calculates with
                     measured numbers. */}
-                <MenuCard
-                  tone="aefing"
-                  icon="🎯"
-                  data-level-card="accuracy"
-                  onClick={() => setScreen('accuracy')}
-                  title="Hittni og nákvæmni"
-                  description="Rétt gildi eða endurteknar mælingar?"
-                  result={
-                    progress.accuracyTotal !== undefined
-                      ? resultLabel(progress.accuracyCorrect ?? 0, progress.accuracyTotal)
-                      : null
-                  }
-                />
-                {/* Markverðir stafir — significant figures. Siggi's ruling 2026-09-19: this
+                  <MenuCard
+                    tone="aefing"
+                    icon="🎯"
+                    data-level-card="accuracy"
+                    onClick={() => setScreen('accuracy')}
+                    title="Hittni og nákvæmni"
+                    description="Rétt gildi eða endurteknar mælingar?"
+                    result={
+                      progress.accuracyTotal !== undefined
+                        ? resultLabel(progress.accuracyCorrect ?? 0, progress.accuracyTotal)
+                        : null
+                    }
+                  />
+                  {/* Markverðir stafir — significant figures. Siggi's ruling 2026-09-19: this
                     lives inside Einingagreining, not in its own game. It comes
                     before part 3, which marks students on it. */}
-                <MenuCard
-                  tone="aefing"
-                  icon="🔢"
-                  data-level-card={0}
-                  onClick={() => setScreen('level0')}
-                  title="Markverðir stafir"
-                  description="Hversu nákvæm er mælingin og hvernig skrifarðu það niður?"
-                  result={levelResult(0)}
-                />
-                <MenuCard
-                  tone={3}
-                  icon="🧮"
-                  data-level-card={3}
-                  onClick={() => setScreen('level3')}
-                  title="3. Lengri dæmi og villuleit"
-                  description="Finndu villur, veldu stystu leiðina og reiknaðu í fleiri skrefum"
-                  result={levelResult(3)}
-                />
+                  <MenuCard
+                    tone="aefing"
+                    icon="🔢"
+                    data-level-card={0}
+                    onClick={() => setScreen('level0')}
+                    title="Markverðir stafir"
+                    description="Hversu nákvæm er mælingin og hvernig skrifarðu það niður?"
+                    result={levelResult(0)}
+                  />
+                  <MenuCard
+                    tone={3}
+                    icon="🧮"
+                    data-level-card={3}
+                    onClick={() => setScreen('level3')}
+                    title="3. Lengri dæmi og villuleit"
+                    description="Finndu villur, veldu stystu leiðina og reiknaðu í fleiri skrefum"
+                    result={levelResult(3)}
+                  />
 
-                {/* A practice, not a part (year-1 plan item 14):
+                  {/* A practice, not a part (year-1 plan item 14):
                     temperature is the one conversion that is not a factor. */}
-                <MenuCard
-                  tone="aefing"
-                  icon="🧊"
-                  data-level-card="temperature"
-                  onClick={() => setScreen('temperature')}
-                  title="Hitastig"
-                  description="Umreikningur milli °C, K og °F"
-                  result={
-                    progress.temperatureTotal !== undefined
-                      ? resultLabel(progress.temperatureCorrect ?? 0, progress.temperatureTotal)
-                      : null
-                  }
-                />
+                  <MenuCard
+                    tone="aefing"
+                    icon="🧊"
+                    data-level-card="temperature"
+                    onClick={() => setScreen('temperature')}
+                    title="Hitastig"
+                    description="Umreikningur milli °C, K og °F"
+                    result={
+                      progress.temperatureTotal !== undefined
+                        ? resultLabel(progress.temperatureCorrect ?? 0, progress.temperatureTotal)
+                        : null
+                    }
+                  />
 
-                {/* The bench for the class lab Tilraun 1 — Eðlismassi (spring course). */}
-                <MenuCard
-                  tone="tilraun"
-                  data-level-card="maelibekkur"
-                  onClick={() => setScreen('maelibekkur')}
-                  title={MAELIBEKKUR_TITLE}
-                  subtitle="Tilraun 1: Eðlismassi"
-                  description="Æfðu þig fyrir tilraunina: lestu af mæliglasi, mettu óvissu mælitækjanna og reiknaðu eðlismassa vatns, áls, kopars og blýs."
-                  result={
-                    progress.maelibekkurTotal !== undefined
-                      ? resultLabel(progress.maelibekkurCorrect ?? 0, progress.maelibekkurTotal)
-                      : null
-                  }
-                />
-              </div>
+                  <PaperCard onClick={() => setScreen('blad')} />
+
+                  {/* The bench for the class lab Tilraun 1 — Eðlismassi (spring course). */}
+                  <MenuCard
+                    tone="tilraun"
+                    data-level-card="maelibekkur"
+                    onClick={() => setScreen('maelibekkur')}
+                    title={MAELIBEKKUR_TITLE}
+                    subtitle="Tilraun 1: Eðlismassi"
+                    description="Æfðu þig fyrir tilraunina: lestu af mæliglasi, mettu óvissu mælitækjanna og reiknaðu eðlismassa vatns, áls, kopars og blýs."
+                    result={
+                      progress.maelibekkurTotal !== undefined
+                        ? resultLabel(progress.maelibekkurCorrect ?? 0, progress.maelibekkurTotal)
+                        : null
+                    }
+                  />
+                </div>
+              </CoreParts>
 
               {/* Why this matters + curriculum position */}
               <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
@@ -346,6 +357,8 @@ function App() {
               onBack={() => setScreen('menu')}
             />
           )}
+          {screen === 'blad' && <BladScreen onBack={() => setScreen('menu')} />}
+
           {screen === 'temperature' && (
             <Temperature
               onComplete={(correct, total) => recordCount('temperature', correct, total)}

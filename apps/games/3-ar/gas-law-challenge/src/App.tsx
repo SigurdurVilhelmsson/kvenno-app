@@ -5,6 +5,7 @@ import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { focusTarget, revealSpan, revealTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { Blodrubekkur } from './components/Blodrubekkur';
 import { BlondurScreen } from './components/BlondurScreen';
 import { GameScreen } from './components/GameScreen';
@@ -17,7 +18,7 @@ import { GasLawProgress, GameMode } from './types';
 
 const DEFAULT_PROGRESS: GasLawProgress = {};
 
-type Section = 'kanna' | 'naermynd' | 'blondur' | 'magnesiumbekkur' | 'blodrubekkur';
+type Section = 'blad' | 'kanna' | 'naermynd' | 'blondur' | 'magnesiumbekkur' | 'blodrubekkur';
 type Screen = 'menu' | 'game' | Section;
 
 /** A level in a mode, by the name its address carries. */
@@ -31,6 +32,7 @@ const RUNS: readonly { mode: GameMode; level: Level }[] = ([1, 2, 3] as const).f
 type Place = 'menu' | Section | Run;
 const PLACES: readonly Place[] = [
   'menu',
+  'blad',
   'kanna',
   'naermynd',
   'blondur',
@@ -75,7 +77,7 @@ function App() {
   };
 
   const open = (which: Section) => {
-    setOpener(`[data-menu-card="${which}"]`);
+    setOpener(which === 'blad' ? '[data-level-card="blad"]' : `[data-menu-card="${which}"]`);
     setPlace(which);
   };
 
@@ -186,6 +188,7 @@ function App() {
           onKanna={() => open('kanna')}
           onNaermynd={() => open('naermynd')}
           onBlondur={() => open('blondur')}
+          onBlad={() => open('blad')}
           onMagnesiumbekkur={() => open('magnesiumbekkur')}
           onBlodrubekkur={() => open('blodrubekkur')}
           rootRef={menuRoot}
@@ -199,6 +202,11 @@ function App() {
       </FadePresence>
       <FadePresence show={screen === 'blondur'} exitDuration={200}>
         <BlondurScreen onBack={toMenu} onComplete={recordBlondur} />
+      </FadePresence>
+      <FadePresence show={screen === 'blad'} exitDuration={200}>
+        <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:p-3">
+          <BladScreen onBack={toMenu} />
+        </div>
       </FadePresence>
       <FadePresence show={screen === 'magnesiumbekkur'} exitDuration={200}>
         <Magnesiumbekkur onBack={toMenu} onComplete={recordMagnesiumbekkur} />

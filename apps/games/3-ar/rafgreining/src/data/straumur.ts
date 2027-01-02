@@ -110,7 +110,7 @@ export const STRAUMUR_ITEMS: readonly PracticeItem[] = [
       const electrons = molesOfElectrons(coulombs);
       return {
         prompt: `Hve mikið af ${dative} sest á katóðuna?`,
-        given: `Í lausninni er ${metal}³⁺ og straumurinn er {${amps},0 A} í {${time} mínútur}. ${F_GIVEN}, ${gmol(metal)}.`,
+        given: `Í lausninni er ${metal}³⁺ og straumurinn er {${amps},00 A} í {${time},0 mínútur}. ${F_GIVEN}, ${gmol(metal)}.`,
         hint: 'Farðu eftir keðjunni: hleðsla, mól af rafeindum, mól af málmi, grömm.',
         tolerance: 0,
         fields: [{ label: 'm', unit: 'g', answer, percent: 2, digits: 2 }],
@@ -122,7 +122,7 @@ export const STRAUMUR_ITEMS: readonly PracticeItem[] = [
               : near(typed, answer / 60)
                 ? 'Tíminn á að vera í sekúndum.'
                 : `Reiknaðu skref fyrir skref: hleðslu, mól af rafeindum, mól af ${dative} og loks grömm.`,
-        worked: `Hleðslan er {${amps},0 · ${minutes(time)} = ${whole(coulombs)} C} eða {${figures(electrons)} mól} af rafeindum. ${name} er þriðjungur af því, {${figures(electrons / z)} mól}, sem er {${printDecimal(answer, 2)} g}.`,
+        worked: `Hleðslan er {${amps},00 · ${minutes(time)} = ${whole(coulombs)} C} eða {${figures(electrons)} mól} af rafeindum. ${name} er þriðjungur af því, {${figures(electrons / z)} mól}, sem er {${printDecimal(answer, 2)} g}.`,
       };
     }
   ),
@@ -300,7 +300,7 @@ export const STRAUMUR_ITEMS: readonly PracticeItem[] = [
       const answer = (got / most) * 100;
       return {
         prompt: `Hve stór hluti rafeindanna fór í að mynda ${make}?`,
-        given: `Straumurinn var {${printDecimal(amps, 1)} A} í {1,00 klukkustund} og {${printDecimal(got, 1)} g} af ${dative} settust á katóðuna úr lausn með ${metal}²⁺. Einnig sáust loftbólur þar. ${F_GIVEN}, ${gmol(metal)}.`,
+        given: `Straumurinn var {${figures(amps)} A} í {1,00 klukkustund} og {${figures(got)} g} af ${dative} settust á katóðuna úr lausn með ${metal}²⁺. Einnig sáust loftbólur þar. ${F_GIVEN}, ${gmol(metal)}.`,
         hint: full,
         tolerance: 0,
         fields: [{ label: 'Hluti', unit: '%', answer, percent: 2, digits: 0 }],
@@ -312,7 +312,7 @@ export const STRAUMUR_ITEMS: readonly PracticeItem[] = [
               : near(typed, 1e4 / answer)
                 ? 'Þetta er meira en 100 %. Hvort á massinn sem fékkst að vera í teljara eða nefnara?'
                 : 'Reiknaðu fyrst mesta massa sem hleðslan getur gefið og berðu massann sem fékkst saman við hann.',
-        worked: `Hleðslan hefði mest gefið {${printDecimal(most, 2)} g}, og {${printDecimal(got, 1)} / ${printDecimal(most, 2)} = ${printDecimal(answer / 100, 2)}}. Hinar rafeindirnar mynduðu vetni úr vatninu.`,
+        worked: `Hleðslan hefði mest gefið {${printDecimal(most, 2)} g}, og {${figures(got)} / ${printDecimal(most, 2)} = ${printDecimal(answer / 100, 2)}}. Hinar rafeindirnar mynduðu vetni úr vatninu.`,
       };
     }
   ),

@@ -98,7 +98,7 @@ const diluteTask = (given: {
     id: given.id,
     heading: 'Þynntu stofnlausn',
     task: [
-      `Þú átt ${stock.text} M stofnlausn af ${formula} og þarft ${total} mL af ${wanted.text} M lausn.`,
+      `Þú átt ${stock.text} M stofnlausn af ${formula} og þarft ${toFigures(total).text} mL af ${wanted.text} M lausn.`,
     ],
     parts: [
       'Hve marga mL af stofnlausninni þarftu?',
@@ -106,7 +106,7 @@ const diluteTask = (given: {
     ],
     solution: [
       'a) {M₁V₁ = M₂V₂}',
-      `{V₁ = ${wanted.text} M × ${total} mL / ${stock.text} M} {= ${take.text} mL}`,
+      `{V₁ = ${wanted.text} M × ${toFigures(total).text} mL / ${stock.text} M} {= ${take.text} mL}`,
       'b) Aðeins vatni er bætt við. Allt saltið sem var í stofnlausninni er enn í flöskunni, svo mólin eru jafn mörg. Þau eru nú í stærra rúmmáli og þess vegna eru færri mól í hverjum lítra.',
     ],
     checks: [

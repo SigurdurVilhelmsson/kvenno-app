@@ -20,7 +20,7 @@ const BY_HAND: Record<string, string> = {
   'spenna-al-cu': '2,00 V',
   'spenna-mg-ni': '2,11 V',
   'dg-zn-cu': '−212 kJ',
-  'dg-al-zn': '−521 kJ',
+  'dg-al-fe': '−700 kJ',
   'dg-ni-ag': '−205 kJ',
   'nernst-zn-cu': '1,01 V',
   'nernst-fe-sn': '0,369 V',

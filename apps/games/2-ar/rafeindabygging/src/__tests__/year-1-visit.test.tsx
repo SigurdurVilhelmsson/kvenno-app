@@ -7,6 +7,7 @@ import { GILDI_TITLE } from '../components/GildiScreen';
 import { LEVEL1_TITLE } from '../components/Level1';
 import { LEVEL2_TITLE } from '../components/Level2';
 import { LEVEL3_TITLE } from '../components/Level3';
+import { PAPER_TASKS_YEAR_1 } from '../data/bladaverkefni';
 import { BLOKKIR_TITLE } from '../data/blokkir';
 import { SVIGRUM_TITLE } from '../data/svigrum';
 
@@ -45,6 +46,20 @@ const note = (container: HTMLElement) => container.querySelector('[data-course-s
 describe('Rafeindabygging opened from the Year 1 list', () => {
   it('leads back to the Year 1 list from the header and from the visible link', () => {
     expect(links(open('?ar=1'))).toEqual(['/efnafraedi/1-ar/games/', '/efnafraedi/1-ar/games/']);
+  });
+
+  it('poses a paper task on configurations in place of the one on quantum numbers', () => {
+    const firstTask = (container: HTMLElement) => {
+      fireEvent.click(container.querySelector('[data-level-card="blad"]')!);
+      return [...container.querySelectorAll('h2')].map((h) => h.textContent).join();
+    };
+    expect(firstTask(open('?ar=1'))).toContain('Full rafeindaskipan og þéttað form');
+    cleanup();
+    sessionStorage.clear();
+    expect(firstTask(open(''))).toContain('Rafeindirnar í fosfór');
+    const text = JSON.stringify(PAPER_TASKS_YEAR_1);
+    expect(text).not.toMatch(/skammtatal|skammtatöl/);
+    expect(text).toContain('[Ar] 4s² 3d¹⁰ 4p³');
   });
 
   it('names the sections the first-year course uses, as their cards name them', () => {

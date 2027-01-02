@@ -35,7 +35,7 @@ const SECTIONS: readonly SectionCard[] = [
     tone: 'aefing',
     icon: '🔋',
     title: ELECTRO_TITLE,
-    description: 'Stilling, galvaníker, Nernst, tæring og rafgreining. Dæmin eru 10.',
+    description: 'Stilling, galvaníker, Nernst, tæring, rafhlöður og rafgreining. Dæmin eru 11.',
     Section: (props: SectionProps) => (
       <ReviewSection {...props} title={ELECTRO_TITLE} topics={ELECTRO_TOPICS} />
     ),

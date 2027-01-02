@@ -9,8 +9,11 @@ content/lab-reports/
 ├── skyrsla.yaml            the report standard: every lab's report is read against it
 └── tilraunir/
     ├── orka.yaml           one sheet per lab: what that lab adds to the standard
+    ├── hradi.yaml
+    ├── oxun-afoxun.yaml
     ├── jafnvaegi.yaml
-    └── hlutleysing-syru.yaml
+    ├── hlutleysing-syru.yaml
+    └── titrun-ediksyru.yaml
 ```
 
 After any edit:

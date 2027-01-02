@@ -128,11 +128,11 @@ with their own position (`1/2`), marked, never counted, and lead back to the sam
 | Lífræn nafnagift     | eter, amín, amíð and cis and trans, after part 3's `N af 11 rétt`                                                                                             |
 | Hvarfhraði           | the cards Nærmynd (half-life) and Heildað hraðalögmál (ruled 2026-12-30; Arrheniusarjafnan is taught)                                                         |
 
-| Game              | Marked `Ítarefni` (ruled 2026-12-23, EFNA3JL05)                               |
-| ----------------- | ----------------------------------------------------------------------------- |
-| pH Títrun         | the two problems on fjölvirkar sýrur, after part 3's `N af 9 rétt`            |
-| Leysnijafnvægi    | the two orders of precipitation, after part 3's `N af 6 rétt`; Nærmynd's Mohr |
-| Hliðrun jafnvægis | the numbers on how far K moves with temperature, in the numbers panel         |
+| Game              | Marked `Ítarefni` (ruled 2026-12-23, EFNA3JL05)                                                    |
+| ----------------- | -------------------------------------------------------------------------------------------------- |
+| pH Títrun         | the two problems on fjölvirkar sýrur, after part 3's `N af 9 rétt`                                 |
+| Leysnijafnvægi    | part 3 (ruled 2027-01-01), and its two orders of precipitation after `N af 6 rétt`; Nærmynd's Mohr |
+| Hliðrun jafnvægis | the numbers on how far K moves with temperature, in the numbers panel                              |
 
 One game stands on two years' lists, and there the course decides: `Rafeindabygging` opened from
 Year 1's list (`?ar=1`) marks Cr and Cu in part 3, which EFNA2AT02 leaves out, and asks them after
@@ -767,8 +767,10 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `1-ar/dimensional-analysis` | Aligned: menu, Tveir kvarðar (where a conversion factor comes from), three parts, Stærri eða minni tala?, Hittni og nákvæmni, Markverðir stafir, Hitastig, Mælitilraunin. |
 | `1-ar/einingakedjan`        | Aligned: menu, Kanna, three parts, Flæðiritið (the route from unit to unit before the numbers), Keðjur með mólstyrk and one more set opened by its address, Getur svarið staðist?. |
 | `1-ar/lotukerfid`           | Aligned: menu, Atómsmiðjan (an atom changed one particle at a time), Smíðað eftir pöntun, Mynstrið (the table built by the student), three parts, Frumefnatilraunin (class lab). |
-| `1-ar/nafnakerfid`          | Aligned: menu, Jónapúsl (ions fitted together), three parts, Frá nafni til formúlu. |
+| `1-ar/nafnakerfid`          | Aligned: menu, Jónapúsl (ions fitted together), three parts, Frá nafni til formúlu, Jónaefni eða sameindaefni?, Ensk heiti, Frá sameindaformúlu til reynsluformúlu. |
 | `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), three parts, Hvar eru flest atóm?. |
+| `1-ar/upprifjun-efni` | The mixed review for EFNA2AT02: three sets on the shared `ReviewSection`. |
+| `3-ar/upprifjun-jafnvaegi` | The mixed review for EFNA3JL05: two sets on the shared `ReviewSection`. |
 | `1-ar/upprifjun-mol`        | Aligned from the start (2026-12-30): two mixed practices for EFNA2MH03's exams, one item of each topic in a new order, with links to what was missed. |
 | `2-ar/hess-law`             | Aligned: menu, Kanna, Varmamælingar, three parts, Frá grömmum í kJ, Tengjaorka, the two benches. |
 | `2-ar/organic-nomenclature` | Aligned: menu, three parts, Byggja sameindir, Lengsta keðjan, six drawn naming practices, four for EFNA3LÍ05. |
@@ -782,10 +784,10 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `3-ar/gas-law-challenge`    | Aligned: menu, Kanna (the laws from the student's own readings), Nærmynd, four parts, the first three in Keppnishamur too, Magnesíumtilraunin and Blöðrutilraunin (class labs). |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna (a search for the constant), Nærmynd, three parts (part 2 has four tasks and one count). |
 | `3-ar/equilibrium-shifter`  | Aligned: menu, Jafnvægistilraunin (class lab), Æfingahamur and Keppnishamur, each a run of ten. |
-| `3-ar/syrufastinn`          | Aligned: menu, the practice Sýrur, basar og pH, Kanna, Nærmynd, three parts (part 2 asks x, then pH). |
+| `3-ar/syrufastinn`          | Aligned: menu, the practice Sýrur, basar og pH, Kanna, Nærmynd, three parts (part 2 asks x, then pH), Raðaðu sýrum eftir Ka, Frá pH til upphafsstyrks. |
 | `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, three parts (the first a page to try on, the others in steps), two practices. |
 | `3-ar/ph-titration`          | Aligned: menu, Teiknaðu ferilinn, Nærmynd, three parts (the second a lab bench), Ediksýrutilraunin (class lab). |
-| `3-ar/leysnijafnvaegi`       | Aligned: menu, Hvenær myndast botnfall?, Hve mikið leysist?, Nærmynd, three parts. |
+| `3-ar/leysnijafnvaegi`       | Aligned: menu, Hvenær myndast botnfall?, Hve mikið leysist?, Nærmynd, three parts (the third `Ítarefni`), Leysni í g/L og Ksp úr pH. |
 | `3-ar/lotubundnir-eiginleikar` | Aligned from the start (2026-12-28): menu, Kanna (a search for the number that follows the size of atoms), 1. Virk kjarnhleðsla, 2. Regla Slaters, 3. Línurit frá Li til Ar (points placed, lines told apart), 4. Stærð atóma og jóna, 5. Jónunarorka og rafeindasækni, 6. Málmar, málmleysingjar og oxíð, Óþekkt frumefni (an element found on the periodic table), Ljós frá örvuðum rafeindum (uncounted). |
 | `3-ar/galvaniker` | Aligned from the start (2026-12-28): menu, Kanna (two voltages add up to a third, and the zero may stand anywhere), 1. Kerið, 2. Kerritun (a cell written on one line from pieces), 3. Oxarar og afoxarar, 4. Kerspenna, ΔG° og K, Hvenær stöðvast kerið? (a styrksker diluted until its rule shows, uncounted), 5. Nernst-jafnan, 6. Tæring, 7. Rafhlöður og efnarafalar, Hvað er að kerinu? (seven cells with a fault). |
 | `3-ar/rafgreining` | Aligned from the start (2026-12-28): menu, Kanna (a power supply raised until the electrons turn, then molten salt against salt water), 1. Rafkerið, 2. Vatnslausnir (what reacts, read from a table of E°), Hvað ræður massanum? (a spoon silvered until two ways give the same mass, uncounted), 3. Frá straumi til massa, 4. Rafhúðun og ál. |

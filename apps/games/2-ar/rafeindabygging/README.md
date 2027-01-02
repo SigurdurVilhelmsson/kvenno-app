@@ -419,6 +419,9 @@ of quantum numbers are possible, and why calcium forms Ca²⁺. Nothing is count
 The screen is shared (`@shared/components/PaperTasks`). None of it comes from a class test. `paper-
 tasks.test.tsx` plays the section and works out every sum again.
 
+Opened from the Year 1 list (`?ar=1`) the section poses `PAPER_TASKS_YEAR_1` instead, for EFNA2AT02, and the
+menu marks that course's core parts (2027-01-01).
+
 ## Open
 
 - **Energy ordering has little practice.** Why 4s fills before 3d is a teaching panel in part 2;

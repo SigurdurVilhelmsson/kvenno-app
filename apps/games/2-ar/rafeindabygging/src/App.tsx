@@ -115,8 +115,9 @@ export const YEAR_1_LEVEL3 = 'Notaðu þéttað form rafeindaskipanar.';
 const SECTION_PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2';
 
-/** The core parts in EFNA2EH05, and in EFNA3RL05 when the Year 3 list opened the game. */
+/** The core parts in EFNA2EH05, and in EFNA2AT02 or EFNA3RL05 when their lists opened the game. */
 const CORE = ['1. Skammtatölur', '2. Rafeindaskipan', 'Jónir og eðalgös'];
+const CORE_YEAR_1 = ['2. Rafeindaskipan', 'Gildisrafeindir og jónir'];
 const CORE_YEAR_3 = ['Blokkir lotukerfisins'];
 
 function App() {
@@ -174,7 +175,7 @@ function App() {
     return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
   };
 
-  if (activeLevel === 'blad') return <BladScreen onBack={toMenu} />;
+  if (activeLevel === 'blad') return <BladScreen year1={fromYear1} onBack={toMenu} />;
   if (activeLevel === 'kanna') {
     return (
       <main className={SECTION_PAGE}>
@@ -302,7 +303,7 @@ function App() {
             </p>
           )}
 
-          <CoreParts titles={fromYear1 ? [] : from ? CORE_YEAR_3 : CORE}>
+          <CoreParts titles={fromYear1 ? CORE_YEAR_1 : from ? CORE_YEAR_3 : CORE}>
             <div className="space-y-4 phone:space-y-3">
               {/* Kanna: what ionisation energies show of shells and subshells, before part 1 names
                 the quantum numbers. Nothing in it is counted. */}

@@ -73,7 +73,7 @@ function massTask({
   const electrons = toFigures(q / F);
   const moles = toFigures(electrons.value / n);
   const grams = toFigures(moles.value * molarMass(metal));
-  const current = formatDecimal(amps, 2);
+  const current = toFigures(amps).text;
   return {
     id,
     heading: 'Frá straumi til massa',
@@ -120,8 +120,8 @@ function timeTask({
   const q = Number((electrons.value * F).toPrecision(3));
   const seconds = Number((q / amps).toPrecision(3));
   const minutes = toFigures(seconds / 60);
-  const current = formatDecimal(amps, 2);
-  const mass = formatDecimal(grams, 2);
+  const current = toFigures(amps).text;
+  const mass = toFigures(grams).text;
   return {
     id,
     heading: 'Hve lengi þarf straumurinn að renna?',

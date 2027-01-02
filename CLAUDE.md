@@ -16,10 +16,10 @@ kvenno-app/
 │   ├── landing/          # Front page + chemistry page and year pages (React SPA)
 │   ├── islenskubraut/    # Icelandic language teaching cards (React SPA, /islenskubraut/)
 │   ├── lab-reports/      # Lab report review: what is met and what is missing (React SPA, paused)
-│   └── games/            # 41 chemistry games (single-file HTML, except the 3 Three.js ones)
-│       ├── 1-ar/         # 11 games for year 1
+│   └── games/            # 43 chemistry games (single-file HTML, except the 3 Three.js ones)
+│       ├── 1-ar/         # 12 games for year 1
 │       ├── 2-ar/         # 9 games for year 2
-│       └── 3-ar/         # 21 games for year 3
+│       └── 3-ar/         # 22 games for year 3
 ├── packages/
 │   └── shared/           # Shared components, hooks, utils, types, i18n
 ├── server/               # Express backend (Claude AI proxy + PDF generation)
@@ -530,9 +530,9 @@ Plan file: `logical-wandering-llama.md` — the Y1/Y2/Y3 iterative review cycle.
 
 ### Game inventory
 
-**Year 1:** dimensional-analysis, lotukerfid, nafnakerfid, molmassi, reynsluformulur, stilla-efnajofnur, utfellingarhvorf, takmarkandi, lausnir, einingakedjan, upprifjun-mol
+**Year 1:** dimensional-analysis, lotukerfid, nafnakerfid, molmassi, reynsluformulur, stilla-efnajofnur, utfellingarhvorf, takmarkandi, lausnir, einingakedjan, upprifjun-mol, upprifjun-efni
 **Year 2:** hess-law, kinetics, lewis-structures, vsepr-geometry, intermolecular-forces, organic-nomenclature, redox-reactions, rafeindabygging, upprifjun-orka
-**Year 3:** ph-titration, gas-law-challenge, jafnvaegisfasti, equilibrium-shifter, syrufastinn, thermodynamics-predictor, buffer-recipe-creator, leysnijafnvaegi, and for the elective EFNA3RL05 lotubundnir-eiginleikar, galvaniker, rafgreining, kjarnahvorf, helmingunartimi, kjarnorka; and for the elective EFNA3LÍ05 lifraen-efnahvorf, hendni, sykrur, fituefni, protein; and the electives' reviews upprifjun-rafefni, upprifjun-lifraen
+**Year 3:** ph-titration, gas-law-challenge, jafnvaegisfasti, equilibrium-shifter, syrufastinn, thermodynamics-predictor, buffer-recipe-creator, leysnijafnvaegi, upprifjun-jafnvaegi, and for the elective EFNA3RL05 lotubundnir-eiginleikar, galvaniker, rafgreining, kjarnahvorf, helmingunartimi, kjarnorka; and for the elective EFNA3LÍ05 lifraen-efnahvorf, hendni, sykrur, fituefni, protein; and the electives' reviews upprifjun-rafefni, upprifjun-lifraen
 
 **2027-01-01, Siggi's answers to the morning list** (`docs/REVIEW-QUEUE.md` C116): `equilibrium-shifter`
 is now `Hliðrun jafnvægis` (was Jafnvægisstjóri) and `thermodynamics-predictor` `Gibbs-orka` (was
@@ -549,6 +549,10 @@ set the kinds of task only: no question or number is copied from them.
 Since 2027-01-01 the two electives have one each, `3-ar/upprifjun-rafefni` (EFNA3RL05, a set for each of its
 three chapter tests) and `3-ar/upprifjun-lifraen` (EFNA3LÍ05, two sets). `Leystu á blaði` stands in all
 eleven elective games too. `useSections` takes that screen as its fourth argument.
+**The two autumn courses got the same on 2027-01-01** (`docs/REVIEW-QUEUE.md` C118): the reviews
+`1-ar/upprifjun-efni` (EFNA2AT02, three sets) and `3-ar/upprifjun-jafnvaegi` (EFNA3JL05, two), `Leystu á blaði` in
+every game (`2-ar/rafeindabygging` has its own set at `?ar=1`), and six practices for what the tests ask: three
+in `1-ar/nafnakerfid`, two in `3-ar/syrufastinn`, one in `3-ar/leysnijafnvaegi`.
 
 ### Curriculum chains
 
@@ -637,7 +641,7 @@ shared parts in `packages/shared/components/Practice/` build them:
   plain, blue `Mundu` or amber `Athugaðu`, and no other colour. All 26 games were brought to it
   (`docs/REVIEW-QUEUE.md` C84). A menu starts over through `MenuReset`, which asks first.
   `CoreParts titles={…}` around a menu's cards marks the ones to take first with `Aðalatriði`
-  (2026-12-31, the four spring courses; `core-parts.test.tsx` holds the approved list).
+  (all six courses since 2027-01-01; `core-parts.test.tsx` holds the approved lists).
   `MenuCard extra` draws the mark `Ítarefni` (`ExtraMark`; the word is `EXTRA_LABEL`, one constant)
   on a section the course does not teach, and `ExtraMark` stands beside the heading of such an item
   inside a section. A marked card counts as any other. Marked items inside a counted section are
@@ -659,7 +663,7 @@ shared parts in `packages/shared/components/Practice/` build them:
   `?ar=3` it is sixteen questions, unmarked).
   For EFNA3JL05 (built 2026-12-24): the two problems on fjölvirkar sýrur in part 3 of
   `3-ar/ph-titration` (`N af 9 rétt`); the two orders of precipitation in part 3 of
-  `3-ar/leysnijafnvaegi` (`N af 6 rétt`) and Nærmynd's Mohr scene; and in
+  `3-ar/leysnijafnvaegi` (`N af 6 rétt`; the whole part is marked since 2027-01-01) and Nærmynd's Mohr scene; and in
   `3-ar/equilibrium-shifter` the numbers panel where it puts a number on how far K moves with
   temperature. After a heading's words the chip takes `afterWords`, which reads a comma before it.
 - `usePracticeRun` + `PracticeActions`: the practice loop. A wrong first try gets `Reyna aftur` and

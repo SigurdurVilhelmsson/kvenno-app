@@ -4303,6 +4303,153 @@ const galvPowerItem = itemLoop(galvPower('9,9', '1'), {
 });
 
 /**
+ * The practices of the two autumn courses (2027-01-01), three in Nafnakerfið, two in Sýrufastinn
+ * and one in Leysnijafnvægi. The last three open from cards marked as phases.
+ */
+const startPhase = (section: string): ScreenStep[] => [
+  { css: `[data-phase-card="${section}"]` },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+  WAIT_GUARD,
+];
+const NAFN_NAME = '[data-text-field] input';
+const nafnTyped = (name: string): ScreenStep[] => [{ fill: [NAFN_NAME, name] }];
+const NAFN_BLANKS = (n: number): ScreenStep[] =>
+  Array.from({ length: n }, (_, i) => ({
+    fill: [`[data-blanks] input:nth-of-type(${i + 1})`, '9'] as [string, string],
+  }));
+const AUTUMN_NAMES: GameScreen[] = [
+  {
+    name: 'Jónaefni eða sameindaefni? — fyrsta efnið',
+    steps: [...sectionOpen('flokkun')],
+    loop: sectionLoop([{ css: '[role="radio"]:last-of-type' }]),
+  },
+  {
+    name: 'Jónaefni eða sameindaefni? — ammóníumklóríð, svarið eftir aðra tilraun',
+    steps: [
+      ...sectionOpen('flokkun'),
+      ...sectionPast(...Array.from({ length: 4 }, () => ITEM_CHOICE)),
+      ...sectionTwice(ITEM_CHOICE),
+    ],
+  },
+  { name: 'Ensk heiti — kennsla', steps: sectionOpen('enska') },
+  {
+    name: 'Ensk heiti — fyrsta heitið',
+    steps: [...sectionOpen('enska'), ...SECTION_START],
+    loop: sectionLoop(nafnTyped('magnesium'), {
+      typed: true,
+      together: [[{ css: '[data-item]' }, { css: NAFN_NAME }]],
+    }),
+  },
+  {
+    name: 'Ensk heiti — díniturtetroxíð, svarið eftir aðra tilraun',
+    steps: [
+      ...sectionOpen('enska'),
+      ...SECTION_START,
+      ...sectionPast(...Array.from({ length: 4 }, () => nafnTyped('x'))),
+      ...sectionTwice(nafnTyped('nitrogen oxide')),
+    ],
+  },
+  {
+    name: 'Ensk heiti — formúla úr ensku heiti',
+    steps: [
+      ...sectionOpen('enska'),
+      ...SECTION_START,
+      ...sectionPast(...Array.from({ length: 6 }, () => nafnTyped('x'))),
+    ],
+    loop: sectionLoop([{ clickRole: ['radio', 'NH₄SO₄'] }]),
+  },
+  { name: 'Reynsluformúla — kennsla', steps: sectionOpen('reynsla') },
+  {
+    name: 'Reynsluformúla — fyrsta formúlan',
+    steps: [...sectionOpen('reynsla'), ...SECTION_START],
+    loop: sectionLoop(NAFN_BLANKS(2), {
+      typed: true,
+      together: [[{ css: '[data-item]' }, { css: '[data-blanks]' }]],
+    }),
+  },
+  {
+    name: 'Reynsluformúla — þrjú frumefni, svarið eftir aðra tilraun',
+    steps: [
+      ...sectionOpen('reynsla'),
+      ...SECTION_START,
+      ...sectionPast(NAFN_BLANKS(2), NAFN_BLANKS(2), NAFN_BLANKS(2)),
+      ...sectionTwice(NAFN_BLANKS(3)),
+    ],
+  },
+];
+const AUTUMN_ACIDS: GameScreen[] = [
+  {
+    name: 'Raðaðu sýrum eftir Ka — kennsla',
+    steps: [{ css: '[data-phase-card="rodun"]' }, { wait: 300 }],
+  },
+  {
+    name: 'Raðaðu sýrum eftir Ka — röðin',
+    steps: startPhase('rodun'),
+    loop: itemLoop(ITEM_ORDER),
+  },
+  {
+    name: 'Raðaðu sýrum eftir Ka — samoka basar',
+    steps: [...startPhase('rodun'), ...pastItems(ITEM_ORDER, ITEM_CHOICE, ITEM_CHOICE)],
+    loop: itemLoop([{ clickRole: ['radio', 'F⁻'] }], ITEM_TALL),
+  },
+  {
+    name: 'Frá pH til upphafsstyrks — kennsla',
+    steps: [{ css: '[data-phase-card="upphaf"]' }, { wait: 300 }],
+  },
+  {
+    name: 'Frá pH til upphafsstyrks — styrkur H⁺',
+    steps: startPhase('upphaf'),
+    loop: galvPowerItem,
+  },
+  {
+    name: 'Frá pH til upphafsstyrks — upphafsstyrkur',
+    steps: [...startPhase('upphaf'), ...pastItems(galvPower('9,9', '1'))],
+    loop: typedItem('7777'),
+  },
+  {
+    name: 'Frá pH til upphafsstyrks — massi, svarið eftir aðra tilraun',
+    steps: [
+      ...startPhase('upphaf'),
+      ...pastItems(
+        galvPower('9,9', '1'),
+        itemNumbers('7777'),
+        [{ clickRole: ['radio', 'Saltsýrulausnin'] }],
+        itemNumbers('7777')
+      ),
+      ...itemTwice(itemNumbers('7777')),
+    ],
+  },
+];
+const AUTUMN_SALTS: GameScreen[] = [
+  {
+    name: 'Leysni í g/L — kennsla',
+    steps: [{ css: '[data-phase-card="gramm"]' }, { wait: 300 }],
+  },
+  {
+    name: 'Leysni í g/L — úr mólarleysni',
+    steps: startPhase('gramm'),
+    loop: galvPowerItem,
+  },
+  {
+    name: 'Leysni í g/L — úr Ksp, svarið eftir aðra tilraun',
+    steps: [
+      ...startPhase('gramm'),
+      ...pastItems(galvPower('9,9', '1'), galvPower('9,9', '1'), galvPower('9,9', '1')),
+      ...itemTwice(galvPower('9,9', '1')),
+    ],
+  },
+  {
+    name: 'Leysni í g/L — Ksp úr pH, svarið eftir aðra tilraun',
+    steps: [
+      ...startPhase('gramm'),
+      ...pastItems(...Array.from({ length: 6 }, () => galvPower('9,9', '1'))),
+      ...itemTwice(galvPower('9,9', '1')),
+    ],
+  },
+];
+
+/**
  * Whole redox equations (`2-ar/redox-reactions`, 2026-12-28): each equation is five items, one
  * step each. A half or a sum left as it opens is a wrong answer, so a path only has to choose the
  * agent and the two factors on its way past.
@@ -4870,6 +5017,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     { name: 'Stærri eða minni tala? — tommur', steps: sizePast(6), loop: sizeLoop(2) },
     { name: 'Stærri eða minni tala? — sama talan', steps: sizePast(7) },
     { name: 'Stærri eða minni tala? — niðurstöður', steps: sizePast(8) },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '1-ar/lotukerfid': [
     { name: 'Valmynd', steps: [{ wait: 300 }] },
@@ -5298,6 +5447,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: MYNSTUR_PREDICTION,
     },
     { name: 'Mynstrið — valmynd, Lokið', steps: [...MYNSTUR_OUTER, ...ATOM_PREDICT] },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '1-ar/nafnakerfid': [
     { name: 'Valmynd', steps: [{ wait: 300 }] },
@@ -5617,6 +5768,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     { name: 'Jónapúsl — spá um rómverska tölu', steps: PUSL_COPPER, loop: EXPLORE_PREDICTION },
     { name: 'Jónapúsl — spá um sameindir', steps: PUSL_MOLECULE, loop: EXPLORE_PREDICTION },
     { name: 'Jónapúsl — valmynd, Lokið', steps: [...PUSL_MOLECULE, ...ATOM_PREDICT] },
+    ...AUTUMN_NAMES,
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '1-ar/molmassi': [
     {
@@ -8386,7 +8540,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
   ],
   '1-ar/upprifjun-mol': reviewScreens(9, 12),
   '2-ar/upprifjun-orka': reviewScreens(12, 12),
-  '3-ar/upprifjun-rafefni': reviewSets(['eiginleikar', 8], ['rafefnafraedi', 10], ['kjarnar', 10]),
+  '1-ar/upprifjun-efni': reviewSets(['timaverkefni1', 6], ['timaverkefni2', 9], ['lokaprof', 14]),
+  '3-ar/upprifjun-jafnvaegi': reviewScreens(10, 14),
+  '3-ar/upprifjun-rafefni': reviewSets(['eiginleikar', 8], ['rafefnafraedi', 11], ['kjarnar', 10]),
   '3-ar/upprifjun-lifraen': reviewSets(['lifraen', 12], ['lifefni', 12]),
   '1-ar/einingakedjan': [
     {
@@ -15167,6 +15323,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/gas-law-challenge': [
     {
@@ -16122,6 +16280,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
       loop: exploreFind({ role: 'button', name: GAS_KANNA_READ }),
     },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/jafnvaegisfasti': [
     {
@@ -16692,6 +16852,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ]).flat(),
       ],
     },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/equilibrium-shifter': [
     // On the shared design since 2026-12-22: a mode is a run of ten questions with the
@@ -17126,6 +17288,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 600 },
       ],
     },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/syrufastinn': [
     {
@@ -17608,6 +17772,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 400 },
       ],
     },
+    ...AUTUMN_ACIDS,
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/thermodynamics-predictor': [
     {
@@ -17977,6 +18144,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/buffer-recipe-creator': [
     {
@@ -18552,6 +18721,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 300 },
       ],
     },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/leysnijafnvaegi': [
     {
@@ -18985,6 +19156,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    ...AUTUMN_SALTS,
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/lotubundnir-eiginleikar': [
     { name: 'valmynd', steps: [] },

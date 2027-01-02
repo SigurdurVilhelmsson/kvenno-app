@@ -36,6 +36,7 @@ const games = [
   ['1-ar', 'lausnir', 'lausnir'],
   ['1-ar', 'einingakedjan', 'einingakedjan'],
   ['1-ar', 'upprifjun-mol', 'upprifjun-mol'],
+  ['1-ar', 'upprifjun-efni', 'upprifjun-efni'],
 
   // Year 2 games
   ['2-ar', 'hess-law', 'hess-law'],
@@ -63,6 +64,7 @@ const games = [
   ['3-ar', 'kjarnahvorf', 'kjarnahvorf'],
   ['3-ar', 'helmingunartimi', 'helmingunartimi'],
   ['3-ar', 'kjarnorka', 'kjarnorka'],
+  ['3-ar', 'upprifjun-jafnvaegi', 'upprifjun-jafnvaegi'],
   ['3-ar', 'upprifjun-rafefni', 'upprifjun-rafefni'],
   ['3-ar', 'lifraen-efnahvorf', 'lifraen-efnahvorf'],
   ['3-ar', 'hendni', 'hendni'],

@@ -1,0 +1,69 @@
+# Tilraunablað: það sem á aðeins við þessa tilraun. Allt sem á við allar skýrslur er í ../skyrsla.yaml.
+# Orðin eru orð vinnuseðilsins. Eftir breytingu: pnpm lab-reports:build
+id: oxun-afoxun
+ar: 2
+afangi: EFNA2EH05
+numer: 3
+heiti: Oxunar-afoxunarhvörf og spennuröð málma
+vinnusedill: Tilraun 3, Oxunar-afoxunarhvörf og spennuröð málma
+
+fraedikafli:
+  hugtok:
+    - oxunar-afoxunarhvarf
+    - oxun og afoxun sem flutningur rafeinda
+    - oxunartölur og hvernig þær sýna hvað oxast og hvað afoxast
+    - spennuröð málma og hvernig hún segir til um hvort hvarf verður
+    - mólstyrkur lausna
+  jofnur:
+    - M = n / V
+    - m = n · Mm
+
+taeki-og-efni:
+  listi:
+    - 100 mL mæliflaska með tappa
+    - 5 tilraunaglös í rekka
+    - 2,0 M HCl-lausn
+    - BaCl₂(s)
+    - CuCl₂(s)
+    - 3 bútar af magnesíum
+    - sinkbútur
+    - koparbútur
+    - afjónað vatn
+    - vog
+    - plastbakki
+
+nidurstodur:
+  maelingar:
+    - 'Magnesíum í BaCl₂-lausn og í CuCl₂-lausn: lýst er því sem gerist í hvoru glasi.'
+    - 'Magnesíum, sink og kopar í saltsýru: lýst er því sem gerist í hverju glasi.'
+  utreikningar:
+    - Massi baríumklóríðs í 100 mL af 0,1 M lausn.
+    - Massi kopar(II)klóríðs í 100 mL af 0,1 M lausn.
+  spurningar:
+    - 'Magnesíum í saltlausnunum: skýrt er út frá spennuröð málma hvað gerist í hvoru glasi.'
+    - 'Magnesíum í saltlausnunum: stillt efnajafna með ástandi allra efna þar sem hvarf verður.'
+    - 'Magnesíum í saltlausnunum: sagt er hvaða efni oxast og hvaða efni afoxast.'
+    - 'Magnesíum í saltlausnunum: oxunartölur hvarfefna og myndefna, hverjar þeirra breytast og hvers vegna.'
+    - 'Málmarnir í saltsýru: skýrt er út frá spennuröð málma hvað gerist í hverju glasi.'
+    - 'Málmarnir í saltsýru: stilltar efnajöfnur með ástandi allra efna þar sem hvarf verður.'
+    - 'Málmarnir í saltsýru: sagt er hvaða efni oxast og hvaða efni afoxast.'
+    - 'Málmarnir í saltsýru: sýnt er með oxunartölum í einu hvarfi að eigin vali hvað oxast og hvað afoxast.'
+
+lokaord:
+  atridi:
+    - Það sem sást í glösunum er borið saman við það sem spennuröð málma segir fyrir um.
+
+# Viðmið fyrir kennarann og tólið. Þau fara aldrei til nemanda.
+kennari:
+  vidmid:
+    - 'Sölt skólans innihalda kristalvatn: 2,44 g af BaCl₂·2H₂O (244,26 g/mól) og 1,70 g af CuCl₂·2H₂O (170,48 g/mól) í 100 mL af 0,1 M lausn.'
+    - 'Vinnuseðillinn skrifar formúlurnar án vatns. Skýrsla sem reiknar með vatnsfríu salti, 2,08 g af BaCl₂ (208,23 g/mól) eða 1,34 g af CuCl₂ (134,45 g/mól), fylgir vinnuseðlinum og telst ekki röng, en nemandanum er bent á kristalvatnið.'
+    - 'Mg í BaCl₂-lausn: ekkert hvarf. Mg er hægra megin við Ba í spennuröðinni og getur ekki gefið Ba²⁺ rafeindir.'
+    - 'Mg í CuCl₂-lausn: Mg(s) + CuCl₂(aq) → MgCl₂(aq) + Cu(s). Dökkt eða rauðbrúnt efni sest á bútinn og blái liturinn dofnar. Loftbólur sjást líka, því lausnin er svolítið súr.'
+    - 'Mg oxast úr 0 í +2 og Cu²⁺ afoxast úr +2 í 0. Oxunartala klórs er −1 og breytist ekki.'
+    - 'Mg í saltsýru: Mg(s) + 2HCl(aq) → MgCl₂(aq) + H₂(g). Margar loftbólur og búturinn eyðist.'
+    - 'Zn í saltsýru: Zn(s) + 2HCl(aq) → ZnCl₂(aq) + H₂(g). Loftbólur myndast hægar en hjá magnesíum.'
+    - 'Cu í saltsýru: ekkert hvarf. Cu er hægra megin við [H] í spennuröðinni.'
+    - Í saltsýrunni oxast málmurinn úr 0 í +2 og H⁺ afoxast úr +1 í 0.
+    - Jónajafna án Cl⁻ er jafnrétt og jafna með heilum formúlum.
+    - Athuganirnar eru eigindlegar, svo stutt umræða um skekkjur nægir.

@@ -1,0 +1,79 @@
+# Tilraunablað: það sem á aðeins við þessa tilraun. Allt sem á við allar skýrslur er í ../skyrsla.yaml.
+# Orðin eru orð vinnuseðilsins. Eftir breytingu: pnpm lab-reports:build
+id: titrun-ediksyru
+ar: 3
+afangi: EFNA3JL05
+numer: 4
+heiti: Títrun ediksýru með NaOH
+vinnusedill: Tilraun 4, Títrun ediksýru með NaOH
+
+fraedikafli:
+  hugtok:
+    - títrun og jafngildispunktur
+    - hlutleysing veikrar sýru með sterkum basa
+    - títrunarferill
+    - hvernig litvísir og mæling á pH sýna jafngildispunktinn
+    - buffersvæði
+    - sýrufasti (Ka) og pKa
+  jofnur:
+    - CH₃COOH(aq) + NaOH(aq) → CH₃COO⁻(aq) + Na⁺(aq) + H₂O(l)
+    - M = n / V
+    - pH = pKa + log([basi] / [sýra])
+    - pKa = −log Ka
+
+taeki-og-efni:
+  listi:
+    - NaOH(s)
+    - ediksýrulausn af óþekktum styrk
+    - 'fenólþalín (á vinnuseðlinum: fenólþalein)'
+    - afjónað vatn
+    - 50 mL búretta
+    - 25 mL belgpípetta
+    - keiluflaska
+    - 100 mL bikarglas
+    - plastbakki
+    - vog
+    - 250 mL mæliflaska
+    - pH-mælir
+    - tölva með Excel
+
+nidurstodur:
+  maelingar:
+    - Massi NaOH sem var vigtaður.
+    - 'Títrun með litvísi: upphafsrúmmál og lokarúmmál á búrettunni.'
+    - 'Títrun með pH-mæli: upphafssýrustig og tafla með rúmmáli NaOH og pH.'
+    - Títrunarferill með heiti á báðum ásum þar sem jafngildispunktur, buffersvæði og pKa eru merkt.
+  utreikningar:
+    - Massi NaOH sem þarf í 250 mL af 0,10 M lausn.
+    - Nákvæmur styrkur NaOH-lausnarinnar.
+    - Styrkur ediksýrunnar samkvæmt títrun með litvísi.
+    - Styrkur ediksýrunnar samkvæmt títrun með pH-mæli.
+    - Frávik milli aðferðanna tveggja í prósentum.
+    - Ka ediksýru, reiknað úr pKa á ferlinum.
+    - Frávik mælda pKa-gildisins frá töflugildi í prósentum.
+  spurningar:
+    - 'Hvaða agnir eru í lausninni: í upphafi, fram að jafngildispunkti, við hann og eftir hann.'
+    - Af hverju jafngildispunkturinn er ekki við pH = 7.
+    - Hvers vegna ekki þarf litvísi þegar pH er mælt með mæli.
+    - Hvar á ferlinum [sýra] = [basi] og af hverju.
+    - Hvernig pKa-gildi ediksýru er fundið út frá ferlinum.
+    - Hugsanlegar ástæður fyrir mun á niðurstöðum aðferðanna tveggja.
+
+lokaord:
+  atridi:
+    - Aðferðirnar tvær eru bornar saman og sagt hvor er nákvæmari og hvers vegna.
+
+# Viðmið fyrir kennarann og tólið. Þau fara aldrei til nemanda.
+kennari:
+  vidmid:
+    - 250 mL af 0,10 M NaOH eru 0,025 mól eða 1,00 g (40,00 g/mól).
+    - Styrkur NaOH-lausnarinnar er reiknaður úr massanum sem var vigtaður, ekki 0,10 M nema hann hafi verið nákvæmlega 1,00 g.
+    - 'Styrkur ediksýrunnar er M(NaOH) · V(NaOH) / 25,00 mL, því hlutfallið er 1:1. Algeng villa er að nota lokarúmmálið á búrettunni í stað munarins á lokarúmmáli og upphafsrúmmáli.'
+    - Styrkur ediksýrunnar er óþekktur og ræðst af lausninni sem kennarinn blandaði, svo ekkert eitt gildi er rétt.
+    - 'Töflugildi: Ka = 1,8 · 10⁻⁵ og pKa = 4,74. Sumar töflur gefa 4,76 og það er jafnrétt.'
+    - pKa er lesið af ferlinum þar sem rúmmál NaOH er helmingur af rúmmálinu við jafngildispunkt. Þar er [CH₃COOH] = [CH₃COO⁻], svo log-liðurinn er 0 og pH = pKa.
+    - 'Agnirnar: í upphafi aðallega CH₃COOH og lítið af H⁺ og CH₃COO⁻. Fram að jafngildispunkti CH₃COOH, CH₃COO⁻ og Na⁺. Við jafngildispunkt CH₃COO⁻ og Na⁺. Eftir hann líka OH⁻. Vatn er alls staðar.'
+    - 'Jafngildispunkturinn er við pH nálægt 8,7 því CH₃COO⁻ er veikur basi: CH₃COO⁻(aq) + H₂O(l) ⇌ CH₃COOH(aq) + OH⁻(aq).'
+    - pH-mælirinn sýnir jafngildispunktinn sem brattasta hluta ferilsins, svo litvísir er óþarfur.
+    - 'H₃O⁺ og H⁺ eru jafngild, og eins stuðpúðasvæði og buffersvæði, samoka basi og tilsvarandi basi, fenólþalín og fenólþalein.'
+    - 'Óvissa: aflestur búrettunnar (±0,05 mL), mat á litabreytingunni, kvörðun pH-mælisins, bil milli mælipunkta á ferlinum og NaOH sem dregur í sig raka.'

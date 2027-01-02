@@ -44,6 +44,7 @@ export const PRACTISED = {
   voltage: galvanic('kerspenna', '4. Kerspenna, ΔG° og K'),
   nernst: galvanic('nernst', '5. Nernst-jafnan'),
   corrosion: galvanic('taering', '6. Tæring'),
+  batteries: galvanic('rafhlodur', '7. Rafhlöður og efnarafalar'),
   aqueous: electrolysis('vatnslausnir', '2. Vatnslausnir'),
   mass: electrolysis('straumur', '3. Frá straumi til massa'),
 

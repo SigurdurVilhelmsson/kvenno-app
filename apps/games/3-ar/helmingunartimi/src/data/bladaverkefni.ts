@@ -68,17 +68,17 @@ function leftTask({ id, dative, half, halfText, words, time, start, use }: Left)
     id,
     heading: 'Hve mikið er eftir?',
     task: [
-      `${use} Helmingunartíminn er ${halfText} ${words.half}. Í byrjun eru {${formatDecimal(start, 1)} mg} af ${dative}.`,
+      `${use} Helmingunartíminn er ${halfText} ${words.half}. Í byrjun eru {${formatDecimal(start, 2)} mg} af ${dative}.`,
     ],
     parts: [
       'Reiknaðu hraðafastann k.',
-      `Hve mörg mg eru eftir þegar ${time} ${words.passed}?`,
+      `Hve mörg mg eru eftir þegar ${formatDecimal(time, 1)} ${words.passed}?`,
       'Hvenær er tíundi hluti eftir?',
     ],
     solution: [
       `a) {k = 0,693 / t½}: {0,693 / ${halfText} = ${k.text}} ${words.unit}`,
-      `b) {N = N₀ · e^(−kt)}. Fyrst er {kt}: {${k.text} · ${time} = ${power.text}}. Þá er {e^(−${power.text}) = ${share.text}}.`,
-      `{${formatDecimal(start, 1)} · ${share.text} = ${mass.text} mg}`,
+      `b) {N = N₀ · e^(−kt)}. Fyrst er {kt}: {${k.text} · ${formatDecimal(time, 1)} = ${power.text}}. Þá er {e^(−${power.text}) = ${share.text}}.`,
+      `{${formatDecimal(start, 2)} · ${share.text} = ${mass.text} mg}`,
       `c) Þá er {N/N₀ = 0,10} og {kt = −ln 0,10 = 2,303}. Tíminn er {2,303 / ${k.text} = ${tenth.text}} ${words.half}.`,
       `Þetta stenst: Eftir þrjá helmingunartíma er {12,5 %} eftir og eftir fjóra {6,25 %}, svo svarið á að vera þar á milli.`,
     ],
@@ -112,12 +112,12 @@ function ageTask({ id, sample, percent, question, answer, reason }: Age): PaperT
     id,
     heading: 'Aldur með kolefni-14',
     task: [
-      `${sample} Í sýninu eru {${percent} %} af því kolefni-14 sem er í lifandi veru. Helmingunartími þess er 5730 ár.`,
+      `${sample} Í sýninu eru {${formatDecimal(percent, 1)} %} af því kolefni-14 sem er í lifandi veru. Helmingunartími þess er 5730 ár.`,
     ],
     parts: ['Hve gamalt er sýnið?', question],
     solution: [
       `a) {k = 0,693 / 5730 = ${formatScientific(k, 3)}} á ári`,
-      `{ln(N/N₀) = −kt}, svo {kt = −ln ${formatDecimal(percent / 100, 2)} = ${ln.text}}.`,
+      `{ln(N/N₀) = −kt}, svo {kt = −ln ${formatDecimal(percent / 100, 3)} = ${ln.text}}.`,
       `{${ln.text} / (${formatScientific(k, 3)})} {= ${years} ár}`,
       `Þetta stenst: ${percent > 50 ? `Meira en helmingur er eftir, svo sýnið er yngra en einn helmingunartími.` : `Minna en helmingur en meira en fjórðungur er eftir, svo aldurinn er milli eins og tveggja helmingunartíma.`}`,
       `b) ${answer}`,

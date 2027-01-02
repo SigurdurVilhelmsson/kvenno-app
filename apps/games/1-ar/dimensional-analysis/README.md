@@ -22,7 +22,7 @@ source for any level being opened or locked). There is no timed mode.
 | Part | Menu name                | What it asks                                                                                                                                                                                                    |
 | ---- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | Umreiknistuðlar          | 6 hands-on challenges, no arithmetic: equivalence (1000 mL = 1 L), building a factor, cancelling mL → L, factor orientation km → m, chains mg → kg and klst → s. Each waits until it is solved                  |
-| 2    | Stuðlar í keðju          | All 10 problems of `data/problems.ts` in order (3 one-step, then medium and advanced of one or two steps): build the chain from shuffled factors and distractors, by drag or a button list, then type the value |
+| 2    | Stuðlar í keðju          | All 13 problems of `data/problems.ts` in order (4 one-step, then medium and advanced of one or two steps): build the chain from shuffled factors and distractors, by drag or a button list, then type the value |
 | –    | Markverðir stafir        | The four counting rules worked, then 6 counting items (buttons 1–5), 5 roundings typed as digits and an optional power of ten, and 5 arithmetic items (buttons 0–4) on the × and + rules                        |
 | 3    | Lengri dæmi og villuleit | 8 items drawn from a pool of 27 (`utils/level3Run.ts`), each with an optional written explanation: 9 synthesis, 5 real-world, 4 error analysis, 3 derivation, 3 efficiency, 3 reverse                           |
 
@@ -48,7 +48,9 @@ Siggi's yes to shortening the game. Part 2 went from 17 problems to 10 and part 
 8 of 27; Hitastig went from eight items to six. The kitchen, sport and travel scenarios, in miles,
 ounces and cups, are gone. In their place are nm, µm, µg, cm³ and g/cm³. Part 3 keeps the pharmacy
 items and two on density, and all six kinds of item still come up in every run. Tveir kvarðar keeps
-its inches, since the factor is what the student finds there. History notes below give the counts
+its inches, since the factor is what the student finds there. **Three everyday problems came back the
+same evening** (Siggi: two or three, as the class sheet on einingagreining uses them): a price per kilo,
+miles and pounds, all in part 2, which is 13 problems. History notes below give the counts
 as they stood.
 
 ## The one interface (2026-12-22)
@@ -71,7 +73,7 @@ right value did not change, with the one exception named under part 3. What did:
   which kind of digit to look at again; the rule it broke and the answer come with the second.
 - **Part 1** keeps its six hands-on challenges, each solved before the next, so it ends `Lokið`.
   Its result screen lists what the level taught. Hints open with `Vísbending`.
-- **Part 2** is a counted run of the 10 problems. The chain and the number stay on screen, locked,
+- **Part 2** is a counted run of the 13 problems. The chain and the number stay on screen, locked,
   under the verdict. The second wrong try prints the chain: `Rétt svar: 500 mg × (1 g / 1000 mg) =
 0,5 g.` The 80 % mastery sentence is gone.
 - **Part 3** is a counted run of 8. The composite score (answer, method, explanation length,
@@ -311,7 +313,7 @@ src/components/UnitBlock.tsx         UnitBlock, ConversionFactorBlock, Equivalen
 src/components/UnitCancellationVisualizer.tsx  part 2's cancelling picture
 src/components/BalanceScale.tsx, UnitTile.tsx  imported nowhere
 src/data/sigfig-items.ts             Markverðir stafir rules and items, answers derived
-src/data/problems.ts                 the 10 part 2 problems
+src/data/problems.ts                 the 13 part 2 problems
 src/data/challenges.ts               the 27-item part 3 pool
 src/data/conversionFactors.ts        imported only by unitConversion.ts and the barrel
 src/data/index.ts, utils/index.ts    barrels nothing imports
@@ -369,6 +371,14 @@ Every screen was read by the five questions in `docs/game-ux-standard.md`; the n
 - **A choice in part 3 has one right answer.** L3-1 and L3-3 had two. `challenge-data.test.ts`.
 - **A chip in part 3 names one of the three kinds** the first page explains (`TYPE_LABELS`); the other
   problems carry none.
+
+## Leystu á blaði, and the core parts (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: a speed changed in two steps, a metal found from its density, and the mistake in someone else’s working.
+Nothing is counted, so it ends `Lokið`. The screen is shared (`@shared/components/PaperTasks`), and none
+of it comes from a class test. `paper-tasks.test.tsx` plays the section and works out every sum again.
+The cards marked `Aðalatriði` are those Siggi approved for the autumn course; `core-parts.test.tsx` holds them.
 
 ## Open
 

@@ -1271,6 +1271,14 @@ D4's open boxes are ticked.
 - [ ] **The Icelandic is Claude's draft.** Every rule of `skyrsla.yaml` rewords the guidelines as
       a statement a report meets or does not, and every line of the three lab sheets rewords the
       old checklists and the worksheets. A reading sheet of all of it went to Siggi the same day.
+- [ ] **Three more labs (2027-01-02, Siggi: "Add the labs").** `hradi` (Tilraun 2) and `oxun-afoxun`
+      (Tilraun 3) for EFNA2EH05 and `titrun-ediksyru` (Tilraun 4) for EFNA3JL05, written from the
+      worksheets. Read their lines: `pnpm lab-reports:gatlisti <id> --kennari`. Siggi to say: the
+      titration's worksheet asks for the filled-in sheet and a graph, not a report, so is there one?
+      Claude's reading: a rate law that follows the group's own times is right whatever its order, and a
+      salt weighed without its crystal water follows the worksheet and is not wrong. Two lines go
+      past the worksheets: the solutions' temperature (hradi) and Ka from pKa, which is among the
+      titration's aims but not its questions.
 - [ ] **Where the guidelines and the marking sheet differ, the sheet is followed** (not ruled;
       Siggi was told and did not object). The guidelines give Tilgangur 5 % and lokaorð 10 to
       15 %; the sheet gives 4 and 8 points. The sheet marks a signature and the Turnitin hand-in,
@@ -11538,7 +11546,7 @@ Siggi answered questions 2 to 10 of the morning list with yes; the lab reports q
       `helmingunartimi/src/data/skammtur.ts`, with their teaching pages.
 - [ ] Read the new problems of Einingagreining: L2-18 to L2-21 in `src/data/problems.ts` and L3-CHEM-1
       to L3-CHEM-4 in `src/data/challenges.ts`.
-- [ ] RBE for alfa radiation is the book's 10. Radiation protection uses 20. The tasks print the value
+- [x] (Siggi, 2027-01-01: keep 10.) RBE for alfa radiation is the book's 10. Radiation protection uses 20. The tasks print the value
       they use, so a student is not marked on remembering it.
 
 ### C117. Paper tasks and mixed review for the two electives (2027-01-01)
@@ -11557,6 +11565,46 @@ Siggi, 2027-01-01: "Check 27 and leystu á blaði and mixed review now".
 - [ ] Read the reviews' questions once: `src/data/topics.ts` in each, or play each set three times.
 - [ ] Which topics a set holds and their share were judged from the chapter tests Siggi sent. He may want
       others: batteries, the radiation dose and light from excited electrons are in none.
+
+### C118. The two autumn courses: practices, paper tasks, reviews and core parts (2027-01-01)
+
+Siggi, 2027-01-01: yes to paper tasks and mixed reviews for EFNA2AT02 and EFNA3JL05, and to practice for
+what those courses' tests ask and the games barely trained; "Add batteries"; "Leysnijafnvægi: ítarefni";
+"Tables for AT02 and JL05 look OK."
+
+- **Six practices:** `Jónaefni eða sameindaefni?`, `Ensk heiti` and `Frá sameindaformúlu til
+reynsluformúlu` in Nafnakerfið; `Raðaðu sýrum eftir Ka` and `Frá pH til upphafsstyrks` in Sýrufastinn; `Leysni
+í g/L og Ksp úr pH` in Leysnijafnvægi.
+- **`Leystu á blaði`** in every autumn game. Rafeindabygging has a set of its own at `?ar=1`.
+- **Two mixed reviews:** `1-ar/upprifjun-efni` (EFNA2AT02, three sets) and `3-ar/upprifjun-jafnvaegi`
+  (EFNA3JL05, two sets). The review for EFNA3RL05 asks about batteries too.
+- **`Aðalatriði`** on the cards Siggi approved for both courses.
+- **Part 3 of Leysnijafnvægi is `Ítarefni`.**
+- **Einingagreining part 2** has everyday units again: a price, miles and pounds.
+- The RBE for alfa radiation stays the book's 10 (Siggi, same day), which closes that box in C116.
+
+- [ ] Siggi reads the two PDFs of paper tasks: enough working in the model answers, and the Icelandic.
+- [ ] Read the six practices and the two reviews once: the files in `src/data/` named above.
+- [ ] Play one practice and one paper task on a real phone, and in Safari.
+- [x] The six practices that match the tests carry `Aðalatriði` too (Siggi, 2027-01-01: "If they are on the
+      tests, they should be aðalatriði?"). PR 414.
+
+### C119. Significant figures in the calculation questions (2027-01-02)
+
+Siggi: "go through the other games for significant figures", number 17 of the independent review. Every
+calculation question's data was compared with the answer printed for it. Most that failed gave data with one or two
+figures (`0,12 M`) and printed three (`0,240 M`); the data has three now (`0,120 M`), so no answer moved.
+
+- **Changed:** Mólhugtakið parts 2 and 3, Lausnir part 3 and Jónir í lausn, Rafgreining part 3 (Frá straumi til massa),
+  Helmingunartími, the paper tasks in Mólhugtakið, Lausnir, Rafgreining, Helmingunartími and Galvaníker, and five of
+  the mixed reviews. ΔG° worked from a cell voltage in Galvaníker is in whole kJ. Two review questions have new data:
+  a cell of Al and Fe (EFNA3RL05), and a ΔG° at 350 K (EFNA3JL05).
+- **Left alone:** the labs, which follow the worksheets' figures; values carried on the way to an answer, which
+  keep a figure more; exact counts; and Gaslögmál, which already rounds to the data and says so.
+
+- [ ] Ka and Ksp have two figures in the tables, but Sýrufastinn, Leysnijafnvægi and their reviews print
+      concentrations and solubilities worked from them with three (`6,71 × 10⁻⁵ M`). Strictly it is two.
+      Round them, or keep the third figure?
 
 ## D. Work that needs no ruling
 

@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   FadePresence,
   Header,
@@ -10,11 +11,13 @@ import {
   MoreGamesLink,
   Powers,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { focusTarget, revealSpan, revealTop } from '@shared/utils';
 
 import { AefingScreen, type Practice } from './components/AefingScreen';
+import { BladScreen } from './components/BladScreen';
 import Level1 from './components/Level1';
 import Level2 from './components/Level2';
 import Level3 from './components/Level3';
@@ -22,7 +25,7 @@ import { Naermynd } from './components/Naermynd';
 import { ORDER_SUBTITLE, ORDER_TITLE, SORT_SUBTITLE, SORT_TITLE } from './data/aefingar';
 import './styles.css';
 
-type ActiveLevel = 'menu' | 'naermynd' | 'level1' | 'level2' | 'level3' | Practice;
+type ActiveLevel = 'menu' | 'naermynd' | 'level1' | 'level2' | 'level3' | Practice | 'blad';
 /** Every screen: the menu, and the sections by the names their addresses carry. */
 const SCREENS: readonly ActiveLevel[] = [
   'menu',
@@ -32,6 +35,7 @@ const SCREENS: readonly ActiveLevel[] = [
   'level3',
   'sort',
   'order',
+  'blad',
 ];
 
 /** The two levels that end in a count. */
@@ -68,6 +72,9 @@ const DEFAULT_PROGRESS: Progress = {
   level2Completed: false,
   level3Completed: false,
 };
+
+/** The core parts in EFNA3JL05, which Siggi approved on 2027-01-01. */
+const CORE = ['Er þetta stuðpúði?', '2. Henderson-Hasselbalch-jafnan'];
 
 /**
  * Stuðpúðasmíði.
@@ -120,7 +127,9 @@ function App() {
   };
   const left = leftFrom.current;
   const returnTo =
-    (left === 'sort' || left === 'order') && !progress.results?.[left] ? left : nextLevel;
+    left === 'blad' || ((left === 'sort' || left === 'order') && !progress.results?.[left])
+      ? left
+      : nextLevel;
   const nextLevelRef = useRef(returnTo);
   nextLevelRef.current = returnTo;
   const menuRoot = useCallback((el: HTMLDivElement | null) => {
@@ -201,6 +210,12 @@ function App() {
         />
       </FadePresence>
 
+      <FadePresence show={activeLevel === 'blad'} exitDuration={SCREEN_FADE_MS}>
+        <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:p-3">
+          <BladScreen onBack={toMenu} />
+        </div>
+      </FadePresence>
+
       {(['sort', 'order'] as const).map((practice) => (
         <FadePresence key={practice} show={activeLevel === practice} exitDuration={SCREEN_FADE_MS}>
           <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:p-3">
@@ -232,68 +247,71 @@ function App() {
               </InfoBox>
 
               {/* Level selection */}
-              <div className="space-y-4 phone:space-y-2">
-                {/* Nærmynd: the Explore phase, before any level. Nothing is graded or stored. */}
-                <MenuCard
-                  tone="naermynd"
-                  title="Nærmynd"
-                  subtitle="Stuðpúði og vatn, skref fyrir skref"
-                  description="Sama sýra fer í stuðpúða og í hreint vatn. Sjáðu hvers vegna pH stuðpúðans haggast varla og hvenær hann er búinn."
-                  onClick={() => open('naermynd')}
-                />
-                {/* Er þetta stuðpúði?: what a buffer is made of, before the levels work
+              <CoreParts titles={CORE}>
+                <div className="space-y-4 phone:space-y-2">
+                  {/* Nærmynd: the Explore phase, before any level. Nothing is graded or stored. */}
+                  <MenuCard
+                    tone="naermynd"
+                    title="Nærmynd"
+                    subtitle="Stuðpúði og vatn, skref fyrir skref"
+                    description="Sama sýra fer í stuðpúða og í hreint vatn. Sjáðu hvers vegna pH stuðpúðans haggast varla og hvenær hann er búinn."
+                    onClick={() => open('naermynd')}
+                  />
+                  {/* Er þetta stuðpúði?: what a buffer is made of, before the levels work
                     with one. A practice with a count of its own, and none of the three parts. */}
-                <MenuCard
-                  tone="aefing"
-                  icon="❓"
-                  title={SORT_TITLE}
-                  subtitle={SORT_SUBTITLE}
-                  result={practiceResult('sort')}
-                  data-level-card="sort"
-                  onClick={() => open('sort')}
-                />
-                <MenuCard
-                  tone={1}
-                  icon="⚖️"
-                  title="1. Hugmyndin"
-                  subtitle="Hlutfall sýru og basa ræður pH"
-                  description="Bættu sýru og basa í lausn þar til pH er rétt, án þess að reikna. Prófaðu svo hvað stuðpúðinn þinn þolir."
-                  result={resultOf('level1')}
-                  data-level-card="level1"
-                  onClick={() => open('level1')}
-                />
-                <MenuCard
-                  tone={2}
-                  icon="📐"
-                  title="2. Henderson-Hasselbalch-jafnan"
-                  subtitle="Fyrst hlutfallið, svo massinn"
-                  description="Reiknaðu úr pH og pKa hve mörg grömm þarf af sýrunni og af basanum."
-                  result={resultOf('level2')}
-                  data-level-card="level2"
-                  onClick={() => open('level2')}
-                />
-                <MenuCard
-                  tone={3}
-                  icon="🏭"
-                  title="3. Stuðpúði úr stofnlausnum"
-                  subtitle="Rúmmál í stað massa"
-                  description="Stofnlausn er tilbúin lausn með þekktan styrk. Reiknaðu hve marga millilítra þarf af hvorri."
-                  result={resultOf('level3')}
-                  data-level-card="level3"
-                  onClick={() => open('level3')}
-                />
-                {/* Stuðpúði eftir pöntun: the levels' arithmetic put to use, so it stands
+                  <MenuCard
+                    tone="aefing"
+                    icon="❓"
+                    title={SORT_TITLE}
+                    subtitle={SORT_SUBTITLE}
+                    result={practiceResult('sort')}
+                    data-level-card="sort"
+                    onClick={() => open('sort')}
+                  />
+                  <MenuCard
+                    tone={1}
+                    icon="⚖️"
+                    title="1. Hugmyndin"
+                    subtitle="Hlutfall sýru og basa ræður pH"
+                    description="Bættu sýru og basa í lausn þar til pH er rétt, án þess að reikna. Prófaðu svo hvað stuðpúðinn þinn þolir."
+                    result={resultOf('level1')}
+                    data-level-card="level1"
+                    onClick={() => open('level1')}
+                  />
+                  <MenuCard
+                    tone={2}
+                    icon="📐"
+                    title="2. Henderson-Hasselbalch-jafnan"
+                    subtitle="Fyrst hlutfallið, svo massinn"
+                    description="Reiknaðu úr pH og pKa hve mörg grömm þarf af sýrunni og af basanum."
+                    result={resultOf('level2')}
+                    data-level-card="level2"
+                    onClick={() => open('level2')}
+                  />
+                  <MenuCard
+                    tone={3}
+                    icon="🏭"
+                    title="3. Stuðpúði úr stofnlausnum"
+                    subtitle="Rúmmál í stað massa"
+                    description="Stofnlausn er tilbúin lausn með þekktan styrk. Reiknaðu hve marga millilítra þarf af hvorri."
+                    result={resultOf('level3')}
+                    data-level-card="level3"
+                    onClick={() => open('level3')}
+                  />
+                  {/* Stuðpúði eftir pöntun: the levels' arithmetic put to use, so it stands
                     last. A practice with a count of its own. */}
-                <MenuCard
-                  tone="aefing"
-                  icon="📋"
-                  title={ORDER_TITLE}
-                  subtitle={ORDER_SUBTITLE}
-                  result={practiceResult('order')}
-                  data-level-card="order"
-                  onClick={() => open('order')}
-                />
-              </div>
+                  <MenuCard
+                    tone="aefing"
+                    icon="📋"
+                    title={ORDER_TITLE}
+                    subtitle={ORDER_SUBTITLE}
+                    result={practiceResult('order')}
+                    data-level-card="order"
+                    onClick={() => open('order')}
+                  />
+                  <PaperCard onClick={() => open('blad')} />
+                </div>
+              </CoreParts>
 
               {/* Progress: which levels are done, and the way to start over. */}
               {anythingSaved && (

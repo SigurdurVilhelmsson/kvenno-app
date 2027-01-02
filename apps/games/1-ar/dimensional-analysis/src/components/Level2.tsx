@@ -47,6 +47,9 @@ function printNumber(value: number): string {
   return formatDecimal(Number(value.toPrecision(12)));
 }
 
+/** A factor's text as a student reads it: the data keeps a point, which the grader reads. */
+const withDecimalComma = (text: string) => text.replace(/(\d)\.(\d)/g, '$1,$2');
+
 /** `"1000 mg / 1 g"` read backwards: `"1 g / 1000 mg"`. */
 function invertFactor(factor: string): string {
   const [num, den] = factor.split(' / ');
@@ -263,9 +266,9 @@ export function Level2({
                 wide ? 'min-w-[68px]' : 'p-2 min-w-[88px] sm:min-w-[100px]'
               } phone:p-0 phone:min-w-[64px]`}
             >
-              <div className="font-bold text-blue-600 text-sm">{numPart}</div>
+              <div className="font-bold text-blue-600 text-sm">{withDecimalComma(numPart)}</div>
               <div className="w-full h-0.5 bg-warm-800 my-1" />
-              <div className="font-bold text-green-700 text-sm">{denPart}</div>
+              <div className="font-bold text-green-700 text-sm">{withDecimalComma(denPart)}</div>
             </div>
           ),
           data: { factor, numPart, denPart },
@@ -511,7 +514,7 @@ export function Level2({
     const notes = [chain, dot].filter(Boolean).join(' ');
     if (run.showAnswer) {
       // The value the right chain gives, after it (decisions item 28 (a)).
-      const answer = `Rétt svar: ${start} × ${problem.correctPath.map((f) => `(${f})`).join(' × ')} = ${end}.`;
+      const answer = `Rétt svar: ${start} × ${problem.correctPath.map((f) => `(${withDecimalComma(f)})`).join(' × ')} = ${end}.`;
       return notes ? `${answer} ${notes}` : answer;
     }
     return notes || RIGHT_CHAIN_WRONG_VALUE;

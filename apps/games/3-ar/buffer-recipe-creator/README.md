@@ -403,6 +403,14 @@ Parts 2 and 3 and Stuðpúði eftir pöntun pose a second set on `Æfa aftur` (`
 the first ones' buffers, with their pKa and their sentence, at another pH and in another amount.
 Part 1, Er þetta stuðpúði? and the three buffers A, B and C keep one version.
 
+## Leystu á blaði, and the core parts (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: which mixtures are buffers and why, the salt a buffer needs, and a buffer that takes up base.
+Nothing is counted, so it ends `Lokið`. The screen is shared (`@shared/components/PaperTasks`), and none
+of it comes from a class test. `paper-tasks.test.tsx` plays the section and works out every sum again.
+The cards marked `Aðalatriði` are those Siggi approved for the autumn course; `core-parts.test.tsx` holds them.
+
 ## Open
 
 - **On the smallest phone after a printed answer** the next step's `Athuga` is under the screen:

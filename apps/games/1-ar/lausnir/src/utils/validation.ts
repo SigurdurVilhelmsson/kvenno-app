@@ -1,3 +1,4 @@
+import { threeFigures } from '@shared/components/Sections';
 import { formatDecimal, parseStudentNumber } from '@shared/utils';
 
 export interface ValidationResult {
@@ -47,7 +48,7 @@ export function validateInput(value: string): ValidationResult {
  * printed 0,0154 M as 0,015 M, which grades wrong.
  */
 export function formatAnswer(value: number): string {
-  return formatDecimal(Number.parseFloat(value.toPrecision(3)));
+  return threeFigures(value).text;
 }
 
 /**

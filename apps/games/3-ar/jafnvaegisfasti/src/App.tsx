@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useMemo, useRef, type ReactNode } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -9,19 +10,21 @@ import {
   Unbroken,
 } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useRevealTopOnDesktop, useScreenTop } from '@shared/utils';
 
 import { AefaScreen } from './components/AefaScreen';
 import { BeitaScreen } from './components/BeitaScreen';
+import { BladScreen } from './components/BladScreen';
 import { KannaScreen } from './components/KannaScreen';
 import { NaermyndScreen } from './components/NaermyndScreen';
 import { SkiljaScreen } from './components/SkiljaScreen';
 import './styles.css';
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS = ['menu', 'naermynd', 'kanna', 'skilja', 'aefa', 'beita'] as const;
+const SCREENS = ['menu', 'naermynd', 'kanna', 'skilja', 'aefa', 'beita', 'blad'] as const;
 type Screen = (typeof SCREENS)[number];
 
 type Counted = 'aefa' | 'beita';
@@ -82,6 +85,9 @@ const LEARN = [
 function Small({ children }: { children: ReactNode }) {
   return <sup className="pointer-coarse:text-[12px]">{children}</sup>;
 }
+
+/** The core parts in EFNA3JL05, which Siggi approved on 2027-01-01. */
+const CORE = ['1. Stæðan fyrir K', '2. Kc, Kp og hvarfstuðullinn Q', '3. Reikna með ICE-töflu'];
 
 function App() {
   const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
@@ -184,31 +190,34 @@ function App() {
                 hvernig styrkirnir í jafnvægi eru reiknaðir.
               </p>
 
-              <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
-                {PHASES.map((phase) => (
-                  <Fragment key={phase.id}>
-                    <MenuCard
-                      tone={phase.tone}
-                      icon={phase.icon}
-                      title={phase.name}
-                      subtitle={phase.description}
-                      result={resultOf(phase.id)}
-                      data-phase-card={phase.id}
-                      onClick={() => setScreen(phase.id)}
-                    />
-                    {/* Nærmynd draws K on its graph, and Kanna asks for it, so it stands after
-                        Kanna (Siggi, 2026-12-28). Never marked done; nothing in it is graded. */}
-                    {phase.id === 'kanna' && (
+              <CoreParts titles={CORE}>
+                <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
+                  {PHASES.map((phase) => (
+                    <Fragment key={phase.id}>
                       <MenuCard
-                        tone="naermynd"
-                        title="Nærmynd"
-                        subtitle="Sameindir í tveimur flöskum. Önnur byrjar með hvarfefnunum, hin með myndefnunum. Hvar enda þær?"
-                        onClick={() => setScreen('naermynd')}
+                        tone={phase.tone}
+                        icon={phase.icon}
+                        title={phase.name}
+                        subtitle={phase.description}
+                        result={resultOf(phase.id)}
+                        data-phase-card={phase.id}
+                        onClick={() => setScreen(phase.id)}
                       />
-                    )}
-                  </Fragment>
-                ))}
-              </div>
+                      {/* Nærmynd draws K on its graph, and Kanna asks for it, so it stands after
+                        Kanna (Siggi, 2026-12-28). Never marked done; nothing in it is graded. */}
+                      {phase.id === 'kanna' && (
+                        <MenuCard
+                          tone="naermynd"
+                          title="Nærmynd"
+                          subtitle="Sameindir í tveimur flöskum. Önnur byrjar með hvarfefnunum, hin með myndefnunum. Hvar enda þær?"
+                          onClick={() => setScreen('naermynd')}
+                        />
+                      )}
+                    </Fragment>
+                  ))}
+                  <PaperCard onClick={() => setScreen('blad')} />
+                </div>
+              </CoreParts>
 
               {completed.length > 0 && (
                 <MenuProgress onReset={resetProgress} className="mt-6">
@@ -297,6 +306,8 @@ function App() {
             onBack={backToMenu}
           />
         )}
+
+        {screen === 'blad' && <BladScreen onBack={backToMenu} />}
 
         {screen === 'beita' && (
           <BeitaScreen

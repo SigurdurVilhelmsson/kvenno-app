@@ -96,7 +96,7 @@ describe('the menu cards of the two practices', () => {
       [...container.querySelectorAll('[data-level-card]')].map((el) =>
         el.getAttribute('data-level-card')
       )
-    ).toEqual(['sort', 'level1', 'level2', 'level3', 'order']);
+    ).toEqual(['sort', 'level1', 'level2', 'level3', 'order', 'blad']);
     // Nærmynd, the explore part, stays first of all.
     const cards = [...container.querySelectorAll('button')].map((el) => el.textContent ?? '');
     expect(cards.findIndex((text) => text.includes('Nærmynd'))).toBeLessThan(

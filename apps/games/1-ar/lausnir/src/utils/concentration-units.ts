@@ -54,24 +54,31 @@ export function generateMassPercentProblem(): Problem {
     chemical,
     description: 'Massaprósenta',
     given: { solute, water },
-    question: `Þú leysir ${solute} g af ${chemical.displayName} í ${water} g af vatni. Hver er massaprósenta ${chemical.name} í lausninni?`,
+    question: `Þú leysir ${formatAnswer(solute)} g af ${chemical.displayName} í ${formatAnswer(water)} g af vatni. Hver er massaprósenta ${chemical.name} í lausninni?`,
     answer,
     unit: '%',
     difficulty: 'hard',
     hints: [
       'Massaprósenta = massi efnis ÷ massi lausnar × 100 %',
-      `Massi lausnar = massi efnis + massi vatns = ${solute} g + ${water} g = ${solution} g`,
-      `Massaprósenta = ${solute} g ÷ ${solution} g × 100 % = ${formatAnswer(answer)} %`,
+      `Massi lausnar = massi efnis + massi vatns = ${formatAnswer(solute)} g + ${formatAnswer(water)} g = ${formatAnswer(solution)} g`,
+      `Massaprósenta = ${formatAnswer(solute)} g ÷ ${formatAnswer(solution)} g × 100 % = ${formatAnswer(answer)} %`,
     ],
     steps: [
-      { title: 'Gefið:', lines: [`Massi efnis: ${solute} g`, `Massi vatns: ${water} g`] },
+      {
+        title: 'Gefið:',
+        lines: [`Massi efnis: ${formatAnswer(solute)} g`, `Massi vatns: ${formatAnswer(water)} g`],
+      },
       {
         title: 'Skref 1: Massi lausnarinnar',
-        lines: [`Lausnin er efnið og vatnið saman: ${solute} g + ${water} g = ${solution} g`],
+        lines: [
+          `Lausnin er efnið og vatnið saman: ${formatAnswer(solute)} g + ${formatAnswer(water)} g = ${formatAnswer(solution)} g`,
+        ],
       },
       {
         title: 'Skref 2: Massi efnis deilt með massa lausnar',
-        lines: [`${solute} g ÷ ${solution} g × 100 % = ${formatAnswer(answer)} %`],
+        lines: [
+          `${formatAnswer(solute)} g ÷ ${formatAnswer(solution)} g × 100 % = ${formatAnswer(answer)} %`,
+        ],
       },
     ],
     wrongRoutes: [
@@ -113,33 +120,38 @@ export function generatePpmProblem(): Problem {
   const unit = ppb ? 'ppb' : 'ppm';
   const power = ppb ? '10⁹' : '10⁶';
   // µg are millionths of a gram: written out, 0,86 µg is seven decimals.
-  const grams = ppb ? formatScientific(traceMass * toGrams, 2) : formatAnswer(traceMass * toGrams);
+  const grams = ppb ? formatScientific(traceMass * toGrams, 3) : formatAnswer(traceMass * toGrams);
   return {
     id: crypto.randomUUID(),
     type: 'ppm',
     description: ppb ? 'Milljarðshlutar (ppb)' : 'Milljónustu hlutar (ppm)',
     given: { sample, traceMass },
-    question: `${n(sample)} g sýni af vatni inniheldur ${n(traceMass)} ${unitMass} af ${trace.dat}. Hver er styrkur ${trace.gen} í ${unit}?`,
+    question: `${formatAnswer(sample)} g sýni af vatni inniheldur ${formatAnswer(traceMass)} ${unitMass} af ${trace.dat}. Hver er styrkur ${trace.gen} í ${unit}?`,
     answer,
     unit,
     difficulty: 'hard',
     hints: [
       `${unit} = massi efnis ÷ massi lausnar × ${power} og báðir massar í sömu einingu`,
-      `${n(traceMass)} ${unitMass} = ${grams} g`,
-      `${unit} = ${grams} g ÷ ${n(sample)} g × ${power} = ${formatAnswer(answer)} ${unit}`,
+      `${formatAnswer(traceMass)} ${unitMass} = ${grams} g`,
+      `${unit} = ${grams} g ÷ ${formatAnswer(sample)} g × ${power} = ${formatAnswer(answer)} ${unit}`,
     ],
     steps: [
       {
         title: 'Gefið:',
-        lines: [`Massi sýnis: ${n(sample)} g`, `Massi ${trace.gen}: ${n(traceMass)} ${unitMass}`],
+        lines: [
+          `Massi sýnis: ${formatAnswer(sample)} g`,
+          `Massi ${trace.gen}: ${formatAnswer(traceMass)} ${unitMass}`,
+        ],
       },
       {
         title: 'Skref 1: Sama massaeining',
-        lines: [`${n(traceMass)} ${unitMass} = ${grams} g`],
+        lines: [`${formatAnswer(traceMass)} ${unitMass} = ${grams} g`],
       },
       {
         title: `Skref 2: Massi efnis deilt með massa lausnar, sinnum ${power}`,
-        lines: [`${grams} g ÷ ${n(sample)} g × ${power} = ${formatAnswer(answer)} ${unit}`],
+        lines: [
+          `${grams} g ÷ ${formatAnswer(sample)} g × ${power} = ${formatAnswer(answer)} ${unit}`,
+        ],
       },
     ],
     // For ppm, forgetting mg → g and multiplying by 10⁹ both give 1000 times
@@ -243,28 +255,28 @@ export function generateMoleFractionProblem(): Problem {
     type: 'moleFraction',
     description: 'Mólhlutfall',
     given: { mass, molarMass, water },
-    question: `Lausn er búin til úr ${mass} g af ${solute.dat} (${solute.formula}, mólmassi ${n(molarMass)} g/mól) og ${water} g af vatni (mólmassi ${n(WATER_MOLAR_MASS)} g/mól). Hvert er mólhlutfall ${solute.gen}?`,
+    question: `Lausn er búin til úr ${formatAnswer(mass)} g af ${solute.dat} (${solute.formula}, mólmassi ${n(molarMass)} g/mól) og ${formatAnswer(water)} g af vatni (mólmassi ${n(WATER_MOLAR_MASS)} g/mól). Hvert er mólhlutfall ${solute.gen}?`,
     answer,
     unit: '',
     difficulty: 'hard',
     hints: [
       'Mólhlutfall = mól efnis ÷ mól allra efna í lausninni',
-      `Mól ${solute.gen}: ${mass} g ÷ ${n(molarMass)} g/mól = ${molSolute} mól. Mól vatns: ${water} g ÷ ${n(WATER_MOLAR_MASS)} g/mól = ${molWater} mól`,
+      `Mól ${solute.gen}: ${formatAnswer(mass)} g ÷ ${n(molarMass)} g/mól = ${molSolute} mól. Mól vatns: ${formatAnswer(water)} g ÷ ${n(WATER_MOLAR_MASS)} g/mól = ${molWater} mól`,
       `Mólhlutfall = ${molSolute} ÷ (${molSolute} + ${molWater}) = ${formatAnswer(answer)}`,
     ],
     steps: [
       {
         title: 'Gefið:',
         lines: [
-          `${mass} g af ${solute.dat}, ${n(molarMass)} g/mól`,
-          `${water} g af vatni, ${n(WATER_MOLAR_MASS)} g/mól`,
+          `${formatAnswer(mass)} g af ${solute.dat}, ${n(molarMass)} g/mól`,
+          `${formatAnswer(water)} g af vatni, ${n(WATER_MOLAR_MASS)} g/mól`,
         ],
       },
       {
         title: 'Skref 1: Mól hvors efnis',
         lines: [
-          `Mól ${solute.gen}: ${mass} g ÷ ${n(molarMass)} g/mól = ${molSolute} mól`,
-          `Mól vatns: ${water} g ÷ ${n(WATER_MOLAR_MASS)} g/mól = ${molWater} mól`,
+          `Mól ${solute.gen}: ${formatAnswer(mass)} g ÷ ${n(molarMass)} g/mól = ${molSolute} mól`,
+          `Mól vatns: ${formatAnswer(water)} g ÷ ${n(WATER_MOLAR_MASS)} g/mól = ${molWater} mól`,
         ],
       },
       {

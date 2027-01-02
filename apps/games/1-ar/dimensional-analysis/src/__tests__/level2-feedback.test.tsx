@@ -29,7 +29,8 @@ import { applyFactorPath } from '../utils/grading';
 import { clockPastNextGuard } from './next-guard-clock';
 
 /** How a `"1 g / 1000 mg"` factor reads as a button: numerator, then denominator. */
-const label = (factor: string) => factor.split(' / ').join('');
+/** A factor as its button prints it, with the Icelandic decimal comma. */
+const label = (factor: string) => factor.split(' / ').join('').replace('.', ',');
 const invert = (factor: string) => factor.split(' / ').reverse().join(' / ');
 
 function usedPanel(): HTMLElement | null {
@@ -230,7 +231,7 @@ describe('Level 2 — a second wrong try shows the right value (decisions item 2
       expect(verdict()).not.toContain('Rétt svar');
       fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
       submit('8888');
-      expect(verdict()).toContain(`Rétt svar: ${written(index)}.`);
+      expect(verdict()).toContain(`Rétt svar: ${written(index).replace(/(\d)\.(\d)/g, '$1,$2')}.`);
       expect(verdict()).not.toMatch(/\d\.\d/);
       // The answer is out: no third try.
       expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();

@@ -95,16 +95,19 @@ describe('the real Level 2 problem set', () => {
   });
 
   it('has an answer for every problem, none of them zero or unreadable', () => {
-    expect(withAnswers.length).toBe(10);
+    expect(withAnswers.length).toBe(13);
     for (const [id, , answer] of withAnswers) {
       expect(Number.isFinite(answer), id).toBe(true);
       expect(answer, id).not.toBe(0);
     }
   });
 
-  it('reproduces two answers computed by hand', () => {
+  it('reproduces five answers computed by hand', () => {
     const byId = (id: string) => withAnswers.find(([i]) => i === id)![2];
     expect(byId('L2-1')).toBeCloseTo(0.5, 10); // 500 mg -> g
+    expect(byId('L2-22')).toBeCloseTo(1560, 8); // 0,65 kg of cheese -> kr
+    expect(byId('L2-23')).toBeCloseTo(42.16, 2); // a marathon in km
+    expect(byId('L2-24')).toBeCloseTo(19.96, 2); // 44 pund -> g -> kg
     expect(byId('L2-20')).toBeCloseTo(0.35, 10); // 350 cm³ -> mL -> L
   });
 });

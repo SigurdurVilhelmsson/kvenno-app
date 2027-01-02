@@ -1,3 +1,4 @@
+import { threeFigures } from '@shared/components/Sections';
 import { formatDecimal } from '@shared/utils';
 
 import { CHEMICALS } from '../data';
@@ -110,8 +111,11 @@ function floorQuantity(value: number): number {
 /** A value printed as written, with the decimal comma. */
 const n = (value: number): string => formatDecimal(value);
 
-/** A volume in mL as litres: 250 mL is 0,25 L. */
-const litres = (mL: number): string => formatDecimal(mL / 1000, 3).replace(/,?0+$/, '');
+/** A given amount with three figures, since the answers are printed with three. */
+const three = (value: number): string => threeFigures(value).text;
+
+/** A volume in mL as litres: 250 mL is 0,250 L. */
+const litres = (mL: number): string => three(mL / 1000);
 
 /** What a solution of the substance is called: `NaCl-lausn`, `glúkósalausn`. */
 export function solutionName(chemical: Chemical): string {
@@ -147,17 +151,20 @@ function generateDilutionProblem(difficulty: Difficulty, chemical: Chemical): Pr
       chemical,
       description: 'Þynning',
       given: { M1, V1, V2 },
-      question: `Þú ert með ${V1} mL af ${n(M1)} M ${solutionName(chemical)}. Þú bætir vatni við þar til rúmmálið verður ${V2} mL. Hver verður mólstyrkurinn?`,
+      question: `Þú ert með ${three(V1)} mL af ${three(M1)} M ${solutionName(chemical)}. Þú bætir vatni við þar til rúmmálið verður ${three(V2)} mL. Hver verður mólstyrkurinn?`,
       answer: M2,
       unit: 'M',
       difficulty: 'easy',
       hints: [
         'Vatnið bætir engum mólum við, svo M₁ × V₁ = M₂ × V₂.',
-        `M₂ = M₁ × V₁ ÷ V₂ = ${n(M1)} M × ${V1} mL ÷ ${V2} mL`,
+        `M₂ = M₁ × V₁ ÷ V₂ = ${three(M1)} M × ${three(V1)} mL ÷ ${three(V2)} mL`,
         `M₂ = ${formatAnswer(M2)} M`,
       ],
       steps: [
-        { title: 'Gefið:', lines: [`M₁ = ${n(M1)} M, V₁ = ${V1} mL, V₂ = ${V2} mL`] },
+        {
+          title: 'Gefið:',
+          lines: [`M₁ = ${three(M1)} M, V₁ = ${three(V1)} mL, V₂ = ${three(V2)} mL`],
+        },
         {
           title: 'Skref 1: Mólin eru jafnmörg fyrir og eftir',
           lines: ['Mól = M × V, svo M₁ × V₁ = M₂ × V₂'],
@@ -166,7 +173,7 @@ function generateDilutionProblem(difficulty: Difficulty, chemical: Chemical): Pr
           title: 'Skref 2: M₂ einangrað og tölurnar settar inn',
           lines: [
             'M₂ = M₁ × V₁ ÷ V₂',
-            `M₂ = ${n(M1)} M × ${V1} mL ÷ ${V2} mL = ${formatAnswer(M2)} M`,
+            `M₂ = ${three(M1)} M × ${three(V1)} mL ÷ ${three(V2)} mL = ${formatAnswer(M2)} M`,
           ],
         },
       ],
@@ -189,17 +196,20 @@ function generateDilutionProblem(difficulty: Difficulty, chemical: Chemical): Pr
       chemical,
       description: 'Rúmmál stofnlausnar',
       given: { M1, M2, V2 },
-      question: `Þú þarft að útbúa ${V2} mL af ${n(M2)} M ${solutionName(chemical)} með því að þynna ${n(M1)} M stofnlausn. Hve marga mL þarftu af stofnlausninni?`,
+      question: `Þú þarft að útbúa ${three(V2)} mL af ${three(M2)} M ${solutionName(chemical)} með því að þynna ${three(M1)} M stofnlausn. Hve marga mL þarftu af stofnlausninni?`,
       answer: volume1,
       unit: 'mL',
       difficulty: difficulty,
       hints: [
         'Vatnið bætir engum mólum við, svo M₁ × V₁ = M₂ × V₂.',
-        `V₁ = M₂ × V₂ ÷ M₁ = ${n(M2)} M × ${V2} mL ÷ ${n(M1)} M`,
+        `V₁ = M₂ × V₂ ÷ M₁ = ${three(M2)} M × ${three(V2)} mL ÷ ${three(M1)} M`,
         `V₁ = ${formatAnswer(volume1)} mL`,
       ],
       steps: [
-        { title: 'Gefið:', lines: [`M₁ = ${n(M1)} M, M₂ = ${n(M2)} M, V₂ = ${V2} mL`] },
+        {
+          title: 'Gefið:',
+          lines: [`M₁ = ${three(M1)} M, M₂ = ${three(M2)} M, V₂ = ${three(V2)} mL`],
+        },
         {
           title: 'Skref 1: Mólin eru jafnmörg fyrir og eftir',
           lines: ['Mól = M × V, svo M₁ × V₁ = M₂ × V₂'],
@@ -208,7 +218,7 @@ function generateDilutionProblem(difficulty: Difficulty, chemical: Chemical): Pr
           title: 'Skref 2: V₁ einangrað og tölurnar settar inn',
           lines: [
             'V₁ = M₂ × V₂ ÷ M₁',
-            `V₁ = ${n(M2)} M × ${V2} mL ÷ ${n(M1)} M = ${formatAnswer(volume1)} mL`,
+            `V₁ = ${three(M2)} M × ${three(V2)} mL ÷ ${three(M1)} M = ${formatAnswer(volume1)} mL`,
           ],
         },
       ],
@@ -227,22 +237,25 @@ function generateMolarityProblem(difficulty: Difficulty, chemical: Chemical): Pr
     chemical,
     description: 'Mólstyrkur',
     given: { moles, volume },
-    question: `Þú leysir ${n(moles)} mól af ${chemical.name} í vatni svo að lausnin verður ${n(volume)} L. Hver er mólstyrkur hennar?`,
+    question: `Þú leysir ${three(moles)} mól af ${chemical.name} í vatni svo að lausnin verður ${three(volume)} L. Hver er mólstyrkur hennar?`,
     answer: molarity,
     unit: 'M',
     difficulty: difficulty,
     hints: [
       'M = mól ÷ L',
-      `M = ${n(moles)} mól ÷ ${n(volume)} L`,
+      `M = ${three(moles)} mól ÷ ${three(volume)} L`,
       `M = ${formatAnswer(molarity)} M`,
     ],
     steps: [
-      { title: 'Gefið:', lines: [`${n(moles)} mól af ${chemical.name}, ${n(volume)} L af lausn`] },
+      {
+        title: 'Gefið:',
+        lines: [`${three(moles)} mól af ${chemical.name}, ${three(volume)} L af lausn`],
+      },
       {
         title: 'Skref 1: Mólum deilt með lítrum',
         lines: [
           'M = mól ÷ L',
-          `M = ${n(moles)} mól ÷ ${n(volume)} L = ${formatAnswer(molarity)} M`,
+          `M = ${three(moles)} mól ÷ ${three(volume)} L = ${formatAnswer(molarity)} M`,
         ],
       },
     ],
@@ -266,30 +279,30 @@ function generateMolarityFromMassProblem(difficulty: Difficulty, chemical: Chemi
     chemical,
     description: 'Mólstyrkur út frá massa',
     given: { massInGrams, molarMass: chemical.molarMass, volumeInML },
-    question: `Þú leysir ${n(massInGrams)} g af ${chemical.displayName} í vatni svo að lausnin verður ${volumeInML} mL. Mólmassi ${chemical.name} er ${n(chemical.molarMass)} g/mól. Hver er mólstyrkur lausnarinnar?`,
+    question: `Þú leysir ${three(massInGrams)} g af ${chemical.displayName} í vatni svo að lausnin verður ${three(volumeInML)} mL. Mólmassi ${chemical.name} er ${n(chemical.molarMass)} g/mól. Hver er mólstyrkur lausnarinnar?`,
     answer: molarity,
     unit: 'M',
     difficulty: difficulty,
     hints: [
       'Fyrst mól = massi ÷ mólmassi, svo M = mól ÷ L.',
-      `mól = ${n(massInGrams)} g ÷ ${n(chemical.molarMass)} g/mól = ${carried} mól og ${volumeInML} mL = ${L} L`,
+      `mól = ${three(massInGrams)} g ÷ ${n(chemical.molarMass)} g/mól = ${carried} mól og ${three(volumeInML)} mL = ${L} L`,
       `M = ${carried} mól ÷ ${L} L = ${formatAnswer(molarity)} M`,
     ],
     steps: [
       {
         title: 'Gefið:',
         lines: [
-          `${n(massInGrams)} g af ${chemical.name}, ${n(chemical.molarMass)} g/mól, ${volumeInML} mL af lausn`,
+          `${three(massInGrams)} g af ${chemical.name}, ${n(chemical.molarMass)} g/mól, ${three(volumeInML)} mL af lausn`,
         ],
       },
       {
         title: 'Skref 1: Mól úr massa',
         lines: [
           'mól = massi ÷ mólmassi',
-          `mól = ${n(massInGrams)} g ÷ ${n(chemical.molarMass)} g/mól = ${carried} mól`,
+          `mól = ${three(massInGrams)} g ÷ ${n(chemical.molarMass)} g/mól = ${carried} mól`,
         ],
       },
-      { title: 'Skref 2: mL í L', lines: [`${volumeInML} mL ÷ 1000 = ${L} L`] },
+      { title: 'Skref 2: mL í L', lines: [`${three(volumeInML)} mL ÷ 1000 = ${L} L`] },
       {
         title: 'Skref 3: Mólum deilt með lítrum',
         lines: ['M = mól ÷ L', `M = ${carried} mól ÷ ${L} L = ${formatAnswer(molarity)} M`],
@@ -318,26 +331,26 @@ function generateMassFromMolarityProblem(difficulty: Difficulty, chemical: Chemi
     chemical,
     description: 'Massi út frá mólstyrk',
     given: { molarity, volumeInML, molarMass: chemical.molarMass },
-    question: `Þú ert með ${volumeInML} mL af ${n(molarity)} M ${solutionName(chemical)}. Hve mörg grömm af ${chemical.name} eru í henni? Mólmassi ${chemical.name} er ${n(chemical.molarMass)} g/mól.`,
+    question: `Þú ert með ${three(volumeInML)} mL af ${three(molarity)} M ${solutionName(chemical)}. Hve mörg grömm af ${chemical.name} eru í henni? Mólmassi ${chemical.name} er ${n(chemical.molarMass)} g/mól.`,
     answer: mass,
     unit: 'g',
     difficulty: difficulty,
     hints: [
       'Fyrst mól = M × L, svo massi = mól × mólmassi.',
-      `${volumeInML} mL = ${L} L, svo mól = ${n(molarity)} M × ${L} L = ${carried} mól`,
+      `${three(volumeInML)} mL = ${L} L, svo mól = ${three(molarity)} M × ${L} L = ${carried} mól`,
       `massi = ${carried} mól × ${n(chemical.molarMass)} g/mól = ${formatAnswer(mass)} g`,
     ],
     steps: [
       {
         title: 'Gefið:',
         lines: [
-          `${volumeInML} mL af ${n(molarity)} M ${solutionName(chemical)}, ${n(chemical.molarMass)} g/mól`,
+          `${three(volumeInML)} mL af ${three(molarity)} M ${solutionName(chemical)}, ${n(chemical.molarMass)} g/mól`,
         ],
       },
-      { title: 'Skref 1: mL í L', lines: [`${volumeInML} mL ÷ 1000 = ${L} L`] },
+      { title: 'Skref 1: mL í L', lines: [`${three(volumeInML)} mL ÷ 1000 = ${L} L`] },
       {
         title: 'Skref 2: Mól úr mólstyrk',
-        lines: ['mól = M × L', `mól = ${n(molarity)} M × ${L} L = ${carried} mól`],
+        lines: ['mól = M × L', `mól = ${three(molarity)} M × ${L} L = ${carried} mól`],
       },
       {
         title: 'Skref 3: Massi úr mólum',
@@ -373,28 +386,28 @@ function generateMixingProblem(difficulty: Difficulty, chemical: Chemical): Prob
     chemical,
     description: 'Tveimur lausnum blandað saman',
     given: { M1, V1, M2, V2 },
-    question: `Þú blandar ${V1} mL af ${n(M1)} M ${solutionName(chemical)} saman við ${V2} mL af ${n(M2)} M ${solutionName(chemical)}. Hver er mólstyrkur blöndunnar?`,
+    question: `Þú blandar ${three(V1)} mL af ${three(M1)} M ${solutionName(chemical)} saman við ${three(V2)} mL af ${three(M2)} M ${solutionName(chemical)}. Hver er mólstyrkur blöndunnar?`,
     answer: finalMolarity,
     unit: 'M',
     difficulty: difficulty,
     hints: [
       'Leggðu saman mólin úr báðum lausnunum og deildu með heildarrúmmálinu.',
-      `M = (${n(M1)} × ${V1} + ${n(M2)} × ${V2}) ÷ (${V1} + ${V2})`,
+      `M = (${three(M1)} × ${V1} + ${three(M2)} × ${V2}) ÷ (${V1} + ${V2})`,
       `M = ${formatAnswer(finalMolarity)} M`,
     ],
     steps: [
       {
         title: 'Gefið:',
         lines: [
-          `Lausn 1: ${n(M1)} M, ${V1} mL = ${litres(V1)} L`,
-          `Lausn 2: ${n(M2)} M, ${V2} mL = ${litres(V2)} L`,
+          `Lausn 1: ${three(M1)} M, ${three(V1)} mL = ${litres(V1)} L`,
+          `Lausn 2: ${three(M2)} M, ${three(V2)} mL = ${litres(V2)} L`,
         ],
       },
       {
         title: 'Skref 1: Mól í hvorri lausn og alls',
         lines: [
-          `Lausn 1: ${n(M1)} M × ${litres(V1)} L = ${n(moles1)} mól`,
-          `Lausn 2: ${n(M2)} M × ${litres(V2)} L = ${n(moles2)} mól`,
+          `Lausn 1: ${three(M1)} M × ${litres(V1)} L = ${n(moles1)} mól`,
+          `Lausn 2: ${three(M2)} M × ${litres(V2)} L = ${n(moles2)} mól`,
           `Alls: ${n(moles1)} + ${n(moles2)} = ${n(totalMoles)} mól`,
         ],
       },

@@ -1,0 +1,69 @@
+# Tilraunablað: það sem á aðeins við þessa tilraun. Allt sem á við allar skýrslur er í ../skyrsla.yaml.
+# Orðin eru orð vinnuseðilsins. Eftir breytingu: pnpm lab-reports:build
+id: hradi
+ar: 2
+afangi: EFNA2EH05
+numer: 2
+heiti: Hraði efnahvarfa
+vinnusedill: Tilraun 2, Hraði efnahvarfa
+
+fraedikafli:
+  hugtok:
+    - hraði efnahvarfa og hvernig hann er mældur
+    - áhrif mólstyrks á hraða efnahvarfs
+    - hraðajafna, hraðafasti (k) og stig efnahvarfs
+    - hvernig stigið er fundið út frá mælingum þar sem mólstyrkur annars hvarfefnisins er fastur
+    - mólstyrkur og þynning lausna
+  jofnur:
+    - S₂O₃²⁻(aq) + H⁺(aq) → S(s) + HSO₃⁻(aq)
+    - hraði = k · [S₂O₃²⁻]ᵐ · [H⁺]ⁿ
+    - M = n / V
+    - M₁ · V₁ = M₂ · V₂
+
+taeki-og-efni:
+  listi:
+    - Na₂S₂O₃(s)
+    - 2,0 M HCl-lausn
+    - afjónað vatn
+    - vog
+    - mæliflöskur
+    - pípettur
+    - 100 mL bikarglös
+    - hitamælar
+    - skeiðklukka
+    - hvítt blað með krossi
+
+nidurstodur:
+  maelingar:
+    - 'Tafla vinnuseðilsins er fyllt út fyrir mælingarnar fimm: mólstyrkur S₂O₃²⁻ og H⁺, númer lausnanna og tíminn.'
+    - Hitastig lausnanna.
+  utreikningar:
+    - Massi Na₂S₂O₃ í lausn 1 og lausn 2, með kristalvatninu ef efnið inniheldur það.
+    - Rúmmál af lausn 2 sem þarf í lausn 3.
+    - Rúmmál af lausn 4 sem þarf í lausn 5 og í lausn 6.
+    - 1/t fyrir hverja mælingu.
+    - k-fastinn fyrir hverja mælingu og meðaltal hans.
+  spurningar:
+    - Af hvaða stigi efnahvarfið er með tilliti til S₂O₃²⁻, hvaða línur í töflunni sýna það og hvernig.
+    - Af hvaða stigi efnahvarfið er með tilliti til H⁺, hvaða línur í töflunni sýna það og hvernig.
+    - Hraðajafna hvarfsins með útreiknuðum k-fasta.
+
+lokaord:
+  atridi:
+    - Sagt er hvaða áhrif mólstyrkur hvors hvarfefnis hefur á hraðann, með vísun í mældan tíma.
+    - Rætt er hvar mesta óvissan er í mælingunum.
+
+# Viðmið fyrir kennarann og tólið. Þau fara aldrei til nemanda.
+kennari:
+  vidmid:
+    - 'Lausn 1 (100 mL af 0,2 M) er 0,020 mól af Na₂S₂O₃: 4,96 g af Na₂S₂O₃·5H₂O (248,18 g/mól) eða 3,16 g af vatnsfríu efni (158,11 g/mól).'
+    - 'Lausn 2 (250 mL af 0,1 M) er 0,025 mól af Na₂S₂O₃: 6,20 g af Na₂S₂O₃·5H₂O eða 3,95 g af vatnsfríu efni.'
+    - 'Þynningarnar: 50 mL af lausn 2 í lausn 3, 50 mL af lausn 4 í lausn 5 og 62,5 mL af lausn 4 í lausn 6.'
+    - 1/t stendur fyrir hraðann, eins og á vinnuseðlinum.
+    - 'Í mælingunum fylgir 1/t yfirleitt [S₂O₃²⁻] og breytist lítið með [H⁺]. Hvarfið er þá fyrsta stigs með tilliti til S₂O₃²⁻ og núllta stigs með tilliti til H⁺.'
+    - Stigið og hraðajafnan eiga að fylgja mælingum hópsins. Önnur niðurstaða telst rétt ef hún er rökstudd með línum úr töflunni.
+    - 'Stig með tilliti til S₂O₃²⁻ fæst úr línunum þar sem [H⁺] er 0,5 M. Stig með tilliti til H⁺ fæst úr línunum þar sem [S₂O₃²⁻] er 0,1 M.'
+    - Algeng villa er að lesa stigin af stuðlum efnajöfnunnar í stað mælinganna.
+    - 'Styrkirnir í töflu vinnuseðilsins eru styrkir lausnanna fyrir blöndun. Jafnstórum skömmtum er blandað saman, svo í glasinu er hvor styrkur helmingi lægri. Skýrsla sem reiknar k með öðrum hvorum styrknum er rétt ef hún er sjálfri sér samkvæm.'
+    - 'Eining k fylgir hraðajöfnunni. Þegar 1/t stendur fyrir hraðann og hvarfið er fyrsta stigs í heild er hún M⁻¹s⁻¹.'
+    - 'Óvissa: mat augans á því hvenær krossinn hverfur, hitastigið, mæling rúmmáls og hve hratt var hellt.'

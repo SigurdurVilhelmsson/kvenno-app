@@ -439,7 +439,7 @@ export const ELECTRO_TOPICS: readonly ReviewTopic[] = [
     practised: PRACTISED.voltage,
     variants: [
       freeEnergy('dg-zn-cu', 'Zn2+/Zn', 'Cu2+/Cu'),
-      freeEnergy('dg-al-zn', 'Al3+/Al', 'Zn2+/Zn'),
+      freeEnergy('dg-al-fe', 'Al3+/Al', 'Fe2+/Fe'),
       freeEnergy('dg-ni-ag', 'Ni2+/Ni', 'Ag+/Ag'),
     ],
   },
@@ -503,6 +503,62 @@ export const ELECTRO_TOPICS: readonly ReviewTopic[] = [
           'Þannig ver sink járn. Er E° hjá tini lægra eða hærra en hjá járni?',
         ],
         ['Ekkert breytist', 'Tveir ólíkir málmar snertast nú í röku lofti. Hvað myndast þá?'],
+      ],
+    })
+  ),
+  // Siggi, 2027-01-01: "Add batteries". The book's 17.5, as Galvaníker practises it.
+  topic(
+    'batteries',
+    pick({
+      id: 'rafhlada-mno2',
+      prompt:
+        'Í alkalínrafhlöðu eru sink og MnO₂. Hvað verður um MnO₂ þegar rafhlaðan gefur straum?',
+      hint: 'Sinkið oxast. Hvað verður þá um rafeindirnar sem það lætur af hendi?',
+      right: [
+        'Það afoxast við katóðuna',
+        'Sinkið lætur rafeindir af hendi við anóðuna. Þær fara um tækið og MnO₂ tekur við þeim við katóðuna.',
+      ],
+      wrong: [
+        [
+          'Það oxast við anóðuna',
+          'Sinkið oxast. Geta bæði efnin látið rafeindir af hendi í sama keri?',
+        ],
+        ['Það oxast við katóðuna', 'Raftroðið er rétt. Hvað kallast hvarfið sem verður þar?'],
+        ['Það breytist ekki', 'Rafeindirnar frá sinkinu þurfa að enda einhvers staðar. Hvar?'],
+      ],
+    }),
+    pick({
+      id: 'rafhlada-rod',
+      prompt: 'Þrjár eins 1,5 V rafhlöður eru raðtengdar í vasaljósi. Hvaða spennu fær ljósið?',
+      hint: 'Hver rafhlaða ýtir á rafeindirnar á eftir þeirri næstu. Hvað verður þá um spennurnar?',
+      right: ['4,5 V', 'Spennur kera sem eru raðtengd leggjast saman: 3 · 1,5 V = 4,5 V.'],
+      wrong: [
+        ['1,5 V', 'Þetta er spenna einnar rafhlöðu. Hvað gerist þegar fleiri eru raðtengdar?'],
+        ['0,5 V', 'Hér er deilt með fjöldanum. Skipta rafhlöðurnar spennunni á milli sín?'],
+        ['3,4 V', 'Hér er 1,5 margfaldað með sjálfu sér. Hve margar spennur á að leggja saman?'],
+      ],
+    }),
+    pick({
+      id: 'rafhlada-hlada',
+      prompt: 'Hvað þarf að gilda um hvarfið í rafhlöðu svo að hægt sé að hlaða hana?',
+      hint: 'Hvaða efni þurfa að vera í rafhlöðunni þegar hún er fullhlaðin á ný?',
+      right: [
+        'Straumur utan frá getur snúið því við',
+        'Við hleðslu verða hvarfefnin aftur til úr myndefnunum. Hvarfið fer þá í öfuga átt og það krefst orku.',
+      ],
+      wrong: [
+        [
+          'Það þarf að vera sjálfgengt í báðar áttir',
+          'Ef hvarf er sjálfgengt í aðra áttina, er það þá sjálfgengt í hina?',
+        ],
+        [
+          'Myndefnin þurfa að hverfa úr rafhlöðunni',
+          'Úr hverju yrðu hvarfefnin þá til aftur við hleðsluna?',
+        ],
+        [
+          'Í því mega engar rafeindir flytjast',
+          'Án rafeindaflutnings yrði enginn straumur. Hvað þarf þá að gerast við hleðslu?',
+        ],
       ],
     })
   ),

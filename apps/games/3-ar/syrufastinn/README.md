@@ -500,6 +500,19 @@ kemur talan sjálf: …` (gone since the menus of 2026-12-26). Held by `wording.
   says to enter, and the x the 5 % check echoes back. Held by `wording.test.tsx` (`constants as
 the source gives them`).
 
+## Two practices for EFNA3JL05's tests (2027-01-01)
+
+`Raðaðu sýrum eftir Ka` (`data/rodun.ts`) and `Frá pH til upphafsstyrks` (`data/upphafsstyrkur.ts`), counted,
+with a second version on the next run. Every constant is Appendix D's.
+
+## Leystu á blaði, and the core parts (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: the pH of a weak acid in full, Ka and Kb from a measured pH, and a drawing of a strong and a weak acid.
+Nothing is counted, so it ends `Lokið`. The screen is shared (`@shared/components/PaperTasks`), and none
+of it comes from a class test. `paper-tasks.test.tsx` plays the section and works out every sum again.
+The cards marked `Aðalatriði` are those Siggi approved for the autumn course; `core-parts.test.tsx` holds them.
+
 ## Tests
 
 They check the engine against literature values rather than against itself: the exact root

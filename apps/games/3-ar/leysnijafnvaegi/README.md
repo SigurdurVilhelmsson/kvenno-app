@@ -203,9 +203,9 @@ lausnum er blandað`), and the card this file calls Kanna is `Hve mikið leysist
   EFNA3JL05, and marked items come last and are not counted). The phase runs on the shared
   `useRunWithExtras`: six problems, the result, and on it `Opna ítarefni`, which poses the Mohr
   pair and the order of three as `1/2` and `2/2` under the heading `Hlutfelling` with the mark,
-  nothing counted, and back to the same result (`beita-extras.test.tsx`). The menu card says
-  `Tvö verkefni um hvað fellur út fyrst fylgja sem ítarefni.` and carries no mark; of the menu's
-  `Þú lærir` lines the one on hlutfelling does. A count saved over the old eight stays on the
+  nothing counted, and back to the same result (`beita-extras.test.tsx`). **The whole part
+  is marked `Ítarefni` since 2027-01-01** (Siggi: the course ends at 17.4, before precipitation by
+  Q), on its card and on two of the menu's `Þú lærir` lines; it counts as before. A count saved over the old eight stays on the
   card until the phase is run again. A tap picks (`Já, Q > Ksp` and `Nei, Q < Ksp` are
   radios, the shared `OptionList` since 2026-12-23 and 44 px tall where they were 52, their words
   centred by a class on the label itself, since one handed to the option loses to the shared
@@ -384,6 +384,20 @@ Ksp stand, and the reminder to dilute.
 `Æfa aftur`. In part 2 six of the ten are new; the rule that no earlier page prints an answer leaves
 few salts to ask about from s to Ksp, so four come again. In part 3 all six mixtures are new and four
 of the verdicts are turned round, each the same in both books. The Ítarefni orders keep one version.
+
+## Leysni í g/L og Ksp úr pH (2027-01-01)
+
+A counted practice (`data/gramm.ts`) for two kinds of task in EFNA3JL05's tests, with a second version on the
+next run. Every Ksp is Appendix D's. Part 3 is marked `Ítarefni` since the same day (Siggi): the
+course's plan ends at solubility.
+
+## Leystu á blaði, and the core parts (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: from Ksp to grams in a litre, pure water against a salt solution, and which of two salts dissolves better.
+Nothing is counted, so it ends `Lokið`. The screen is shared (`@shared/components/PaperTasks`), and none
+of it comes from a class test. `paper-tasks.test.tsx` plays the section and works out every sum again.
+The cards marked `Aðalatriði` are those Siggi approved for the autumn course; `core-parts.test.tsx` holds them.
 
 ## Open
 

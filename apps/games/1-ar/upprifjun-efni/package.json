@@ -1,0 +1,29 @@
+{
+  "name": "@kvenno/upprifjun-efni",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Upprifjun í EFNA2AT02 - blönduð dæmi fyrir tímaverkefnin og lokaprófið",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build && mv ../../../../dist/efnafraedi/1-ar/games/index.html ../../../../dist/efnafraedi/1-ar/games/upprifjun-efni.html",
+    "preview": "vite preview",
+    "type-check": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@kvenno/shared": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

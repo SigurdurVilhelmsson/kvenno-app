@@ -311,6 +311,14 @@ A lump has a lit face, a strip and a nail a bright edge, and iodine and sulfur l
 grains, each in the element's own colour (`FrumefnabekkurViews.tsx`). The number of a glass stands
 beside it in words, never on it. The periodic tables are tables and keep their flat colours.
 
+## Leystu á blaði, and the core parts (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: protons, neutrons and electrons counted, massatala told from atómmassi, and the ion an element forms from its place in the table.
+Nothing is counted, so it ends `Lokið`. The screen is shared (`@shared/components/PaperTasks`), and none
+of it comes from a class test. `paper-tasks.test.tsx` plays the section and works out every sum again.
+The cards marked `Aðalatriði` are those Siggi approved for the autumn course; `core-parts.test.tsx` holds them.
+
 ## Open
 
 - **What the move to the one interface left for Siggi** is in `docs/REVIEW-QUEUE.md` C34, under

@@ -1,7 +1,7 @@
 # Upprifjun í EFNA3RL05
 
 Mixed practice for the elective's three chapter tests (2027-01-01): `Fyrir prófið úr lotubundnum eiginleikum` (8 items),
-`Fyrir prófið úr rafefnafræði` (10) and `Fyrir prófið úr kjarnaefnafræði` (10). A run asks one item of
+`Fyrir prófið úr rafefnafræði` (11) and `Fyrir prófið úr kjarnaefnafræði` (10). A run asks one item of
 every topic in a new order, and nothing says which topic an item is, since choosing the method is
 the practice. A new run takes the next of the topic's three items. The result links to the
 sections that practise what was missed, those of second-year games opened with `?ar=3`.

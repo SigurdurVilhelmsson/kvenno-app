@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useMemo, useRef } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   ExtraMark,
   Header,
@@ -9,25 +10,39 @@ import {
   MoreGamesLink,
 } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { AefaScreen } from './components/AefaScreen';
 import { BeitaScreen } from './components/BeitaScreen';
+import { BladScreen } from './components/BladScreen';
 import { BotnfallScreen } from './components/BotnfallScreen';
+import { GrammScreen } from './components/GrammScreen';
 import { KannaScreen } from './components/KannaScreen';
 import { NaermyndScreen } from './components/NaermyndScreen';
 import { SkiljaScreen } from './components/SkiljaScreen';
 import { TITLE as BOTNFALL_TITLE } from './data/botnfall';
+import { GRAMM_CARD, GRAMM_TITLE } from './data/gramm';
 import './styles.css';
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS = ['menu', 'botnfall', 'naermynd', 'kanna', 'skilja', 'aefa', 'beita'] as const;
+const SCREENS = [
+  'menu',
+  'botnfall',
+  'naermynd',
+  'kanna',
+  'skilja',
+  'aefa',
+  'gramm',
+  'beita',
+  'blad',
+] as const;
 type Screen = (typeof SCREENS)[number];
 
 /** The two phases that end in a count. */
-type Counted = 'aefa' | 'beita';
+type Counted = 'aefa' | 'gramm' | 'beita';
 
 interface Progress {
   completed: Screen[];
@@ -46,6 +61,8 @@ const PHASES: {
   description: string;
   tone: MenuCardTone;
   icon?: string;
+  /** Beyond the course, so the card carries the mark `Ítarefni`. */
+  extra?: boolean;
 }[] = [
   {
     id: 'kanna',
@@ -72,11 +89,15 @@ const PHASES: {
     id: 'beita',
     name: '3. Botnfall þegar lausnum er blandað',
     description:
-      'Berðu Q saman við Ksp og segðu til um hvort nokkuð fellur út. Tvö verkefni um hvað fellur út fyrst fylgja sem ítarefni.',
+      'Berðu Q saman við Ksp og segðu til um hvort nokkuð fellur út. Tvö verkefni um hvað fellur út fyrst fylgja á eftir.',
     tone: 3,
     icon: '🎯',
+    extra: true,
   },
 ];
+
+/** The core parts in EFNA3JL05, which Siggi approved on 2027-01-01. */
+const CORE = ['1. Frá Ksp til mólarleysni', '2. Reikna mólarleysni og Ksp', GRAMM_TITLE];
 
 function App() {
   const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
@@ -115,7 +136,10 @@ function App() {
 
   /** What a phase's menu card says: a count where the phase has one, `Lokið` where it has not. */
   const resultOf = (phase: Screen): string | null => {
-    const counted = phase === 'aefa' || phase === 'beita' ? progress.results?.[phase] : undefined;
+    const counted =
+      phase === 'aefa' || phase === 'gramm' || phase === 'beita'
+        ? progress.results?.[phase]
+        : undefined;
     if (counted) return `${counted.correct} af ${counted.total} rétt`;
     return completed.includes(phase) ? 'Lokið' : null;
   };
@@ -189,41 +213,57 @@ function App() {
                 eftir styrk lausnanna sem er blandað saman.
               </p>
 
-              <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
-                {/* The opening search: which number decides, and how large it is. First, because
+              <CoreParts titles={CORE}>
+                <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
+                  {/* The opening search: which number decides, and how large it is. First, because
                     every other card prints Ksp. Nothing in it is counted, so it ends `Lokið`. */}
-                <MenuCard
-                  tone="kanna"
-                  title={BOTNFALL_TITLE}
-                  subtitle="Blandaðu í sextán glös og finndu töluna sem ræður því hvort botnfall myndast."
-                  result={progress.botnfall ? 'Lokið' : null}
-                  data-phase-card="botnfall"
-                  onClick={openSearch}
-                />
-                {PHASES.map((phase) => (
-                  <Fragment key={phase.id}>
-                    <MenuCard
-                      tone={phase.tone}
-                      icon={phase.icon}
-                      title={phase.name}
-                      subtitle={phase.description}
-                      result={resultOf(phase.id)}
-                      data-phase-card={phase.id}
-                      onClick={() => setScreen(phase.id)}
-                    />
-                    {/* Nærmynd: the ions behind Ksp, after the two cards the student tries things on
-                        (Siggi, 2026-12-28). Never marked done; nothing in it is graded. */}
-                    {phase.id === 'kanna' && (
+                  <MenuCard
+                    tone="kanna"
+                    title={BOTNFALL_TITLE}
+                    subtitle="Blandaðu í sextán glös og finndu töluna sem ræður því hvort botnfall myndast."
+                    result={progress.botnfall ? 'Lokið' : null}
+                    data-phase-card="botnfall"
+                    onClick={openSearch}
+                  />
+                  {PHASES.map((phase) => (
+                    <Fragment key={phase.id}>
                       <MenuCard
-                        tone="naermynd"
-                        title="Nærmynd"
-                        subtitle="Sjáðu jónirnar sjálfar: í mettaðri lausn, þegar tveimur lausnum er blandað og í Mohr-títrun, þar sem klóríð er mælt."
-                        onClick={() => setScreen('naermynd')}
+                        tone={phase.tone}
+                        icon={phase.icon}
+                        extra={phase.extra}
+                        title={phase.name}
+                        subtitle={phase.description}
+                        result={resultOf(phase.id)}
+                        data-phase-card={phase.id}
+                        onClick={() => setScreen(phase.id)}
                       />
-                    )}
-                  </Fragment>
-                ))}
-              </div>
+                      {/* Nærmynd: the ions behind Ksp, after the two cards the student tries things on
+                        (Siggi, 2026-12-28). Never marked done; nothing in it is graded. */}
+                      {phase.id === 'kanna' && (
+                        <MenuCard
+                          tone="naermynd"
+                          title="Nærmynd"
+                          subtitle="Sjáðu jónirnar sjálfar: í mettaðri lausn, þegar tveimur lausnum er blandað og í Mohr-títrun, þar sem klóríð er mælt."
+                          onClick={() => setScreen('naermynd')}
+                        />
+                      )}
+                      {/* Part 2's practice (2027-01-01): the forms the course's tests use. */}
+                      {phase.id === 'aefa' && (
+                        <MenuCard
+                          tone="aefing"
+                          icon="⚖️"
+                          title={GRAMM_TITLE}
+                          subtitle={GRAMM_CARD}
+                          result={resultOf('gramm')}
+                          data-phase-card="gramm"
+                          onClick={() => setScreen('gramm')}
+                        />
+                      )}
+                      {phase.id === 'aefa' && <PaperCard onClick={() => setScreen('blad')} />}
+                    </Fragment>
+                  ))}
+                </div>
+              </CoreParts>
 
               {(completed.length > 0 || progress.botnfall) && (
                 <MenuProgress onReset={resetProgress} className="mt-6">
@@ -257,6 +297,7 @@ function App() {
                     <span>
                       Að reikna Q eftir blöndun og bera það saman við Ksp. Þynningin kemur fyrst og
                       hún gleymist oft
+                      <ExtraMark afterWords className="ml-2 align-middle" />
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
@@ -345,6 +386,15 @@ function App() {
             onBack={backToMenu}
           />
         )}
+
+        {screen === 'gramm' && (
+          <GrammScreen
+            onComplete={(correct, total) => recordResult('gramm', correct, total)}
+            onBack={backToMenu}
+          />
+        )}
+
+        {screen === 'blad' && <BladScreen onBack={backToMenu} />}
 
         {screen === 'beita' && (
           <BeitaScreen

@@ -37,7 +37,7 @@ const cards = (root: ParentNode) =>
   }));
 
 describe('the Year 1 list of games', () => {
-  it('ends the autumn course on the second-year Rafeindabygging', () => {
+  it('ends the autumn course on the second-year Rafeindabygging and the review', () => {
     const autumn = hub('1-ar').querySelector('section[aria-labelledby="afangi-EFNA2AT02"]')!;
     expect(cards(autumn)).toEqual([
       { title: '1. Einingagreining', href: '/efnafraedi/1-ar/games/dimensional-analysis.html' },
@@ -46,6 +46,10 @@ describe('the Year 1 list of games', () => {
       {
         title: '4. Rafeindabygging',
         href: '/efnafraedi/2-ar/games/rafeindabygging.html?ar=1',
+      },
+      {
+        title: '5. Upprifjun í EFNA2AT02',
+        href: '/efnafraedi/1-ar/games/upprifjun-efni.html',
       },
     ]);
   });
@@ -83,7 +87,7 @@ describe('the other lists', () => {
       'afangi-EFNA3RL05',
       'afangi-EFNA3LÍ05',
     ]);
-    expect(cards(sections[0])).toHaveLength(8);
+    expect(cards(sections[0])).toHaveLength(9);
     // Two of the elective's are second-year games, told that the student came from this list.
     expect(cards(sections[1])).toEqual([
       { title: '1. Rafeindabygging', href: '/efnafraedi/2-ar/games/rafeindabygging.html?ar=3' },

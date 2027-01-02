@@ -1,12 +1,22 @@
 import { Fragment, useCallback, useMemo, useRef } from 'react';
 
-import { ErrorBoundary, Header, MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
+import {
+  CoreParts,
+  ErrorBoundary,
+  Header,
+  MenuCard,
+  MenuProgress,
+  MoreGamesLink,
+} from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { RodunScreen, UpphafScreen } from './components/Aefingar';
 import { ApplyScreen } from './components/ApplyScreen';
+import { BladScreen } from './components/BladScreen';
 import { ExploreScreen } from './components/ExploreScreen';
 import { GrunnurScreen } from './components/GrunnurScreen';
 import { NaermyndScreen } from './components/NaermyndScreen';
@@ -14,13 +24,33 @@ import { PracticeScreen } from './components/PracticeScreen';
 import { UnderstandScreen } from './components/UnderstandScreen';
 import { GRUNNUR_SUBTITLE, GRUNNUR_TITLE } from './data/grunnur';
 import { PRACTICE_PROBLEMS } from './data/problems';
+import { RODUN_CARD, RODUN_TITLE } from './data/rodun';
+import { UPPHAF_CARD, UPPHAF_TITLE } from './data/upphafsstyrkur';
 import './styles.css';
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS = ['menu', 'naermynd', 'grunnur', 'kanna', 'skilja', 'aefa', 'beita'] as const;
+const SCREENS = [
+  'menu',
+  'naermynd',
+  'grunnur',
+  'kanna',
+  'skilja',
+  'rodun',
+  'aefa',
+  'upphaf',
+  'beita',
+  'blad',
+] as const;
 type Screen = (typeof SCREENS)[number];
 /** The sections that end in a count: the practice before the phases, and two of the phases. */
-type Counted = 'grunnur' | 'aefa' | 'beita';
+type Counted = 'grunnur' | 'rodun' | 'aefa' | 'upphaf' | 'beita';
+const COUNTED: readonly Screen[] = [
+  'grunnur',
+  'rodun',
+  'aefa',
+  'upphaf',
+  'beita',
+] satisfies Counted[];
 
 interface Progress {
   completed: Screen[];
@@ -29,6 +59,14 @@ interface Progress {
 }
 
 const NUMBER_WORDS = ['Núll', 'Eitt', 'Tvö', 'Þrjú', 'Fjögur', 'Fimm', 'Sex', 'Sjö', 'Átta', 'Níu'];
+
+/** The practice that follows a part (2027-01-01): what the course's tests ask of it. */
+const PRACTICE_AFTER: Partial<
+  Record<Screen, { id: 'rodun' | 'upphaf'; icon: string; title: string; subtitle: string }>
+> = {
+  skilja: { id: 'rodun', icon: '📶', title: RODUN_TITLE, subtitle: RODUN_CARD },
+  aefa: { id: 'upphaf', icon: '⏪', title: UPPHAF_TITLE, subtitle: UPPHAF_CARD },
+};
 
 const PHASES: {
   id: Screen;
@@ -65,6 +103,16 @@ const PHASES: {
     tone: 3,
     icon: '🎯',
   },
+];
+
+/** The core parts in EFNA3JL05, which Siggi approved on 2027-01-01. */
+const CORE = [
+  'Sýrur, basar og pH',
+  '1. Sýrufastajafnan',
+  RODUN_TITLE,
+  '2. pH veikrar sýru',
+  UPPHAF_TITLE,
+  '3. Ka, Kb og klofnunarhlutfall',
 ];
 
 function App() {
@@ -104,12 +152,26 @@ function App() {
 
   /** What a phase's menu card says: a count where the phase has one, `Lokið` where it has not. */
   const resultOf = (phase: Screen): string | null => {
-    const counted =
-      phase === 'grunnur' || phase === 'aefa' || phase === 'beita'
-        ? progress.results?.[phase]
-        : undefined;
+    const counted = COUNTED.includes(phase) ? progress.results?.[phase as Counted] : undefined;
     if (counted) return `${counted.correct} af ${counted.total} rétt`;
     return completed.includes(phase) ? 'Lokið' : null;
+  };
+
+  const practiceCard = (after: Screen) => {
+    const practice = PRACTICE_AFTER[after];
+    if (!practice) return null;
+    const { id, icon, title, subtitle } = practice;
+    return (
+      <MenuCard
+        tone="aefing"
+        icon={icon}
+        title={title}
+        subtitle={subtitle}
+        result={resultOf(id)}
+        data-phase-card={id}
+        onClick={() => openSection(id)}
+      />
+    );
   };
 
   const backToMenu = useCallback(() => setScreen('menu'), [setScreen]);
@@ -178,43 +240,47 @@ function App() {
                 nota stenst næstum alltaf en ekki alveg alltaf.
               </p>
 
-              <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
-                {/* Sýrur, basar og pH: the first half of the chapter, which the rest takes as
+              <CoreParts titles={CORE}>
+                <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
+                  {/* Sýrur, basar og pH: the first half of the chapter, which the rest takes as
                     known, so it opens the menu (Siggi, 2026-12-28). A practice with a count of its
                     own, and none of the three parts. */}
-                <MenuCard
-                  tone="aefing"
-                  icon="🍋"
-                  title={GRUNNUR_TITLE}
-                  subtitle={GRUNNUR_SUBTITLE}
-                  result={resultOf('grunnur')}
-                  data-phase-card="grunnur"
-                  onClick={() => openSection('grunnur')}
-                />
-                {PHASES.map((phase) => (
-                  <Fragment key={phase.id}>
-                    <MenuCard
-                      tone={phase.tone}
-                      icon={phase.icon}
-                      title={phase.name}
-                      subtitle={phase.description}
-                      result={resultOf(phase.id)}
-                      data-phase-card={phase.id}
-                      onClick={() => openSection(phase.id)}
-                    />
-                    {/* Nærmynd gives the answer Kanna asks for, so it stands after Kanna (Siggi,
-                        2026-12-28). Never marked done; nothing in it is graded. */}
-                    {phase.id === 'kanna' && (
+                  <MenuCard
+                    tone="aefing"
+                    icon="🍋"
+                    title={GRUNNUR_TITLE}
+                    subtitle={GRUNNUR_SUBTITLE}
+                    result={resultOf('grunnur')}
+                    data-phase-card="grunnur"
+                    onClick={() => openSection('grunnur')}
+                  />
+                  {PHASES.map((phase) => (
+                    <Fragment key={phase.id}>
                       <MenuCard
-                        tone="naermynd"
-                        title="Nærmynd"
-                        subtitle="Sjáðu sameindirnar: veik sýra þynnt og veik sýra borin saman við sterka."
-                        onClick={() => openSection('naermynd')}
+                        tone={phase.tone}
+                        icon={phase.icon}
+                        title={phase.name}
+                        subtitle={phase.description}
+                        result={resultOf(phase.id)}
+                        data-phase-card={phase.id}
+                        onClick={() => openSection(phase.id)}
                       />
-                    )}
-                  </Fragment>
-                ))}
-              </div>
+                      {/* Nærmynd gives the answer Kanna asks for, so it stands after Kanna (Siggi,
+                        2026-12-28). Never marked done; nothing in it is graded. */}
+                      {phase.id === 'kanna' && (
+                        <MenuCard
+                          tone="naermynd"
+                          title="Nærmynd"
+                          subtitle="Sjáðu sameindirnar: veik sýra þynnt og veik sýra borin saman við sterka."
+                          onClick={() => openSection('naermynd')}
+                        />
+                      )}
+                      {practiceCard(phase.id)}
+                    </Fragment>
+                  ))}
+                  <PaperCard onClick={() => openSection('blad')} />
+                </div>
+              </CoreParts>
 
               {completed.length > 0 && (
                 <MenuProgress onReset={resetProgress} className="mt-6">
@@ -322,12 +388,28 @@ function App() {
           />
         )}
 
+        {screen === 'rodun' && (
+          <RodunScreen
+            onComplete={(correct, total) => recordResult('rodun', correct, total)}
+            onBack={backToMenu}
+          />
+        )}
+
+        {screen === 'upphaf' && (
+          <UpphafScreen
+            onComplete={(correct, total) => recordResult('upphaf', correct, total)}
+            onBack={backToMenu}
+          />
+        )}
+
         {screen === 'aefa' && (
           <PracticeScreen
             onComplete={(correct, total) => recordResult('aefa', correct, total)}
             onBack={backToMenu}
           />
         )}
+
+        {screen === 'blad' && <BladScreen onBack={backToMenu} />}
 
         {screen === 'beita' && (
           <ApplyScreen

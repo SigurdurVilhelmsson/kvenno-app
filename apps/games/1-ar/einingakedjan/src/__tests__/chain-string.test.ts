@@ -55,10 +55,19 @@ const EXPECTED =
  * taught. It stands last on the hub and prints the line with itself after it.
  */
 const SPRING = EXPECTED.slice(EXPECTED.indexOf('Stilla efnajöfnur'));
-const REVIEW = {
-  title: 'Upprifjun í EFNA2MH03',
-  file: 'apps/games/1-ar/upprifjun-mol/src/App.tsx',
-};
+const AUTUMN = 'Einingagreining → Lotukerfið → Nafnakerfið';
+const REVIEWS = [
+  {
+    title: 'Upprifjun í EFNA2AT02',
+    file: 'apps/games/1-ar/upprifjun-efni/src/App.tsx',
+    line: AUTUMN,
+  },
+  {
+    title: 'Upprifjun í EFNA2MH03',
+    file: 'apps/games/1-ar/upprifjun-mol/src/App.tsx',
+    line: SPRING,
+  },
+];
 
 const MARKER = '<strong>Námsleiðin:</strong>';
 
@@ -110,12 +119,12 @@ describe('the Y1 Námsleiðin chain', () => {
     ];
     // A card with `year:` opens another year's game and is no node of this year's line.
     const own = cards.filter((m) => !m[2]).map((m) => m[1]);
-    expect(own.join(' → ')).toBe(`${EXPECTED} → ${REVIEW.title}`);
+    expect(own.join(' → ')).toBe([AUTUMN, REVIEWS[0].title, SPRING, REVIEWS[1].title].join(' → '));
   });
 
-  it('ends the hub and its own line on the review', () => {
-    expect(chainOf(REVIEW.file)).toBe(`${SPRING} → Upprifjun`);
-    expect(EXPECTED.endsWith(SPRING)).toBe(true);
+  it.each(REVIEWS)('$title ends the line of its course', ({ file, line }) => {
+    expect(chainOf(file)).toBe(`${line} → Upprifjun`);
+    expect(`${AUTUMN} → ${SPRING}`).toBe(EXPECTED);
   });
 
   it('leaves the second-year game on the hub out of the line', () => {
@@ -128,19 +137,21 @@ describe('the Y1 Námsleiðin chain', () => {
     expect(borrowed.map((m) => [m[1], m[2]])).toEqual([['Rafeindabygging', '2-ar']]);
     expect(year.match(/year:\s*'/g)).toHaveLength(1);
     expect(EXPECTED).not.toContain('Rafeindabygging');
-    // It stands last under the autumn course, as rafeindaskipan does in the course plan.
+    // It is the autumn course's last game, as rafeindaskipan is in the course plan; the review follows.
     const titles = [...autumn.matchAll(/title:\s*'([^']+)'/g)].map((m) => m[1]);
-    expect(titles[titles.length - 1]).toBe('Rafeindabygging');
+    expect(titles.slice(-2)).toEqual(['Rafeindabygging', REVIEWS[0].title]);
   });
 
   it('covers every game the build script emits for 1-ar', () => {
     // So a future game cannot be added to the build and quietly skip the chain.
     const build = readFileSync(join(repoRoot, 'scripts/build-games.mjs'), 'utf8');
     const emitted = [...build.matchAll(/\['1-ar', '([a-z-]+)'/g)].map((m) => m[1]);
-    expect(emitted.length).toBe(CHAIN_FILES.length + 1);
+    expect(emitted.length).toBe(CHAIN_FILES.length + REVIEWS.length);
     for (const game of emitted) {
       expect(
-        [...CHAIN_FILES, REVIEW.file].some((f) => f.includes(`/1-ar/${game}/`)),
+        [...CHAIN_FILES, ...REVIEWS.map(({ file }) => file)].some((f) =>
+          f.includes(`/1-ar/${game}/`)
+        ),
         `${game} is built but has no chain-string entry here`
       ).toBe(true);
     }
