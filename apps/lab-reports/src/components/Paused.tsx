@@ -34,8 +34,7 @@ export const Paused: React.FC = () => {
             {PAGE_TITLE}
           </h1>
           <p className="text-lg text-warm-700">
-            Verkfærið er í hléi á meðan það er endurgert. Það verður tekið aftur í notkun á næstu
-            önn.
+            Verkfærið er í vinnslu. Það verður tekið aftur í notkun á næstu önn.
           </p>
         </div>
       </main>

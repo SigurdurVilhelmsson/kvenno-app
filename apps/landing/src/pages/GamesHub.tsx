@@ -536,7 +536,7 @@ export function GamesHub({ year }: GamesHubProps) {
       {year !== '1-ar' && (
         <p className="mt-10 border-t border-warm-200 pt-5 text-warm-600">
           <strong className="font-semibold text-warm-800">Tilraunaskýrslur:</strong> Yfirferð á
-          skýrslum er í hléi.
+          skýrslum er í vinnslu.
         </p>
       )}
     </div>

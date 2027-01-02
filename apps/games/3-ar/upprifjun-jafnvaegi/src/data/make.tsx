@@ -9,6 +9,7 @@ import {
   choiceTask,
   numberTask,
   threeFigures,
+  twoFigures,
   Words,
   workedTarget,
   type AnyTask,
@@ -67,6 +68,8 @@ const number = (p: {
   label: string;
   unit: string;
   raw: number;
+  /** The answer is worked from a Ka, a Ksp or a pH, so it has two figures. */
+  rough?: true;
   signed?: boolean;
   slips: Slip[];
   general: string;
@@ -74,9 +77,15 @@ const number = (p: {
   why: string;
   given?: readonly string[];
 }): AnyTask => {
-  const { raw, slips, general, given, ...item } = p;
+  const { raw, rough, slips, general, given, ...item } = p;
   return anyTask(
-    numberTask({ ...item, target: workedTarget({ raw, slips, general }) }, given && lines(given))
+    numberTask(
+      {
+        ...item,
+        target: workedTarget({ raw, slips, general, ...(rough && { print: twoFigures }) }),
+      },
+      given && lines(given)
+    )
   );
 };
 
@@ -214,6 +223,7 @@ export function startConcentration(
     label: 'Styrkur',
     unit: 'M',
     raw,
+    rough: true,
     hint: p.base ? 'Basinn myndar OH⁻. Byrjaðu á pOH.' : 'Byrjaðu á að finna [H⁺] úr pH.',
     slips: [
       { value: x, text: `Þetta er ${ion}. Aðeins lítill hluti efnisins klofnaði.` },
@@ -228,7 +238,7 @@ export function startConcentration(
         : []),
     ],
     general: `Settu ${ion} inn í stæðuna fyrir ${name} og einangraðu styrkinn.`,
-    why: `{${ion} = ${formatScientific(x, 3)} M}. {C = x² / ${name} + x = ${three(raw)} M}.`,
+    why: `{${ion} = ${formatScientific(x, 3)} M}. {C = x² / ${name} + x = ${twoFigures(raw).text} M}.`,
   });
 }
 
@@ -319,6 +329,7 @@ export function gramsPerLitre(
     label: 'Leysni',
     unit: 'g/L',
     raw: s * mass,
+    rough: true,
     hint: 'Skrifaðu Ksp-stæðuna með s. Hve margar jónir koma úr hverri formúlueiningu?',
     slips: [
       { value: s, text: 'Þetta er mólarleysnin. Hvað er eftir til að fá grömm?' },
@@ -333,7 +344,7 @@ export function gramsPerLitre(
           ]),
     ],
     general: 'Finndu fyrst mólarleysnina úr Ksp og margfaldaðu svo með mólmassanum.',
-    why: `{s = ${same ? '√Ksp' : '∛(Ksp / 4)'} = ${formatScientific(s, 3)} M}. Margfaldað með mólmassanum fæst {${three(s * mass)} g/L}.`,
+    why: `{s = ${same ? '√Ksp' : '∛(Ksp / 4)'} = ${formatScientific(s, 3)} M}. Margfaldað með mólmassanum fæst {${twoFigures(s * mass).text} g/L}.`,
   });
 }
 

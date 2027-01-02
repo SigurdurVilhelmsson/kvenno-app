@@ -1271,11 +1271,11 @@ D4's open boxes are ticked.
 - [ ] **The Icelandic is Claude's draft.** Every rule of `skyrsla.yaml` rewords the guidelines as
       a statement a report meets or does not, and every line of the three lab sheets rewords the
       old checklists and the worksheets. A reading sheet of all of it went to Siggi the same day.
-- [ ] **Three more labs (2027-01-02, Siggi: "Add the labs").** `hradi` (Tilraun 2) and `oxun-afoxun`
+- [ ] **Three more labs (2027-01-02, Siggi: "Add the labs").** What is left is to read their lines. `hradi` (Tilraun 2) and `oxun-afoxun`
       (Tilraun 3) for EFNA2EH05 and `titrun-ediksyru` (Tilraun 4) for EFNA3JL05, written from the
-      worksheets. Read their lines: `pnpm lab-reports:gatlisti <id> --kennari`. Siggi to say: the
-      titration's worksheet asks for the filled-in sheet and a graph, not a report, so is there one?
-      Claude's reading: a rate law that follows the group's own times is right whatever its order, and a
+      worksheets. Read their lines: `pnpm lab-reports:gatlisti <id> --kennari`. Ruled the same day: the
+      titration keeps its sheet, for the few students a year with no acceptable report on the
+      equilibrium or the gas lab. Agreed by Siggi the same day: a rate law that follows the group's own times is right whatever its order, and a
       salt weighed without its crystal water follows the worksheet and is not wrong. Two lines go
       past the worksheets: the solutions' temperature (hradi) and Ka from pKa, which is among the
       titration's aims but not its questions.
@@ -9040,6 +9040,7 @@ hold is in `docs/KVENNO-STRUCTURE.md` sections 5 and 6.
 - [ ] Year pages: `Efnafræði, 1. ár`,
       `Leikirnir standa í sömu röð og efnið er kennt. Merkið Tilraun er á leikjum þar sem þú getur æft verklega tilraun fyrir tímann.`,
       the mark `Tilraun`, and `Tilraunaskýrslur: Yfirferð á skýrslum er í hléi.`
+      (`í vinnslu` since 2027-01-02, Siggi, on the tool's own page too)
 - [ ] Íslenskubraut's front page: `Lærðu orð og segðu frá`,
       `Veldu stig og spjald. Hlustaðu, segðu setningar og skrifaðu.`,
       `Fyrir kennara: Með hverju spjaldi fylgja blöð til að prenta: spjaldið sjálft, orðalisti, giskaleikur og ritunarverkefni.`,
@@ -11602,9 +11603,9 @@ figures (`0,12 M`) and printed three (`0,240 M`); the data has three now (`0,120
 - **Left alone:** the labs, which follow the worksheets' figures; values carried on the way to an answer, which
   keep a figure more; exact counts; and Gaslögmál, which already rounds to the data and says so.
 
-- [ ] Ka and Ksp have two figures in the tables, but Sýrufastinn, Leysnijafnvægi and their reviews print
-      concentrations and solubilities worked from them with three (`6,71 × 10⁻⁵ M`). Strictly it is two.
-      Round them, or keep the third figure?
+- [x] **Ruled 2027-01-02:** "Ka/KSP, round final answer to two, keep three in the steps." A final answer
+      worked from a Ka, a Kb, a Ksp or a pH has two figures in Sýrufastinn, Leysnijafnvægi and Upprifjun í
+      EFNA3JL05, and the lines before it three. An answer with three figures is still marked right.
 
 ## D. Work that needs no ruling
 

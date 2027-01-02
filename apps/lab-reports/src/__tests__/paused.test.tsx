@@ -31,7 +31,7 @@ describe('Lab reports while paused', () => {
     vi.stubEnv('VITE_BASE_PATH', basePath);
     render(<Paused />);
     expect(screen.getByRole('heading', { level: 1, name: 'Tilraunaskýrslur' })).toBeDefined();
-    expect(screen.getByText(/Verkfærið er í hléi/)).toBeDefined();
+    expect(screen.getByText(/Verkfærið er í vinnslu/)).toBeDefined();
     expect(screen.getByRole('link', { name: 'Til baka' }).getAttribute('href')).toBe(back);
   });
 

@@ -36,6 +36,16 @@ describe('the answers', () => {
     ]);
   });
 
+  it('takes the answer with two figures, as the verdict prints it', () => {
+    for (const item of flat(UPPHAF_ITEMS)) {
+      if (item.kind !== 'number') continue;
+      for (const { answer, percent } of item.fields) {
+        const off = Math.abs(Number(answer.toPrecision(2)) / answer - 1) * 100;
+        expect(off, item.id).toBeLessThanOrEqual(percent ?? 0);
+      }
+    }
+  });
+
   it('has one right option in each question, the one a chemist picks', () => {
     const picked = Object.fromEntries(
       flat([...RODUN_ITEMS, ...UPPHAF_ITEMS])

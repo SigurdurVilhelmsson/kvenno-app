@@ -13,7 +13,8 @@ import { type CompoundFormula, kspFromSolubility, molarSolubility } from '../eng
 export const GRAMM_TITLE = 'Leysni í g/L og Ksp úr pH';
 export const GRAMM_CARD = 'Breyttu mólarleysni í grömm og finndu Ksp torleysts basa úr mældu pH.';
 
-const PERCENT = 4;
+/** Ksp and a pH carry two figures, so an answer rounded to two must be right: up to 5 % off. */
+const PERCENT = 5;
 const NAMES = {
   'PbF₂': 'blý(II)flúoríðs',
   'CaF₂': 'kalsíumflúoríðs',
@@ -35,21 +36,25 @@ export const saltOf = (formula: Named) => {
 const near = (a: number, b: number) => Math.abs(a - b) <= Math.abs(b) * 0.05;
 const round = (value: number, figures = 3) => Number(value.toPrecision(figures));
 const sci = (value: number, figures = 3) => formatScientific(value, figures);
-/** Three figures: `7,80 × 10⁻³` under a hundredth, `4,50` above it. */
-const show = (value: number) =>
+/** Three figures, as a step keeps them: `7,80 × 10⁻³` under a hundredth, `4,50` above it. */
+const show = (value: number, figures = 3) =>
   value < 0.01
-    ? sci(value)
-    : formatDecimal(value, Math.max(0, 2 - Math.floor(Math.log10(round(value)))));
+    ? sci(value, figures)
+    : formatDecimal(
+        value,
+        Math.max(0, figures - 1 - Math.floor(Math.log10(round(value, figures))))
+      );
 const mass = (formula: string) => tableMolarMass(formula);
 const massLine = (formula: string) => `{M(${formula}) = ${formatDecimal(mass(formula), 2)} g/mól}`;
 
-const field = (label: string, unit: string | undefined, answer: number) => ({
+/** An answer has the figures of what it is worked from: two from a Ksp or a pH, three from a mass. */
+const field = (label: string, unit: string | undefined, answer: number, digits = 2) => ({
   label,
   ...(unit ? { unit } : {}),
   answer,
   percent: PERCENT,
   scientific: true as const,
-  digits: 3,
+  digits,
 });
 const item = (made: Omit<NumberItem, 'kind' | 'tolerance'>): NumberItem => ({
   ...made,
@@ -65,7 +70,7 @@ const toGrams = (id: string, formula: Named): NumberItem => {
     prompt: `Mólarleysni ${NAMES[formula]}, ${formula}, er {${show(s)} M}. Hver er leysnin í g/L?`,
     given: massLine(formula),
     hint: 'Hvað þarf að gera við mól til að fá grömm?',
-    fields: [field('Leysni', 'g/L', s * m)],
+    fields: [field('Leysni', 'g/L', s * m, 3)],
     slip: ([typed]) =>
       near(typed, s / m)
         ? 'Hér er deilt með mólmassanum. Skrifaðu einingarnar: mól/L og g/mól. Hvort þarf þá að margfalda eða deila?'
@@ -82,7 +87,7 @@ const toMolar = (id: string, formula: Named): NumberItem => {
     prompt: `Í einum lítra af mettaðri lausn eru {${show(grams)} g} af ${formula}. Hver er mólarleysnin?`,
     given: massLine(formula),
     hint: 'Hve mörg mól eru í þessum massa?',
-    fields: [field('Mólarleysni', 'M', grams / m)],
+    fields: [field('Mólarleysni', 'M', grams / m, 3)],
     slip: ([typed]) =>
       near(typed, grams * m)
         ? 'Hér er margfaldað með mólmassanum. Skrifaðu einingarnar: g/L og g/mól. Hvort þarf þá að margfalda eða deila?'
@@ -111,8 +116,8 @@ const kspToGrams = (id: string, formula: Named): NumberItem => {
             ? 'Þriðja rótin er rétt leið. En hvaða stuðull er á undan s³?'
             : 'Taktu tvö skref: fyrst mólarleysnina úr Ksp og svo grömm með mólmassanum.',
     worked: same
-      ? `{Ksp = s²}, svo {s = √Ksp = ${show(s)} M}. {${show(s)} mól/L · ${formatDecimal(m, 2)} g/mól} {= ${show(s * m)} g/L}.`
-      : `{Ksp = 4s³}, svo {s = ∛(Ksp / 4) = ${show(s)} M}. {${show(s)} mól/L · ${formatDecimal(m, 2)} g/mól} {= ${show(s * m)} g/L}.`,
+      ? `{Ksp = s²}, svo {s = √Ksp = ${show(s)} M}. {${show(s)} mól/L · ${formatDecimal(m, 2)} g/mól} {= ${show(s * m, 2)} g/L}.`
+      : `{Ksp = 4s³}, svo {s = ∛(Ksp / 4) = ${show(s)} M}. {${show(s)} mól/L · ${formatDecimal(m, 2)} g/mól} {= ${show(s * m, 2)} g/L}.`,
   });
 };
 
@@ -160,7 +165,7 @@ const metalItem = (id: string, formula: Named, ion: string): NumberItem => {
           : near(typed, 10 ** -ph) || near(typed, 10 ** -ph / 2)
             ? 'Hér er notað [H⁺]. Hvaða jón kemur úr saltinu, og hvernig finnur þú styrk hennar úr pH?'
             : 'Farðu úr pH í pOH og þaðan í [OH⁻].',
-    worked: `{pOH = 14,00 − ${formatDecimal(ph, 2)} = ${formatDecimal(14 - ph, 2)}}, svo {[OH⁻] = ${sci(oh)} M}. Ein ${ion} er á móti tveimur OH⁻: {[${ion}] = ${sci(metal)} M}.`,
+    worked: `{pOH = 14,00 − ${formatDecimal(ph, 2)} = ${formatDecimal(14 - ph, 2)}}, svo {[OH⁻] = ${sci(oh)} M}. Ein ${ion} er á móti tveimur OH⁻: {[${ion}] = ${sci(metal, 2)} M}.`,
   });
 };
 
