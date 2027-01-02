@@ -18,6 +18,14 @@ const sci = (value: number, figures = 3) => ({
   value: Number(value.toExponential(figures - 1)),
   text: formatScientific(value, figures),
 });
+/** A step with three figures, or four where rounding the third again would miss the answer's two. */
+const step = (value: number) => {
+  const three = sci(value);
+  const [whole] = three.text.split(' ');
+  const [twice] = sci(value, 2).text.split(' ');
+  const goesUp = whole.endsWith('5') && twice === whole.slice(0, -1);
+  return goesUp ? sci(value, 4) : three;
+};
 
 // ------------------------------------------------- 1. from Ksp to grams per litre
 
@@ -26,7 +34,7 @@ const gramsTask = (
   p: { formula: 'CaF₂' | 'Ag₂CrO₄'; equation: string; expression: string; working: string }
 ): PaperTask => {
   const salt = saltBy(p.formula);
-  const s = sci(molarSolubility(salt));
+  const s = step(molarSolubility(salt));
   const mass = molarMass(p.formula);
   const grams = toFigures(s.value * mass.value, 2);
   const [one, two] = salt.x === 2 ? [salt.anion, salt.cation] : [salt.cation, salt.anion];
@@ -79,10 +87,10 @@ const commonTask = (
   p: { formula: 'AgBr' | 'BaSO₄' | 'CaCO₃'; source: string; ion: string; concentration: number }
 ): PaperTask => {
   const salt = saltBy(p.formula);
-  const pure = sci(molarSolubility(salt));
+  const pure = step(molarSolubility(salt));
   const c = toFigures(p.concentration);
   const other = salt.cation;
-  const less = sci(solubilityWithCommonIon(salt, 'anion', p.concentration).approximate);
+  const less = step(solubilityWithCommonIon(salt, 'anion', p.concentration).approximate);
   const times = sci(pure.value / less.value, 2);
   return {
     id,
